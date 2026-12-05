@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this formalization or certificate set, please cite it as below."
-title: "Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: A Formally Verified Proof"
+title: "Global Synchronization of Dense Kuramoto Networks at Connectivity 0.707: A Formally Verified Proof"
+version: "2.0.0"
 type: software
 authors:
   - family-names: "Besevic"

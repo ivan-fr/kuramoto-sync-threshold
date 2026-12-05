@@ -10,4 +10,5 @@ import KuramotoSync.NearMain
 import KuramotoSync.NearStray
 import KuramotoSync.FarCover
 import KuramotoSync.NearCover
+import KuramotoSync.GlobalDynamics
 import KuramotoSync.MainTheorem

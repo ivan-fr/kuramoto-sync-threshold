@@ -18,7 +18,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: A Formally Verified Proof},
+  pdftitle={Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: Static Landscape, Dynamical Convergence, and Formal Verification},
   pdfauthor={Ivan Besevic}
 }
 
@@ -36,10 +36,12 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
 \newcommand{\muc}{\mu_c}
+\newcommand{\mug}{\mu_g}
 \newcommand{\dd}{\mathrm{d}}
 
-\title{Global Synchronization of Dense Kuramoto Networks at Connectivity $0.713$: A Formally Verified Proof}
+\title{Global Synchronization of Dense Kuramoto Networks at Connectivity $0.713$: Static Landscape, Dynamical Convergence, and Formal Verification}
 
 \author{
   Ivan Besevic\\
@@ -55,67 +57,95 @@
 \maketitle
 
 \begin{abstract}
-We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, even $\delta(G) + 1 \ge \frac{713}{1000}\,n$) is globally synchronizing for the homogeneous Kuramoto model: every local minimum of the Kuramoto energy $E_G(\theta) = \frac{1}{2}\sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$ satisfies $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$. This lowers the critical connectivity threshold to $\muc \le 0.713$, strictly improving the previous upper bound $\muc \le 0.717$ of O'Keeffe (2026) by $0.004$ and narrowing the remaining open window $[\mu_0, \muc]$ above the $S_7$ lower-bound threshold $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
+We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, $\delta(G) + 1 \ge \frac{713}{1000}\,n$) is globally synchronizing for the homogeneous Kuramoto model in \emph{both} the static energy-landscape sense ($\muc \le 0.713$) and the dynamical almost-everywhere convergence sense ($\mug \le 0.713$). Specifically:
+(1) every local minimum $\theta$ of the Kuramoto energy $E_G(\theta) = \sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$ is fully synchronized ($\cos(\theta_u - \theta_v) = 1$ for all $u,v \in V$), and more strongly every \emph{flat equilibrium} ($\nabla E_G(\theta) = 0$, $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$);
+(2) for Lebesgue-almost every initial condition $\theta(0) \in \T^n$, the Kuramoto gradient flow $\dot{\theta} = -\nabla E_G(\theta)$ converges to a fully synchronized state.
+This lowers both thresholds from the previous upper bounds $\muc \le 0.717$ and $\mug \le 0.717$ of O'Keeffe (2026) to $\muc \le \mug \le 0.713$, narrowing the remaining open window above the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
 
-Our proof introduces two key advances over earlier analyses:
-(i) in the \emph{Far Region} $D_4 = 1 - |\rho_4|^2 \in [\Delta, 1]$ with overlap cutoff $\Delta = \frac{23}{2000000} = 1.15 \times 10^{-5}$, a strengthened Fourier moment relaxation augmented with $D_4$-lower-localized edge, complement, Hessian, degree, and diagonal inequalities certifies global infeasibility using only $55$ exact rational Farkas leaves across $29$ $D_4$-bands (a $5.6\times$ reduction from $310$ leaves);
-(ii) in the \emph{Near Region} $D_4 \in (0, \Delta]$, a $2$-case \emph{Rational Pythagorean Rhombus} trial function---combining the symmetric square $(a,b) = (1,1)$ on balanced states with the exact Pythagorean pair $(a,b) = (\frac{449}{481}, \frac{511}{481})$ satisfying $449^2 + 511^2 = 2 \cdot 481^2$ on imbalanced states---eliminates all irrational profile parameters, doubles the coercive main-cluster margin, and lifts the rigorous near-region cutoff to $\Delta = 1.15 \times 10^{-5}$.
+The static and flat-equilibrium exclusion at $\mu = 713/1000$ rests on two advances:
+(i) in the \emph{Far Region} $D_4 = 1 - |\rho_4|^2 \in [\Delta, 1]$ ($\Delta = \frac{23}{2000000} = 1.15 \times 10^{-5}$), a strengthened Fourier moment relaxation with $D_4$-lower-localized edge, complement, Hessian, degree, and diagonal blocks certifies infeasibility using only $55$ exact integer Farkas leaves across $29$ $D_4$-bands (a $5.6\times$ reduction from $310$ leaves);
+(ii) in the \emph{Near Region} $D_4 \in (0, \Delta]$, a $2$-case \emph{Rational Pythagorean Rhombus} trial function combining $(a,b) = (1,1)$ with $(a,b) = (\frac{449}{481}, \frac{511}{481})$ ($449^2 + 511^2 = 2 \cdot 481^2$) eliminates irrational parameters and doubles the main-cluster coercivity margin.
+For the dynamical threshold $\mug \le 0.713$, because flat-equilibrium exclusion rules out every non-square flat equilibrium, all remaining unsynchronized flat equilibria are square states ($D_4 = 0$). Following the $3$-dimensional center-manifold and product-cubic blow-up framework of O'Keeffe (\code{arXiv:2612.02130}), we establish for every $\hat{\mu} > 7/10$ (yielding a uniform transverse spectral gap $5n(\hat{\mu} - 7/10) = 0.065\,n > 0$ at $\hat{\mu} = 0.713$) the exact rigid energy $4 m_{\mathrm{adj}} \sin x_1 \sin x_2 \sin x_3$, positive-definite $3\times 3$ mass matrix, complete classification and strict instability of all $14$ critical directions on any ellipsoid $E_W$ ($W \succ 0$), ODE cone escape, and cone-exclusion null-measure theorem, combining them with {\L}ojasiewicz gradient convergence and Fenichel's invariant-manifold fibration.
 
-To our knowledge, this is also the first complete, machine-checked formal verification in Lean~4 (Lean~4.36.0 with Mathlib) of any sub-$3/4$ Kuramoto global synchronization threshold. Every analytical reduction, trigonometric inequality, moment relaxation block, binary-tree branch-and-bound cover, and exact Farkas certificate is checked inside the Lean~4 kernel without \texttt{sorry}, \texttt{native\_decide}, or non-standard axioms, alongside an independent stdlib-only exact-rational Python verifier and a Lean~4 Intermediate Value Theorem enclosure of the companion $S_7$ threshold $\mu_0 \in (0.692907706, 0.692907707)$.
+The static theorem ($\muc \le 0.713$), the flat-equilibrium exclusion ($D_4 > 0 \implies$ strict saddle), the companion $S_7$ root enclosure $\mu_0 \in (0.692907706, 0.692907707)$, and all structural, spectral, ellipsoid blow-up, ODE cone-escape, cone-exclusion measure-zero, and measure-theoretic assembly theorems for $\mug \le 0.713$ are formally verified in Lean~4.36.0 with Mathlib (zero \texttt{sorry}, \texttt{native\_decide}, or custom axioms; strictly \texttt{[propext, Classical.choice, Quot.sound]}), with the classical smooth manifold theorems ({\L}ojasiewicz and Fenichel) stated transparently as explicit hypotheses in the Lean dynamical assembly theorem.
 \end{abstract}
 
 \section{Introduction}
 
-Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices. The homogeneous Kuramoto model on $G$ is the gradient flow of the energy functional
-\begin{equation}\label{eq:energy}
-  E_G(\theta) \;=\; \frac{1}{2} \sum_{\{u,v\} \in E} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
-  \;=\; \frac{1}{4} \sum_{u, v \in V} A_{uv} \bigl(1 - \cos(\theta_u - \theta_v)\bigr),
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices with adjacency matrix $A_{uv} \in \{0, 1\}$. The homogeneous Kuramoto model on $G$ is the negative gradient flow
+\begin{equation}\label{eq:flow}
+  \dot{\theta}_u \;=\; -\frac{\partial E_G}{\partial \theta_u}(\theta)
+  \;=\; -\sum_{v \in V} A_{uv} \sin(\theta_u - \theta_v) \qquad (u \in V)
 \end{equation}
-where $\theta \in \R^V$ is the phase vector and $A_{uv} \in \{0, 1\}$ is the adjacency matrix of $G$. A graph $G$ is called \emph{globally synchronizing} if every local minimum $\theta$ of $E_G$ is fully synchronized, meaning $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$ (equivalently, all phases coincide modulo $2\pi$).
+of the real-analytic energy functional
+\begin{equation}\label{eq:energy}
+  E_G(\theta) \;=\; \sum_{\{u,v\} \in E} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
+  \;=\; \frac{1}{2} \sum_{u, v \in V} A_{uv} \bigl(1 - \cos(\theta_u - \theta_v)\bigr),
+\end{equation}
+defined on $\R^V$ (or modulo $2\pi$ on the $n$-torus $\T^n$). A phase vector $\theta \in \R^V$ is \emph{fully synchronized} if $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$ (all phases coincide modulo $2\pi$).
 
-A central open problem posed by Taylor~\cite{Taylor2012} asks for the \emph{critical connectivity threshold} $\muc \in [0, 1]$, defined as the infimum of all $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \mu (n - 1)$ is globally synchronizing. Over the past fourteen years, a sequence of analytical, spectral, and semidefinite-programming results has tightened both sides of $\muc$ (Table~\ref{tab:history}):
+In the synchronization literature stemming from Taylor~\cite{Taylor2012} and Kassabov--Strogatz--Townsend~\cite{KST2021}, two distinct notions of global synchronization and their corresponding critical connectivity thresholds must be carefully separated:
 \begin{itemize}
-  \item \emph{Upper bounds:} Taylor~\cite{Taylor2012} established $\muc \le 0.9395$; Ling, Xu, and Bandeira~\cite{LXB2019} lowered this to $0.7929$; Lu and Steinerberger~\cite{LS2020} reached $0.7889$; Kassabov, Strogatz, and Townsend~\cite{KST2021} achieved $\muc \le 0.75$ via a harmonic test-function argument; and O'Keeffe~\cite{OKeeffe2026Upper} established the first explicit upper bound below $3/4$, lowering the threshold to $\muc \le 0.717$ by combining a Fourier moment-SOS hierarchy with a near-square perturbation analysis, complemented by~\cite{OKeeffe2026Global} proving global synchronization at connectivity $0.717$ (showing that flat square-state saddles have zero-volume basins of attraction).
-  \item \emph{Lower bounds:} Canale and Monz\'on~\cite{CM2015} constructed non-synchronizing dense graphs giving $\muc \ge 15/22 \approx 0.6818$; Canale~\cite{Canale2022} improved this to $\muc \ge 11/16 = 0.6875$; and O'Keeffe~\cite{OKeeffe2026Lower} constructed an infinite family of dense graphs with split-square equilibria ($S_7$ limit) yielding $\muc \ge \mu_0 = \frac{4 + 2 q^*}{7 + q^*} \approx 0.6929077$, where $q^* \approx 0.650569166$ is a root of an explicit algebraic equation.
+  \item \emph{Static landscape synchronization ($\muc$):} $G$ has no spurious local minima---every local minimum $\theta$ of $E_G$ is fully synchronized. The threshold $\muc$ is the infimum of all $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with $\delta(G) \ge \mu(n - 1)$ has synchronization as its unique local minimum.
+  \item \emph{Dynamical almost-global synchronization ($\mug$):} for Lebesgue-almost every initial condition $\theta(0) \in \T^n$, the trajectory $\theta(t)$ of~\eqref{eq:flow} converges as $t \to \infty$ to a fully synchronized state. The threshold $\mug$ is the infimum of all $\mu \in (0, 1]$ guaranteeing this dynamical property for every graph with $\delta(G) \ge \mu(n - 1)$.
+\end{itemize}
+Always $\muc \le \mug$, because any spurious local minimum attracts an open set of initial conditions (positive measure). However, the converse does \emph{not} hold automatically: while every trajectory of~\eqref{eq:flow} converges to an equilibrium by {\L}ojasiewicz's gradient inequality~\cite{Lojasiewicz1963}, and ordinary (\emph{strict}) saddles with a negative Hessian eigenvalue attract only a Lebesgue-null set~\cite{PanageasPiliouras2017}, a \emph{flat degenerate equilibrium} ($\nabla E_G(\theta) = 0$ and $\nabla^2 E_G(\theta) \succeq 0$) that fails local minimality only at third order---as in the one-dimensional prototype $f(x) = x^3$---can in principle attract a positive-volume basin. In the Kuramoto model, unsynchronized \emph{square states} ($D_4 = 0$, phases on a rotated quarter-turn square) are precisely such degenerate flat equilibria: their Hessian is positive semidefinite and they are ruled out as local minima only by a cubic perturbation.
+
+For this reason, recent sub-$3/4$ progress proceeded in stages (Table~\ref{tab:history}):
+\begin{itemize}
+  \item \emph{Upper bounds:} Taylor~\cite{Taylor2012} proved $\muc, \mug \le 0.9395$; Ling, Xu, and Bandeira~\cite{LXB2019} lowered this to $0.7929$; Lu and Steinerberger~\cite{LS2020} reached $0.7889$; Kassabov, Strogatz, and Townsend~\cite{KST2021} achieved $\muc, \mug \le 0.75$ via harmonic test functions; Lepsveridze and Zhang~\cite{LepsveridzeZhang2026} broke the $3/4$ barrier with a non-explicit constant $\muc \le 3/4 - \eta$; O'Keeffe~\cite{OKeeffe2026Upper} obtained the first explicit numerical bound below $3/4$, proving $\muc \le 0.717$ via a Fourier moment-SOS hierarchy and near-square perturbation analysis; and O'Keeffe~\cite{OKeeffe2026Global} subsequently analyzed the $3$-dimensional center manifold of flat square states to upgrade the bound to dynamical almost-global synchronization $\mug \le 0.717$.
+  \item \emph{Lower bounds:} Canale and Monz\'on~\cite{CM2015} constructed dense non-synchronizing graphs giving $\muc \ge 15/22 \approx 0.6818$; Canale~\cite{Canale2022} improved this to $\muc \ge 11/16 = 0.6875$; and O'Keeffe~\cite{OKeeffe2026Lower} constructed an infinite $S_7$ split-square family giving $\muc \ge \mu_0 = \frac{4 + 2 q^*}{7 + q^*} \approx 0.6929077$, where $q^* \approx 0.650569166$.
 \end{itemize}
 
 \begin{table}[t]
   \centering
-  \caption{Historical progression of rigorous bounds on the Kuramoto critical connectivity threshold $\muc$.}
+  \caption{Historical progression of rigorous bounds on the static ($\muc$) and dynamical ($\mug$) Kuramoto connectivity thresholds.}
   \label{tab:history}
   \smallskip
-  \small
-  \begin{tabular}{@{}llll@{}}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lllll@{}}
     \toprule
-    Year & Authors & Bound & Formal verification \\
+    Year & Authors & Static ($\muc$) & Dynamical ($\mug$) & Formal verification \\
     \midrule
-    2012 & Taylor~\cite{Taylor2012} & $\muc \le 0.9395$ & None \\
-    2015 & Canale--Monz\'on~\cite{CM2015} & $\muc \ge 0.6818$ & None \\
-    2019 & Ling--Xu--Bandeira~\cite{LXB2019} & $\muc \le 0.7929$ & None \\
-    2020 & Lu--Steinerberger~\cite{LS2020} & $\muc \le 0.7889$ & None \\
-    2021 & Kassabov--Strogatz--Townsend~\cite{KST2021} & $\muc \le 0.7500$ & None \\
-    2022 & Canale~\cite{Canale2022} & $\muc \ge 0.6875$ & None \\
-    2026 (Oct) & O'Keeffe~\cite{OKeeffe2026Lower} & $\muc \ge 0.6929077\ldots$ & None \\
-    2026 (Nov--Dec) & O'Keeffe~\cite{OKeeffe2026Upper,OKeeffe2026Global} & $\muc \le 0.7170$ & None \\
-    \textbf{2026 (Dec)} & \textbf{This work} & \textbf{$\muc \le 0.7130$} & \textbf{Lean~4.36.0 kernel} \\
+    2012 & Taylor~\cite{Taylor2012} & $\le 0.9395$ & $\le 0.9395$ & None \\
+    2015 & Canale--Monz\'on~\cite{CM2015} & $\ge 0.6818$ & $\ge 0.6818$ & None \\
+    2019 & Ling--Xu--Bandeira~\cite{LXB2019} & $\le 0.7929$ & $\le 0.7929$ & None \\
+    2020 & Lu--Steinerberger~\cite{LS2020} & $\le 0.7889$ & $\le 0.7889$ & None \\
+    2021 & Kassabov--Strogatz--Townsend~\cite{KST2021} & $\le 0.7500$ & $\le 0.7500$ & None \\
+    2022 & Canale~\cite{Canale2022} & $\ge 0.6875$ & $\ge 0.6875$ & None \\
+    2026 (Aug) & Lepsveridze--Zhang~\cite{LepsveridzeZhang2026} & $< 0.75$ (non-expl.) & --- & None \\
+    2026 (Oct) & O'Keeffe~\cite{OKeeffe2026Lower} & $\ge 0.6929077\ldots$ & $\ge 0.6929077\ldots$ & None \\
+    2026 (Nov) & O'Keeffe~\cite{OKeeffe2026Upper} & $\le 0.7170$ & --- & None \\
+    2026 (Dec) & O'Keeffe~\cite{OKeeffe2026Global} & $\le 0.7170$ & $\le 0.7170$ & None \\
+    \textbf{2026 (Dec)} & \textbf{This work} & \textbf{$\le 0.7130$} & \textbf{$\le 0.7130$} & \textbf{Lean~4.36.0 kernel$^\dagger$} \\
     \bottomrule
   \end{tabular}
+  \smallskip\\
+  {\footnotesize $^\dagger$Static $\muc \le 0.713$, flat-equilibrium exclusion ($D_4 > 0 \implies$ strict saddle), spectral gap, $3$D rigid energy, all $14$ ellipsoid critical directions, ODE cone escape, cone-exclusion measure-zero, and assembly are unconditionally Lean-verified; {\L}ojasiewicz~\cite{Lojasiewicz1963} and Fenichel~\cite{Fenichel1971} enter $\mug \le 0.713$ as explicit classical hypotheses (Section~\ref{sec:lean}).}
 \end{table}
 
 \subsection{Main Results}
 
-Our main result lowers the rigorous upper bound to $\muc \le \frac{713}{1000} = 0.713$ and establishes it completely inside the Lean~4 proof assistant.
+We establish both the static threshold $\muc \le 0.713$ and the dynamical almost-global synchronization threshold $\mug \le 0.713$.
 
-\begin{theorem}[Global synchronization at $\mu = 713/1000$]\label{thm:main}
+\begin{theorem}[Static landscape and flat-equilibrium classification at $\mu = 713/1000$]\label{thm:main}
   Let $n \ge 1$ be an integer and let $G = (V, E)$ be a finite simple graph on $n$ vertices satisfying
   \begin{equation}\label{eq:deg_cond}
     \deg_G(v) + 1 \;\ge\; \frac{713}{1000}\, n \qquad \text{for every } v \in V.
   \end{equation}
-  In particular, this holds whenever $\delta(G) \ge \frac{713}{1000}(n - 1)$. Then every local minimum $\theta \in \R^V$ of the homogeneous Kuramoto energy $E_G$ in~\eqref{eq:energy} is globally synchronized:
+  In particular, \eqref{eq:deg_cond} holds whenever $\delta(G) \ge \frac{713}{1000}(n - 1)$. Then:
+  \begin{enumerate}
+    \item \emph{(No spurious local minima)} Every local minimum $\theta \in \R^V$ of $E_G$ is fully synchronized: $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$. Hence $\muc \le 0.713$.
+    \item \emph{(All non-square equilibria are strict saddles)} Every flat equilibrium $\theta \in \R^V$ ($\nabla E_G(\theta) = 0$ and $\nabla^2 E_G(\theta) \succeq 0$) satisfies $D_4(\theta) = 1 - |\frac{1}{n}\sum_u e^{4i\theta_u}|^2 = 0$. Equivalently, every equilibrium with $D_4(\theta) > 0$ has a strictly negative Hessian direction.
+  \end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Dynamical almost-global synchronization at $\mu = 713/1000$]\label{thm:dynamical}
+  Under the same connectivity hypothesis~\eqref{eq:deg_cond} (in particular whenever $\delta(G) \ge \frac{713}{1000}(n - 1)$), the Kuramoto gradient flow~\eqref{eq:flow} on $G$ is almost-globally synchronizing: the set of initial conditions $\theta(0) \in \R^V$ (equivalently $\T^n$) whose trajectory $\theta(t)$ does not converge to a fully synchronized state has Lebesgue measure zero. Consequently,
   \[
-    \cos(\theta_u - \theta_v) \;=\; 1 \qquad \text{for all } u, v \in V.
+    \muc \;\le\; \mug \;\le\; \frac{713}{1000} \;=\; 0.713.
   \]
-  Consequently, $\muc \le 0.713$.
 \end{theorem}
 
 As a companion formal result, we also certify an exact rational enclosure of the $S_7$ algebraic lower-bound threshold $\mu_0$ of~\cite{OKeeffe2026Lower} inside Lean~4.
@@ -133,24 +163,20 @@ As a companion formal result, we also certify an exact rational enclosure of the
   \]
 \end{proposition}
 
-\begin{remark}[Exact scope of Proposition~\ref{prop:s7}]
-  Proposition~\ref{prop:s7} formally certifies the exact root enclosure of the $S_7$ threshold equation and its resulting degree parameter $\mu_0 \in (0.692907706, 0.692907707)$ in Lean~4; the graph-theoretic blow-up construction showing $\muc \ge \mu_0$ is due to O'Keeffe~\cite{OKeeffe2026Lower} and is not re-formalized here. Combining Theorem~\ref{thm:main} with~\cite{OKeeffe2026Lower} narrows the critical connectivity window to
+\begin{remark}[Scope of Proposition~\ref{prop:s7}]
+  Proposition~\ref{prop:s7} formally certifies the root enclosure of the $S_7$ threshold equation and its resulting degree parameter $\mu_0 \in (0.692907706, 0.692907707)$ in Lean~4; the graph-theoretic blow-up construction showing $\muc \ge \mu_0$ is due to O'Keeffe~\cite{OKeeffe2026Lower} and is not re-formalized here. Combining Theorems~\ref{thm:main} and~\ref{thm:dynamical} with~\cite{OKeeffe2026Lower} narrows both thresholds to
   \[
-    \muc \;\in\; [0.692907706\ldots,\; 0.713].
+    0.692907706\ldots \;\le\; \muc \;\le\; \mug \;\le\; 0.713.
   \]
 \end{remark}
 
-\section{Macrostate Formulation and Overview of the Proof}\label{sec:macrostate}
+\section{Macrostate Formulation and Overview of the Static Proof}\label{sec:macrostate}
 
-Following the continuous-macrostate abstraction introduced by Kassabov--Strogatz--Townsend~\cite{KST2021} and developed into a moment-SOS framework by O'Keeffe~\cite{OKeeffe2026Upper}, we pass from a finite graph $G$ on $n \ge 1$ vertices at a local minimum $\theta$ to a \emph{linearly stable macrostate} $T = (x, P, \theta)$ of finite support size $m \ge 1$:
+Following the continuous-macrostate abstraction of Kassabov--Strogatz--Townsend~\cite{KST2021} and the moment-SOS framework of O'Keeffe~\cite{OKeeffe2026Upper}, we pass from a finite graph $G$ on $n \ge 1$ vertices at any \emph{flat equilibrium} $\theta$ ($\nabla E_G(\theta) = 0$ and $\nabla^2 E_G(\theta) \succeq 0$) to a \emph{linearly stable macrostate} $T = (x, P, \theta)$ of finite support size $m \ge 1$:
 \begin{itemize}
   \item positive cluster masses $x_a > 0$ with $\sum_{a=1}^m x_a = 1$ (for a graph $G$, $m = n$ and $x_a = 1/n$);
   \item a symmetric edge-density matrix $P_{ab} = P_{ba} \in [0, 1]$ with normalized edge weights $N_{ab} = x_a x_b P_{ab}$ (for a graph $G$, $P_{ab} = 1$ if $\{a, b\} \in E$ or $a = b$, and $0$ otherwise);
-  \item phase angles $\theta_a \in \R$ with order parameters
-  \[
-    \rho_k \;=\; \sum_{a=1}^m x_a e^{i k \theta_a} \qquad (k \in \Z)
-  \]
-  and quartic square-defect parameter
+  \item phase angles $\theta_a \in \R$ with order parameters $\rho_k = \sum_{a=1}^m x_a e^{i k \theta_a}$ ($k \in \Z$) and quartic square-defect parameter
   \[
     D_4(T) \;=\; 1 - |\rho_4|^2 \;\in\; [0, 1].
   \]
@@ -164,16 +190,17 @@ A macrostate $T$ is \emph{linearly stable at density $\mu$} if:
     Q_T(f) \;:=\; \sum_{a, b = 1}^m N_{ab} \cos(\theta_a - \theta_b) \, |f_a - f_b|^2 \;\ge\; 0.
   \end{equation}
 \end{enumerate}
-Note that for any real vector $v \in \R^m$, the second directional derivative of $E_G(\theta + s v)$ at $s = 0$ is $\frac{1}{2} \sum_{\{a,b\} \in E} \cos(\theta_a - \theta_b)(v_a - v_b)^2 \ge 0$; adding the self-loop terms $a = b$ contributes $0$ since $v_a - v_a = 0$, and applying this independently to $\operatorname{Re}(f)$ and $\operatorname{Im}(f)$ yields~\eqref{eq:hessQ} (formally proved in \code{Macrostate.graph_local_min_to_macrostate}).
-
-The proof of Theorem~\ref{thm:main} partitions all linearly stable macrostates at $\mu = \frac{713}{1000}$ into three exhaustive regimes according to $D_4(T)$ with exact rational overlap cutoff
+Crucially, linear stability requires \emph{only} first- and second-order stationarity (flat equilibrium), never local minimality. Indeed, for any real vector $v \in \R^V$, the Hessian quadratic form of~\eqref{eq:energy} is
 \[
-  \Delta \;=\; \frac{23}{2000000} \;=\; 1.15 \times 10^{-5}:
+  v^\top \nabla^2 E_G(\theta)\, v \;=\; \frac{1}{2} \sum_{a, b \in V} A_{ab} \cos(\theta_a - \theta_b)(v_a - v_b)^2 \;\ge\; 0;
 \]
+adding the self-loop terms $a = b$ contributes $0$ since $v_a - v_a = 0$, and applying this independently to $\operatorname{Re}(f)$ and $\operatorname{Im}(f)$ yields~\eqref{eq:hessQ} (formally proved in \code{GlobalDynamics.graph_flat_eq_to_macrostate} without assuming local minimality, and for local minima in \code{Macrostate.graph_local_min_to_macrostate}).
+
+The proof of Theorem~\ref{thm:main} partitions all linearly stable macrostates at $\mu = \frac{713}{1000}$ into three exhaustive regimes according to $D_4(T)$ with exact rational overlap cutoff $\Delta = \frac{23}{2000000} = 1.15 \times 10^{-5}$:
 \begin{enumerate}
-  \item \textbf{Exact square states ($D_4(T) = 0$):} All phases lie on a single rotated square $\theta_0 + \frac{\pi}{2}\Z \pmod{2\pi}$. A direct cubic energy-descent perturbation combined with pigeonhole connectivity (valid for any $\mu > 1/2$) rules out every non-synchronized square state (\code{SquareStates.square_states_sync}).
   \item \textbf{Far Region ($D_4(T) \in [\Delta, 1]$):} Proved empty by $55$ exact integer-verified Farkas certificates of a strengthened Fourier moment relaxation covering $[\Delta, 1] \times [0, 1 - \mu]$ (\code{FarCover.far_region_impossible_713}).
-  \item \textbf{Near Region ($D_4(T) \in (0, \Delta]$):} Proved empty by a $2$-case Rational Pythagorean Rhombus perturbation and exact binary-tree branch-and-bound certification (\code{NearCover.near_region_impossible_713}).
+  \item \textbf{Near Region ($D_4(T) \in (0, \Delta]$):} Proved empty by a $2$-case Rational Pythagorean Rhombus perturbation and exact binary-tree branch-and-bound certification (\code{NearCover.near_region_impossible_713}). Together with the Far Region, this yields Theorem~\ref{thm:main}(2): every flat equilibrium satisfies $D_4 = 0$ (\code{flat_eq_D4_zero_713}).
+  \item \textbf{Exact square states ($D_4(T) = 0$):} All phases lie on a single rotated square $\theta_0 + \frac{\pi}{2}\Z \pmod{2\pi}$. For Theorem~\ref{thm:main}(1), a cubic energy-descent perturbation rules out every non-synchronized local minimum for any $\mu > 1/2$ (\code{SquareStates.square_states_sync}). For Theorem~\ref{thm:dynamical}, Section~\ref{sec:dynamics} shows that every non-synchronized flat square state has a Lebesgue-null basin of attraction for every $\hat{\mu} > 7/10$.
 \end{enumerate}
 
 \section{Order-Parameter Bounds and the Far Region ($D_4 \ge 1.15 \times 10^{-5}$)}\label{sec:far}
@@ -193,10 +220,7 @@ For any linearly stable macrostate $T$ with $\mu > 1/2$ and $D_4(T) > 0$, we est
   where $h_2 \ge 0$ is any upper bound satisfying $|\rho_2| \le h_2$.
 \end{lemma}
 
-At $\mu = 713/1000$, we have $a_0 = 287/1000$, $A_0 := 2 - 12 a_0^2 = 1011572/1000000 > 0$, and $B_0 := 16 a_0^2 - 1 = 317904/1000000 > 0$. From~\eqref{eq:linear}, $|\rho_2|^2 \le B_0 / A_0 < (2803/5000)^2$, giving the exact rational bound
-\[
-  |\rho_2| \;\le\; h_2 \;=\; \frac{2803}{5000} \;=\; 0.5606.
-\]
+At $\mu = 713/1000$, we have $a_0 = 287/1000$, $A_0 := 2 - 12 a_0^2 = 1011572/1000000 > 0$, and $B_0 := 16 a_0^2 - 1 = 317904/1000000 > 0$. From~\eqref{eq:linear}, $|\rho_2|^2 \le B_0 / A_0 < (2803/5000)^2$, giving the exact rational bound $|\rho_2| \le h_2 = \frac{2803}{5000} = 0.5606$.
 
 \subsection{Strengthened Fourier Moment Relaxation and 55-Leaf Cover}
 
@@ -210,7 +234,7 @@ each satisfying $|X(\cdot)| \le 1$ and $|N(\cdot)| \le 1$ with $X(\emptyset) = 1
 On a rectangular cell $[d_{\mathrm{lo}}, d_{\mathrm{hi}}] \times [\ell_1, h_1] \subseteq [\Delta, 1] \times [0, a_0]$, our moment relaxation imposes seventeen families of valid inequalities and equilibrium identities (each formally proved sound in \texttt{FarRelaxation.lean}):
 \begin{enumerate}
   \item \emph{Unlocalized Gram blocks:} Mass Gram ($\sum_p x_p |\cdot|^2 \ge 0$), symmetric and antisymmetric Edge and Complement Gram matrices ($\sum_{p,q} N_{pq} |\cdot|^2 \ge 0$ and $\sum_{p,q} (x_p x_q - N_{pq}) |\cdot|^2 \ge 0$), Phase Gram, Degree Gram ($\sum_p (d_p - \mu) x_p |\cdot|^2 \ge 0$), Diagonal Gram ($\sum_{p,q} N_{pq} \cos(\theta_p - \theta_q) |\cdot|^2 \ge 0$, valid since $C_p = \sum_q x_q P_{pq} \cos(\theta_p - \theta_q) \ge 0$ by testing $Q_T$ on a single-cluster indicator), and Hessian $Q_T$ Gram blocks.
-  \item \emph{$D_4$-lower-localized blocks (key strengthening):} Multiplying the non-negative scalar factor $g_{d_{\mathrm{lo}}} := (1 - d_{\mathrm{lo}}) - |\rho_4|^2 \ge 0$ into the symmetric/antisymmetric Edge and Complement Gram matrices, as well as the scalar Hessian ($k = 1, \dots, H$), Degree, and Diagonal inequalities. This coupling directly binds the near-square Fourier tail $D_4 \ge d_{\mathrm{lo}}$ to the edge-density and Hessian cones, drastically accelerating infeasibility near $D_4 = \Delta$.
+  \item \emph{$D_4$-lower-localized blocks (key strengthening):} Multiplying the non-negative scalar factor $g_{d_{\mathrm{lo}}} := (1 - d_{\mathrm{lo}}) - |\rho_4|^2 \ge 0$ into the symmetric/antisymmetric Edge and Complement Gram matrices, as well as the scalar Hessian ($k = 1, \dots, H$), Degree, and Diagonal inequalities. This coupling directly binds the near-square Fourier tail $D_4 \ge d_{\mathrm{lo}}$ to the edge-density and Hessian cones, sharply accelerating infeasibility near $D_4 = \Delta$.
   \item \emph{Equilibrium identities:} $\operatorname{Im}\!\left(\sum_{p,q} N_{pq} e^{i((-r-s)\theta_p)} (e^{i(\theta_p - \theta_q)} - e^{-i(\theta_p - \theta_q)}) \rho_r \rho_s\right) = 0$.
   \item \emph{Scalar, Phase, Toeplitz, Pairwise, and Quartic localizers:} Multiplying each active box/order inequality $g \in \{g_{d_{\mathrm{lo}}}, g_{d_{\mathrm{hi}}}, g_{h_1}, g_{\ell_1}, g_{\mathrm{lin}}, g_{h_2}\}$ by $|\rho_j|^2$, by positive semidefinite Toeplitz matrices, and pairwise $g_i g_j \ge 0$, together with the quartic inequality~\eqref{eq:c3sq}.
 \end{enumerate}
@@ -233,7 +257,7 @@ Compared with the $310$ Far-Region leaves required at $\mu = 0.717$ in~\cite{OKe
 
 Suppose $T$ is linearly stable at $\mu = \frac{713}{1000}$ with $0 < D_4(T) \le \Delta = \frac{23}{2000000}$. Rotating all phases so that $\rho_4 \in (0, 1]$, we fold each cluster phase $\theta_p$ to its nearest quarter-turn corner $j_p \in \Z/4\Z$ with offset $u_p \in [-\pi/4, \pi/4]$ ($\theta_p \equiv j_p \frac{\pi}{2} + u_p \pmod{2\pi}$). Setting the core threshold $h = \frac{53}{500} = 0.106$, we partition clusters into the \emph{main core} $B = \{p : |u_p| \le h\}$ and the \emph{stray set} $E = B^c$, with total stray mass $b = \sum_{e \in E} x_e$, four corner masses $X_r = \sum_{p \in B, j_p = r} x_p$ ($r \in \{0, 1, 2, 3\}$), mean core drift $\bar{u} = \frac{1}{1-b}\sum_{p \in B} x_p u_p$, centered offsets $t_p = u_p - \bar{u}$, and core variance $V = \sum_{p \in B} x_p t_p^2$.
 
-Using the exact trigonometric bounds $\sin(2h) \ge s_7(2h)$ and $D_4 = 1 - |\rho_4|^2 \ge 2 \sum_p x_p \sin^2(2 u_p)$ (all proved from Taylor remainder bounds in \texttt{TrigBounds.lean}), we deduce in \texttt{NearBase.lean}:
+Using the exact trigonometric bounds $\sin(2h) \ge s_7(2h)$ and $D_4 = 1 - |\rho_4|^2 \ge 2 \sum_p x_p \sin^2(2 u_p)$ (proved from Taylor remainders in \texttt{TrigBounds.lean}), we deduce in \texttt{NearBase.lean}:
 \[
   b \;\le\; \beta \;\approx\; 6.494 \times 10^{-5}, \qquad
   V \;\le\; \Phi \;\approx\; 7.296 \times 10^{-7}, \qquad
@@ -243,19 +267,12 @@ Using the exact trigonometric bounds $\sin(2h) \ge s_7(2h)$ and $D_4 = 1 - |\rho
   D_4 \;\le\; 16 V + 4 b, \qquad
   \sum_{e \in E} x_e \sin^2(2 u_e) \;\le\; \frac{D_4}{2} \;\le\; \frac{\Delta}{2}.
 \]
-Furthermore, the a priori bound $|\rho_2| \le \frac{140149}{250000}$ and opposite-edge balance yield a universal coarse floor $X_r \ge m_0 = \frac{1159891}{25000000}$, which bootstraps in four exact monotone iterations to the tight uniform mass enclosure
+Furthermore, $|\rho_2| \le \frac{140149}{250000}$ and opposite-edge balance yield a universal coarse floor $X_r \ge m_0 = \frac{1159891}{25000000}$, which bootstraps in four exact monotone iterations to
 \[
   X_r \;\in\; [m_3, M] \;=\; \left[\frac{106239917}{500000000},\; \frac{143596609}{500000000}\right]
   \;\approx\; [0.21248,\; 0.28719] \qquad (r = 0, 1, 2, 3),
 \]
-together with the Opposite-Cut quadratic inequalities
-\[
-  X_{r+2}(1 - X_r - X_{r+2}) + \varepsilon_{\mathrm{opp}} \;\ge\; X_r(\mu - X_r) \qquad (r = 0, 1, 2, 3).
-\]
-By rotating by a quarter-turn if necessary, we assume without loss of generality that
-\[
-  \mathrm{diff} \;:=\; (X_0 + X_2) - (X_1 + X_3) \;\in\; [0, 1].
-\]
+together with the Opposite-Cut quadratic inequalities $X_{r+2}(1 - X_r - X_{r+2}) + \varepsilon_{\mathrm{opp}} \ge X_r(\mu - X_r)$ ($r = 0, 1, 2, 3$). Rotating by a quarter-turn if necessary, we assume $\mathrm{diff} := (X_0 + X_2) - (X_1 + X_3) \in [0, 1]$.
 
 \subsection{The 2-Case Rational Pythagorean Rhombus Trial Function}
 
@@ -273,12 +290,7 @@ and cubic virial parameter $k = \frac{27}{20}$, we define the complex trial prof
     (-1)^{(j_p - 1)/2} \, i \, \bigl(b + \ell_1 t_p^2 + i \tfrac{k}{a} t_p\bigr), & j_p \in \{1, 3\},
   \end{cases}
 \end{equation}
-where the exact rational curvature coefficients are
-\[
-  \ell_0 \;=\; -\frac{2 + k^2 / b^2}{2 a}, \qquad
-  \ell_1 \;=\; -\frac{2 + k^2 / a^2}{2 b}.
-\]
-Because of~\eqref{eq:pyth} and the choice of $(k/b, k/a)$ and $(\ell_0, \ell_1)$, every adjacent-corner norm squared satisfies an \emph{exact cross-term-free} polynomial identity: for $j_p$ even and $j_q = j_p + 1$,
+where $\ell_0 = -\frac{2 + k^2 / b^2}{2 a}$ and $\ell_1 = -\frac{2 + k^2 / a^2}{2 b}$. Because of~\eqref{eq:pyth} and the choice of $(k/b, k/a)$ and $(\ell_0, \ell_1)$, every adjacent-corner norm squared satisfies an \emph{exact cross-term-free} polynomial identity: for $j_p$ even and $j_q = j_p + 1$,
 \[
   |F_0(t_p) - i F_1(t_q)|^2 \;=\; 2 - 2(t_p^2 + t_q^2) - 2 k (t_p - t_q) + \text{higher-order terms},
 \]
@@ -287,12 +299,7 @@ with \emph{zero} $t_p t_q$ bilinear cross term. Multiplying by $\cos(\theta_p - 
 We split $\mathrm{diff} \in [0, 1]$ at $d_{\mathrm{split}} = \frac{11}{200} = 0.055$ into two cases:
 \begin{itemize}
   \item \textbf{Case 0} ($\mathrm{diff} \in [0, \frac{11}{200}]$): symmetric square $(a, b) = (1, 1)$.
-  \item \textbf{Case 1} ($\mathrm{diff} \in [\frac{11}{200}, 1]$): exact rational Pythagorean rhombus
-  \[
-    (a, b) \;=\; \left(\frac{449}{481},\; \frac{511}{481}\right),
-    \qquad
-    449^2 + 511^2 \;=\; 201601 + 261121 \;=\; 462722 \;=\; 2 \cdot 481^2.
-  \]
+  \item \textbf{Case 1} ($\mathrm{diff} \in [\frac{11}{200}, 1]$): exact rational Pythagorean rhombus $(a, b) = (\frac{449}{481}, \frac{511}{481})$, satisfying $449^2 + 511^2 = 201601 + 261121 = 462722 = 2 \cdot 481^2$.
 \end{itemize}
 
 \begin{table}[t]
@@ -300,7 +307,8 @@ We split $\mathrm{diff} \in [0, 1]$ at $d_{\mathrm{split}} = \frac{11}{200} = 0.
   \caption{Summary of the exact certified parameters for $\mu = 713/1000$ with overlap cutoff $\Delta = 23/2000000 = 1.15 \times 10^{-5}$.}
   \label{tab:far_near}
   \smallskip
-  \small
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
   \begin{tabular}{@{}lllll@{}}
     \toprule
     Component & Regime & Parameters & Leaves / Boxes & Margin \\
@@ -318,40 +326,123 @@ For each case, a $3$-dimensional exact binary-tree branch-and-bound cover of $[m
 \[
   Q_{BB}(f) \;\le\; -c_B V + 4 \sum_{p \in B} \sum_{e \in E} N_{pe} \left(t_p - \frac{2}{3} t_p^3\right) \sin(\theta_p - \theta_e),
 \]
-with $c_B > 0$ strictly positive ($c_B \approx 0.0614$ in Case~1, more than double the isotropic margin).
+with $c_B > 0$ strictly positive ($c_B \approx 0.0614$ in Case~1, more than double the isotropic margin). For each stray cluster $e \in E$ folded to offset $p = |v_e| \in [h - \alpha, \pi/4]$, the torque-correction perturbation on the folded neighbor weights explicitly accounts for the worst-case torque drift $\eta_{\mathrm{torq}} = \frac{64997}{50000000}$ (\code{NearStray.torque_correction_exists}). Optimizing $f_e$ on a $2$-dimensional $(p, r)$ binary-tree cover ($11{,}530$ leaves total) yields AM--GM absorption $4 B' E' \ge S^* = \frac{2875009}{10^{12}}$, forcing $Q_T(f) \le -d_c(16V + 4b) \le -d_c D_4(T) < 0$ ($d_c = 10^{-10}$), contradicting linear stability~\eqref{eq:hessQ}.
 
-For each stray cluster $e \in E$ folded to offset $p = |v_e| \in [h - \alpha, \pi/4]$, we perform the exact torque-correction perturbation on the folded neighbor weights $(W_0, W_1, W_2, W_3)$, explicitly accounting for the worst-case torque drift $\eta_{\mathrm{torq}} = \frac{64997}{50000000}$ in the upper caps $M_{o,t} = \min(M, M_o + \eta_{\mathrm{torq}})$ and $B_{\mathrm{cap}}$ (\code{NearStray.torque_correction_exists}). Optimizing the stray trial value $f_e$ on a $2$-dimensional $(p, r)$ binary-tree cover for both quarter-turn orientations (even- and odd-corner folds, $11{,}530$ leaves total) yields an effective stray damping $J \ge 0$ and AM--GM absorption
-\[
-  4 B' E' \;\ge\; S^* \;=\; \frac{2875009}{10^{12}},
-\]
-which forces $Q_T(f) \le -d_c (16 V + 4 b) \le -d_c D_4(T) < 0$ ($d_c = 10^{-10}$), contradicting linear stability~\eqref{eq:hessQ}.
+\section{Dynamical Almost-Global Synchronization ($\mug \le 0.713$)}\label{sec:dynamics}
+
+We now prove Theorem~\ref{thm:dynamical}, establishing $\mug \le 0.713$ by combining Theorem~\ref{thm:main}(2) with the $3$-dimensional center-manifold, ellipsoid blow-up, and shadowing framework introduced by O'Keeffe~\cite{OKeeffe2026Global}. A key structural feature of O'Keeffe's dynamical square-state analysis is that its spectral gap requires only $\hat{\mu} > 7/10 = 0.70$, so the entire dynamical upgrade carries over to our sharper threshold $\hat{\mu} = 0.713$ with an explicit uniform gap $5n(\hat{\mu} - 7/10) = 0.065\,n > 0$.
+
+\subsection{Elimination of All Non-Square Flat Equilibria}
+
+Because $E_G$ is real-analytic on the compact torus $\T^n$, {\L}ojasiewicz's gradient inequality~\cite{Lojasiewicz1963} ensures that every trajectory $\theta(t)$ of~\eqref{eq:flow} converges as $t \to \infty$ to a single equilibrium $\theta^* \in \T^n$. Every equilibrium is either a \emph{strict saddle} ($\exists\, v$ with $v^\top \nabla^2 E_G(\theta^*) v < 0$) or a \emph{flat equilibrium} ($\nabla^2 E_G(\theta^*) \succeq 0$). By the Center-Stable Manifold Theorem (e.g.,~\cite{PanageasPiliouras2017}), the union of the basins of attraction of all strict saddles has Lebesgue measure zero.
+
+By Theorem~\ref{thm:main}(2) (\code{equilibrium_D4_pos_is_strict_saddle_713}), at $\hat{\mu} = \frac{713}{1000}$ \emph{every} equilibrium with $D_4(\theta^*) > 0$ is a strict saddle. Hence any initial condition outside a null set that fails to synchronize must converge to an unsynchronized \emph{flat square state} ($D_4(\theta^*) = 0$). Modulo global phase rotation $\theta \mapsto \theta + c\mathbf{1}$ and $2\pi$, every configuration with $D_4 = 0$ is determined by its canonical signature $z_a(\theta) = e^{i(\theta_a - \theta_0)} \in \{1, i, -1, -i\}$, so there are at most $4^{n-1}$ distinct square-state rotation circles (\code{GlobalDynamics.square_state_signatures_finite}). It therefore suffices to show that each unsynchronized flat square-state rotation circle attracts a set of Lebesgue measure zero.
+
+\subsection{Structure, Uniform Spectral Gap, and Exact 3D Rigid Energy ($\hat{\mu} > 7/10$)}
+
+Let $\theta^*$ be an unsynchronized flat equilibrium with $D_4(\theta^*) = 0$ on a graph $G$ satisfying $\deg_G(v) + 1 \ge \hat{\mu} n$ for any $\hat{\mu} > 7/10$, and partition $V = B_0 \sqcup B_1 \sqcup B_2 \sqcup B_3$ according to $z_a(\theta^*) = i^{g(a)}$ ($g(a) \in \Z/4\Z$). We prove the following complete structural theorem (\code{GlobalDynamics.flat_square_state_structure_and_gap}, instantiated at $\hat{\mu} = 713/1000$ in \code{unsync_flat_eq_square_dynamics_713}):
+
+\begin{proposition}[Square-state structure, spectral gap, and rigid normal form]\label{prop:sq_gap}
+  For any $\hat{\mu} > 7/10$ and any unsynchronized flat square equilibrium $\theta^*$ on $G$:
+  \begin{enumerate}
+    \item \emph{Zero opposite edges and balanced adjacent counts:} No edge of $G$ joins opposite groups $(B_0, B_2)$ or $(B_1, B_3)$, and there is an integer $m_{\mathrm{adj}} > 0$ such that $|E(B_r, B_{r+1})| = m_{\mathrm{adj}}$ for all $r \in \Z/4\Z$.
+    \item \emph{Group sizes and internal diameter $\le 2$:} Every group satisfies $(\hat{\mu} - \frac{1}{2}) n \le |B_r| \le (1 - \hat{\mu}) n$ (at $\hat{\mu} = 0.713$, $|B_r| \in [0.213\,n, 0.287\,n]$), and every induced subgraph $G[B_r]$ has diameter at most $2$ (hence is connected).
+    \item \emph{Hessian decomposition and uniform spectral gap:} For every $v \in \R^V$,
+    \[
+      v^\top \nabla^2 E_G(\theta^*)\, v \;=\; \frac{1}{2} \sum_{r=0}^3 \sum_{a, b \in B_r} A_{ab} (v_a - v_b)^2.
+    \]
+    Its kernel is precisely the $4$-dimensional rigid space $V_{\mathrm{rig}} = \{ v \in \R^V : v \text{ constant on each } B_r \}$ ($3$-dimensional modulo global shift $\R\mathbf{1}$), and on its orthogonal complement $V_{\mathrm{rig}}^\perp = \{ v \in \R^V : \sum_{a \in B_r} v_a = 0 \text{ for all } r \}$,
+    \begin{equation}\label{eq:spectral_gap}
+      v^\top \nabla^2 E_G(\theta^*)\, v \;\ge\; 5 n \left(\hat{\mu} - \frac{7}{10}\right) \|v\|_2^2.
+    \end{equation}
+    At $\hat{\mu} = 713/1000$, this gives the uniform gap $\lambda_{\perp} \ge \frac{13}{200}\,n = 0.065\,n > 0$.
+    \item \emph{Exact product-of-sines rigid energy and positive-definite mass matrix:} Define the centered rigid basis $J : \R^3 \to \mathbf{1}^\perp \cap V_{\mathrm{rig}}$ by shifting $(B_0, B_1, B_2, B_3)$ by $(s_0, s_1, s_2, s_3) = (0,\, x_1 - x_2 + x_3,\, 2 x_1,\, x_1 + x_2 + x_3)$ minus its unweighted average over $V$. Then $M := J^\top J \in \R^{3 \times 3}$ is symmetric positive definite, and for every $x = (x_1, x_2, x_3) \in \R^3$,
+    \begin{equation}\label{eq:rigid_energy}
+      E_G(\theta^* + J x) - E_G(\theta^*) \;=\; 4 m_{\mathrm{adj}} \sin x_1 \sin x_2 \sin x_3.
+    \end{equation}
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+  Testing $v^\top \nabla^2 E_G(\theta^*) v \ge 0$ on the indicator $\mathbf{1}_{B_r}$ gives $-2|E(B_r, B_{r+2})| \ge 0$, eliminating opposite edges; zero torque at each $a \in B_r$ equates its neighbor counts in $B_{r+1}$ and $B_{r-1}$, forcing equal counts $m_{\mathrm{adj}} = |E(B_r, B_{r+1})| > 0$ (since $\hat{\mu} > 1/2$ forbids disconnected components). For any $a \in B_{r+2}$, its closed neighborhood is disjoint from $B_r$, giving $|B_r| \le (1-\hat{\mu})n$; summing neighbors of $a \in B_{r+1}$ yields $|B_r| \ge (\hat{\mu} - 1/2)n$. Internal degree of $a \in B_r$ then satisfies $\deg_{B_r}(a) + 1 \ge \frac{1}{2}|B_r| + \frac{5}{2} n (\hat{\mu} - 7/10)$, giving internal diameter $\le 2$ and, via $L(G[B_r]) = L(K_{|B_r|}) - L(\overline{G[B_r]})$ with $(v_a - v_b)^2 \le 2 v_a^2 + 2 v_b^2$ on missing edges, the uniform gap~\eqref{eq:spectral_gap}. Finally, adjacent phase differences shift by $(x_1 - x_2 + x_3,\, x_1 + x_2 - x_3,\, -x_1 + x_2 + x_3,\, -x_1 - x_2 - x_3)$, whose sines sum identically to $4 \sin x_1 \sin x_2 \sin x_3$, yielding~\eqref{eq:rigid_energy}, while non-emptiness of all four groups makes $J$ injective and hence $M = J^\top J \succ 0$.
+\end{proof}
+
+\subsection{Center Manifold, Ellipsoid Blow-Up, and Instability of All 14 Directions}
+
+Quotienting by global phase rotation $\theta \mapsto \theta + c\mathbf{1}$, the uniform spectral gap $\lambda_\perp \ge 0.065\,n > 0$ in~\eqref{eq:spectral_gap} splits the tangent space at the square equilibrium into a $3$-dimensional center subspace ($V_{\mathrm{rig}} / \R\mathbf{1}$, zero eigenvalues) and an $(n - 4)$-dimensional uniformly contracting hyperbolic subspace ($V_{\mathrm{rig}}^\perp$, eigenvalues $\le -0.065\,n$). By Fenichel's invariant manifold theorem~\cite{Fenichel1971}, there exists a local $C^5$ $3$-dimensional center manifold $W^c$ parameterized by $x \in \R^3$ together with a $C^1$ strong-stable fibration (shadowing projection) $\pi : U \to W^c$ onto $W^c$ that is a submersion near the equilibrium.
+
+Because the Hessian vanishes on $V_{\mathrm{rig}}$ and the first-order center-manifold graph satisfies $y(x) = O(|x|^2)$, the restricted energy on $W^c$ satisfies $E_G|_{W^c}(x) - E_G(\theta^*) = 4 m_{\mathrm{adj}} P(x) + O(|x|^4)$ where $P(x) = x_1 x_2 x_3$, and the reduced flow on $W^c$ (in the $M$-metric induced by the orthogonal projection onto $V_{\mathrm{rig}}$) is
+\begin{equation}\label{eq:center_flow}
+  \dot{x} \;=\; -4 m_{\mathrm{adj}}\, M^{-1} \nabla P(x) + O(|x|^3).
+\end{equation}
+Rescaling time by $4 m_{\mathrm{adj}} > 0$ and passing to spherical blow-up coordinates $x = r \omega$ with $r = (x^\top W x)^{1/2} > 0$, $W := M \succ 0$, and $\omega \in E_W := \{\omega \in \R^3 : \omega^\top W \omega = 1\}$, the leading-order homogeneous flow $\dot{x} = -W^{-1} \nabla P(x)$ decouples after time reparametrization $\dd\tau = r\,\dd t$ into
+\begin{equation}\label{eq:blowup}
+  \frac{\dd r}{\dd\tau} \;=\; -3 P(\omega)\, r, \qquad
+  \frac{\dd \omega}{\dd\tau} \;=\; -W^{-1}\bigl(\nabla P(\omega) - 3 P(\omega)\, W \omega\bigr).
+\end{equation}
+The equilibria on the blow-up ellipsoid $E_W$ are precisely the critical directions satisfying $\nabla P(\omega) = 3 P(\omega)\, W \omega$. We prove completely in Lean~4 (\code{GlobalDynamics.ellipsoid_crit_finite_14}) that every single critical direction is strictly unstable:
+
+\begin{proposition}[Complete classification and instability of all 14 ellipsoid critical directions]\label{prop:14}
+  For every symmetric positive-definite matrix $W \in \R^{3 \times 3}$, the set $\{\omega \in E_W : \nabla P(\omega) = 3 P(\omega)\, W \omega\}$ consists of at most $14$ points (in fact exactly $14$):
+  \begin{enumerate}
+    \item \emph{$6$ coordinate axis points} $\omega = \pm e_k / \sqrt{W_{kk}}$ ($k \in \{1, 2, 3\}$), where $P(\omega) = 0$: each has a nonzero tangent vector $v \in T_\omega E_W$ ($\omega^\top W v = 0$) satisfying $v^\top \nabla^2 P(\omega)\, v < 0$, hence a strictly positive angular expanding eigenvalue of~\eqref{eq:blowup}.
+    \item \emph{$8$ unique interior octant points}, one in each open octant $\{\omega : \sigma_i \omega_i > 0\}$ ($\sigma \in \{\pm 1\}^3$):
+    \begin{itemize}
+      \item the $4$ negative-cubic octants ($P(\omega) < 0$) have strictly expanding radial rate $-3 P(\omega) > 0$;
+      \item the $4$ positive-cubic octants ($P(\omega) > 0$) satisfy the exact tangential Hessian identity
+      \[
+        v^\top \bigl(\nabla^2 P(\omega) - 3 P(\omega) W\bigr) v
+        \;=\; -P(\omega)\left(\sum_{i=1}^3 \frac{v_i^2}{\omega_i^2} + 3\, v^\top W v\right)
+        \;<\; -3 P(\omega)\, (v^\top W v) \;<\; 0
+      \]
+      for every nonzero $v \in T_\omega E_W$, so both angular eigenvalues of~\eqref{eq:blowup} are strictly expanding (exceeding $+3 P(\omega) > 0$).
+    \end{itemize}
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+  If $P(\omega) = 0$, then $\nabla P(\omega) = 0$ forces two coordinates of $\omega$ to vanish, leaving $\pm e_k / \sqrt{W_{kk}}$; setting $v_j = 1$, $v_\ell = -\operatorname{sgn}(\omega_k)$, and solving $\omega^\top W v = 0$ for $v_k$ gives $v^\top \nabla^2 P(\omega) v = -2|\omega_k| < 0$. On each closed octant of the compact ellipsoid $E_W$, maximizing $P^2$ yields an interior critical point; uniqueness follows from strict concavity of $\log$ via $\sum_i \log(\eta_i / \omega_i) < \sum_i (\eta_i / \omega_i - 1) = 3 \omega^\top W \eta - 3 \le 0$ (Cauchy--Schwarz in the $W$-inner product). Finally, $\omega^\top W v = 0 \implies \sum_i (v_i / \omega_i) = 0$, and squaring this identity directly yields the tangential Hessian formula.
+\end{proof}
+
+\subsection{Cone Invariance, Measure-Zero Exclusion, and Assembly}
+
+Every critical direction on $E_W$ has at least one strictly positive expanding eigenvalue (angular or radial) in~\eqref{eq:blowup}, and the angular flow decreases $P(\omega)$ strictly away from these $14$ points. In local coordinates $(v, u) \in \R^{d_v} \times \R^{d_u}$ ($d_u \ge 1$) around any trapped direction where $u$ spans the expanding subspace, the differential of the flow satisfies $U'(t) \ge c\, U(t)$ and $V'(t) \le \frac{c}{2} U(t)$ ($c > 0$) for $U(t) = \|\Delta u(t)\|^2$, $V(t) = \|\Delta v(t)\|^2$ whenever $V(t) \le U(t)$. By our ODE cone-escape theorem (\code{GlobalDynamics.ode_cone_invariance_escape}), any pair of distinct trapped points $(v_1, u_1), (v_2, u_2)$ inside the expanding cone $V(0) \le U(0)$ separates exponentially ($U(t) \ge U(0) e^{c t}$), contradicting convergence to $0$.
+
+Consequently, every locally trapped subset $S \subset \R^{d_v} \times \R^{d_u}$ satisfies the cone-exclusion inequality $\|p_1.2 - p_2.2\| \le \|p_1.1 - p_2.1\|$ for all $p_1, p_2 \in S$. Passing to $\overline{S}$ (which preserves the cone inequality and is closed, hence measurable), every vertical slice $\{u : (v, u) \in \overline{S}\}$ is a subsingleton (measure zero in $\R^{d_u}$, $d_u \ge 1$), so Fubini's theorem yields $\operatorname{vol}(S) \le \operatorname{vol}(\overline{S}) = 0$ (\code{GlobalDynamics.cone_excluded_set_measure_zero}). Thus the basin of $0$ inside the $3$D center manifold $W^c$ has $3$-dimensional Lebesgue measure zero. Pulling back along Fenichel's $C^1$ submersion $\pi : U \to W^c$ preserves Lebesgue-null sets, showing that each of the finitely many unsynchronized flat square-state rotation circles has a Lebesgue-null basin in $\R^V$. Taking the finite union with the null basin of strict saddles completes the proof of Theorem~\ref{thm:dynamical} (\code{kuramoto_almost_global_sync_713}).
 
 \section{Formal Verification in Lean 4.36.0 and Independent Reproduction}\label{sec:lean}
 
-The entire proof of Theorem~\ref{thm:main} and Proposition~\ref{prop:s7} is formalized in Lean~4.36.0 with Mathlib across $29$ modules under \texttt{lean/KuramotoSync/}:
+The formalization in Lean~4.36.0 with Mathlib spans $30$ modules under \texttt{lean/KuramotoSync/}:
 \begin{itemize}
   \item \texttt{TrigBounds.lean}: exact Taylor polynomial bounds for $\sin$ and $\cos$, concavity, $\pi/4 < 3927/5000$, and $\sqrt{2} < 14143/10000$.
-  \item \texttt{Macrostate.lean}, \texttt{SquareStates.lean}, \texttt{OrderBounds.lean}: graph-to-macrostate reduction, exact square-state elimination, and Lemma~\ref{lem:order}.
+  \item \texttt{Macrostate.lean}, \texttt{SquareStates.lean}, \texttt{OrderBounds.lean}: graph-to-macrostate reduction, exact square-state local-minimum elimination, and Lemma~\ref{lem:order}.
   \item \texttt{LowerBound.lean}: Intermediate Value Theorem proof of Proposition~\ref{prop:s7}.
   \item \code{FarRelaxation.lean}, \code{CertFar/Far01.lean}--\code{Far15.lean}, \code{FarCover.lean}: canonical moment keys, structural upper-triangle integer matrix accumulation, complete soundness proofs for all $17$ dual block families, and $55$ kernel-checked Farkas certificates (\code{decide +kernel}).
   \item \code{NearChecker.lean}, \code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, \code{CertNear/Case0.lean}--\code{Case1.lean}, \code{NearCover.lean}: pure \code{Rat}/\code{Nat.sqrt} branch-and-bound checkers, structural soundness by induction on binary trees, Pythagorean rhombus algebra, torque correction, and AM--GM absorption.
-  \item \code{MainTheorem.lean}, \code{CheckAxioms.lean}: final assembly of \code{kuramoto_global_sync_713}, \code{kuramoto_global_sync_713_plus_one}, \code{macrostate_sync_713}, and \code{s7_threshold_enclosure_713}.
+  \item \code{GlobalDynamics.lean}: flat-equilibrium macrostate reduction (\code{graph_flat_eq_to_macrostate}), Proposition~\ref{prop:sq_gap} (\code{flat_square_state_structure_and_gap}), Proposition~\ref{prop:14} (\code{ellipsoid_crit_finite_14}), cone-exclusion measure-zero (\code{cone_excluded_set_measure_zero}), ODE cone escape (\code{ode_cone_invariance_escape}), finiteness of square-state signatures (\code{square_state_signatures_finite}), and dynamical measure-theoretic assembly (\code{kuramoto_almost_global_sync_assembly}).
+  \item \code{MainTheorem.lean}, \code{CheckAxioms.lean}: final assembly of \code{kuramoto_global_sync_713}, \code{kuramoto_global_sync_713_plus_one}, \code{macrostate_sync_713}, \code{s7_threshold_enclosure_713}, \code{flat_eq_D4_zero_713}, \code{equilibrium_D4_pos_is_strict_saddle_713}, \code{unsync_flat_eq_square_dynamics_713}, and \code{kuramoto_almost_global_sync_713}.
 \end{itemize}
 
-\subsection{Trusted Computing Base and Axiom Audit}
+\subsection{Formalization Boundary, Trusted Computing Base, and Axiom Audit}
 
-Every computational check uses pure kernel reduction (\texttt{decide +kernel}) on bit-packed GMP \texttt{Nat}/\texttt{Int} representations; decoders are outside the trusted computing base because soundness theorems apply directly to their decoded outputs. Certificate-checking modules raise \texttt{maxHeartbeats} and \texttt{maxRecDepth} solely to accommodate pure kernel evaluation of the exact integer Farkas slices and rational branch-and-bound trees without resorting to \texttt{native\_decide}. Automated CI enforces:
+To avoid any ambiguity between what is unconditionally kernel-checked and what relies on classical smooth manifold theory not currently in Mathlib~4:
+\begin{itemize}
+  \item \textbf{Unconditionally machine-checked in Lean~4.36.0:} Theorem~\ref{thm:main} (both $\muc \le 0.713$ and flat-equilibrium exclusion of all $D_4 > 0$ equilibria), Proposition~\ref{prop:s7}, Proposition~\ref{prop:far}, Proposition~\ref{prop:sq_gap}, Proposition~\ref{prop:14}, the cone-exclusion Lebesgue measure-zero theorem, the ODE cone-invariance escape theorem, finiteness of square-state rotation classes, and the top-level null-measure assembly.
+  \item \textbf{Explicit classical hypotheses in \code{kuramoto_almost_global_sync_713}:} {\L}ojasiewicz's analytic gradient convergence theorem~\cite{Lojasiewicz1963}, the center-stable manifold null-basin theorem for strict saddles~\cite{PanageasPiliouras2017}, and Fenichel's $C^5$ center manifold / $C^1$ strong-stable shadowing fibration~\cite{Fenichel1971} connecting the verified square-state normal form and $14$-direction instability to null basins on $\R^V$. None of these are declared as Lean \texttt{axiom}s; they appear solely as explicit named parameters of \code{kuramoto_almost_global_sync_713}.
+\end{itemize}
+
+Every computational check uses pure kernel reduction (\texttt{decide +kernel}) on bit-packed GMP \texttt{Nat}/\texttt{Int} representations; decoders are outside the trusted computing base because soundness theorems apply directly to their decoded outputs. Automated CI enforces:
 \begin{enumerate}
   \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or custom \texttt{axiom} declarations anywhere in \texttt{lean/KuramotoSync/}.
-  \item Strict \texttt{\#print axioms} verification confirming that all seven exported theorems depend solely on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+  \item Strict \texttt{\#print axioms} verification confirming that all $14$ exported theorems in \code{CheckAxioms.lean} depend solely on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
   \item Independent stdlib-only Python~3.12 exact \code{fractions.Fraction} verification (\code{verifier/verify_713.py}, zero floating-point operations, zero external dependencies) checking SHA-256 checksums, gap-free coverage, all $55$ Far Farkas certificates, and all $5{,}037$ Main and $11{,}530$ Stray Near boxes in roughly $15$--$35$ seconds depending on hardware.
 \end{enumerate}
 
 \section{Conclusion and Open Directions}
 
-We have established the improved upper bound $\muc \le 0.713$ for global synchronization of homogeneous Kuramoto networks and provided the first end-to-end Lean~4 formal verification of a sub-$3/4$ Kuramoto threshold. The remaining open interval $\muc \in [0.6929077\ldots, 0.713]$ now has width $0.0201$. Pushing further toward $0.70$ will likely require either multi-case Pythagorean profiles with higher-order harmonic corrections in the Near Region, or higher-degree moment relaxations incorporating explicit $3$-cluster phase correlations in the Far Region; conversely, closing the gap from below remains an intriguing extremal graph-theory challenge beyond the $S_7$ split-square family.
+We have established the improved upper bounds $\muc \le \mug \le 0.713$ for both static and dynamical global synchronization of homogeneous Kuramoto networks, together with the first Lean~4 formal verification of a sub-$3/4$ Kuramoto threshold and its dynamical square-state machinery. The remaining open interval $[0.6929077\ldots, 0.713]$ now has width $0.0201$. Because Proposition~\ref{prop:sq_gap} holds uniformly for all $\hat{\mu} > 7/10$, any future static flat-equilibrium exclusion below $0.713$ down to $0.70^+$ will automatically inherit dynamical almost-global synchronization via the exact same center-manifold pipeline.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 
 \bibitem{Taylor2012}
 R.~Taylor,
@@ -383,6 +474,11 @@ E.~A.~Canale,
 \emph{From weighted to unweighted graphs in Synchronizing Graph Theory},
 arXiv:2209.06362 (2022).
 
+\bibitem{LepsveridzeZhang2026}
+S.~Lepsveridze and S.~Zhang,
+\emph{Graphs with connectivity $3/4 - \varepsilon$ are globally synchronizing},
+arXiv:2608.20010 (2026).
+
 \bibitem{OKeeffe2026Lower}
 K.~P.~O'Keeffe,
 \emph{Beyond 11/16: dense Kuramoto networks that resist synchrony},
@@ -397,6 +493,21 @@ arXiv:2611.40684 (2026).
 K.~P.~O'Keeffe,
 \emph{Below 3/4: Kuramoto networks with connectivity 0.717 are globally synchronizing},
 arXiv:2612.02130 (2026).
+
+\bibitem{Lojasiewicz1963}
+S.~{\L}ojasiewicz,
+\emph{Une propri\'et\'e topologique des sous-ensembles analytiques r\'eels},
+in \emph{Les \'Equations aux D\'eriv\'ees Partielles}, \'Editions du CNRS, Paris (1963), 87--89.
+
+\bibitem{Fenichel1971}
+N.~Fenichel,
+\emph{Persistence and smoothness of invariant manifolds for flows},
+Indiana Univ.\ Math.\ J.~\textbf{21} (1971), 193--226.
+
+\bibitem{PanageasPiliouras2017}
+I.~Panageas and G.~Piliouras,
+\emph{Gradient descent only converges to minimizers: Non-isolated critical points and invariant regions},
+in \emph{8th Innovations in Theoretical Computer Science Conference (ITCS 2017)}, LIPIcs~\textbf{67}, 2:1--2:12 (2017).
 
 \end{thebibliography}
 

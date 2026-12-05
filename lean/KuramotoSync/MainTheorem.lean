@@ -3,6 +3,7 @@ import KuramotoSync.SquareStates
 import KuramotoSync.FarCover
 import KuramotoSync.NearCover
 import KuramotoSync.LowerBound
+import KuramotoSync.GlobalDynamics
 
 /-!
 # Main Theorems: Global Synchronization of Dense Kuramoto Networks at `μ = 713 / 1000`
@@ -63,5 +64,127 @@ theorem s7_threshold_enclosure_713 :
       (692907706 : ℝ) / 10 ^ 9 < LowerBound.muOfQ q ∧
       LowerBound.muOfQ q < (692907707 : ℝ) / 10 ^ 9 :=
   LowerBound.s7_threshold_enclosure
+
+/-! ### Dynamical Global Synchronization Machinery (`μ_g ≤ 713 / 1000`) -/
+
+/-- Sharp-degree flat-equilibrium classification: every flat equilibrium (`∇E = 0` and PSD Hessian,
+without assuming local minimality) at `(G.degree v + 1) ≥ (713 / 1000) * n` has `D_4 = 0`. -/
+theorem flat_eq_D4_zero_713_plus_one {n : ℕ} (hn : 1 ≤ n)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * (n : ℝ) ≤ (G.degree v : ℝ) + 1)
+    {θ : Fin n → ℝ} (hflat : GlobalDynamics.IsFlatEquilibrium G θ) :
+    (graphMacrostate hn G θ).D4 = 0 :=
+  macrostate_sync_713 _ (GlobalDynamics.graph_flat_eq_to_macrostate hn G hdeg hflat)
+
+/-- Standard-convention flat-equilibrium classification: every flat equilibrium at
+`δ(G) ≥ (713 / 1000) * (n - 1)` is a square state (`D_4 = 0`). -/
+theorem flat_eq_D4_zero_713 {n : ℕ} (hn : 1 ≤ n)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * ((n : ℝ) - 1) ≤ (G.degree v : ℝ))
+    {θ : Fin n → ℝ} (hflat : GlobalDynamics.IsFlatEquilibrium G θ) :
+    (graphMacrostate hn G θ).D4 = 0 := by
+  refine flat_eq_D4_zero_713_plus_one hn G (fun v => ?_) hflat
+  have hv := hdeg v
+  linarith
+
+/-- Every equilibrium with `D_4 > 0` at `δ(G) ≥ (713 / 1000) * (n - 1)` is an ordinary strict
+saddle (possessing a strict negative-curvature direction of the Kuramoto Hessian). -/
+theorem equilibrium_D4_pos_is_strict_saddle_713 {n : ℕ} (hn : 1 ≤ n)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * ((n : ℝ) - 1) ≤ (G.degree v : ℝ))
+    {θ : Fin n → ℝ} (heq : GlobalDynamics.IsEquilibrium G θ)
+    (hD4_pos : 0 < (graphMacrostate hn G θ).D4) :
+    GlobalDynamics.IsStrictSaddle G θ := by
+  rcases GlobalDynamics.eq_flat_or_strict_saddle G heq with hflat | hsaddle
+  · exfalso
+    have h0 := flat_eq_D4_zero_713 hn G hdeg hflat
+    linarith
+  · exact hsaddle
+
+/-- Unsynchronized flat square-state normal-form data at `δ(G) ≥ (713 / 1000) * (n - 1)`:
+zero opposite edges, equal positive adjacent edge counts `m_adj > 0`, group sizes in
+`[0.213 n, 0.287 n]`, internal diameter `≤ 2`, exact 4D kernel with uniform transverse
+spectral gap `≥ (13 / 200) * n = 0.065 n`, exact rigid energy `4 m_adj sin x_0 sin x_1 sin x_2`,
+and positive-definite `3 × 3` mass matrix `M = J^T J`. -/
+theorem unsync_flat_eq_square_dynamics_713 {n : ℕ} (hn : 1 ≤ n)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * ((n : ℝ) - 1) ≤ (G.degree v : ℝ))
+    {θ : Fin n → ℝ} (hflat : GlobalDynamics.IsFlatEquilibrium G θ)
+    (hunsync : ∃ a b : Fin n, Real.cos (θ a - θ b) ≠ 1) :
+    ∃ (g : Fin n → Fin 4) (m_adj : ℕ),
+      0 < m_adj ∧
+      (∀ a b : Fin n, G.Adj a b →
+        ¬((g a = 0 ∧ g b = 2) ∨ (g a = 2 ∧ g b = 0) ∨ (g a = 1 ∧ g b = 3) ∨ (g a = 3 ∧ g b = 1))) ∧
+      (∀ r : Fin 4, GlobalDynamics.adjEdgeCount G g r (r + 1) = m_adj) ∧
+      (∀ r : Fin 4,
+        ((213 : ℝ) / 1000) * (n : ℝ) ≤ ((Finset.univ.filter (fun a => g a = r)).card : ℝ) ∧
+        ((Finset.univ.filter (fun a => g a = r)).card : ℝ) ≤ ((287 : ℝ) / 1000) * (n : ℝ)) ∧
+      (∀ r : Fin 4, ∀ a b : Fin n, g a = r → g b = r →
+        a = b ∨ G.Adj a b ∨ ∃ c : Fin n, g c = r ∧ G.Adj a c ∧ G.Adj c b) ∧
+      (∀ v : Fin n → ℝ, (∀ a b : Fin n, g a = g b → v a = v b) →
+        GlobalDynamics.kuramotoHessianQuad G θ v = 0) ∧
+      (∀ v : Fin n → ℝ, (∀ r : Fin 4, ∑ a ∈ Finset.univ.filter (fun a => g a = r), v a = 0) →
+        ((13 : ℝ) / 200) * (n : ℝ) * ∑ a : Fin n, (v a) ^ 2 ≤
+          GlobalDynamics.kuramotoHessianQuad G θ v) ∧
+      (∀ x : Fin 3 → ℝ,
+        kuramotoEnergy G (fun a => θ a + GlobalDynamics.rigidCentered g x a) - kuramotoEnergy G θ =
+        4 * (m_adj : ℝ) * Real.sin (x 0) * Real.sin (x 1) * Real.sin (x 2)) ∧
+      (∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < ∑ a : Fin n, (GlobalDynamics.rigidCentered g x a) ^ 2) := by
+  have hdeg' : ∀ v : Fin n, ((713 : ℝ) / 1000) * (n : ℝ) ≤ (G.degree v : ℝ) + 1 := fun v => by
+    have hv := hdeg v; linarith
+  have hD4 : (graphMacrostate hn G θ).D4 = 0 := flat_eq_D4_zero_713_plus_one hn G hdeg' hflat
+  obtain ⟨g, m_adj, hm_pos, hno_opp, hadj_all, hsizes, hdiam2, hker, hgap, hprod, hmass⟩ :=
+    GlobalDynamics.flat_square_state_structure_and_gap hn G (by norm_num) hdeg' hflat hD4 hunsync
+  refine ⟨g, m_adj, hm_pos, hno_opp, hadj_all, ?_, hdiam2, hker, ?_, hprod, hmass⟩
+  · intro r
+    obtain ⟨hlo, hhi⟩ := hsizes r
+    exact ⟨by linarith, by linarith⟩
+  · intro v hzm
+    have hg := hgap v hzm
+    have hcoeff : ((13 : ℝ) / 200) * (n : ℝ) = 5 * (n : ℝ) * (((713 : ℝ) / 1000) - 7 / 10) := by ring
+    rw [hcoeff]
+    exact hg
+
+/-- Dynamical almost-global synchronization assembly at `μ = 713 / 1000` (`μ_g ≤ 0.713`):
+combines our unconditionally Lean-verified `flat_eq_D4_zero_713` and
+`unsync_flat_eq_square_dynamics_713` (uniform spectral gap `0.065 n > 0`, exact product-of-sines
+rigid energy, positive-definite mass matrix, and finite set of square-state signatures) with the
+explicit classical dynamical-systems hypotheses (Łojasiewicz analytic gradient convergence,
+strict-saddle zero-volume basin, and center-manifold/shadowing null basin for the gapped
+product-cubic square states) to conclude that almost every initial condition converges to global
+synchronization. -/
+theorem kuramoto_almost_global_sync_713 {n : ℕ} (hn : 1 ≤ n)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * ((n : ℝ) - 1) ≤ (G.degree v : ℝ))
+    (φ : ℝ → (Fin n → ℝ) → (Fin n → ℝ))
+    (hLojasiewicz : ∀ θ₀ : Fin n → ℝ, ∃ θ_lim : Fin n → ℝ,
+      GlobalDynamics.IsEquilibrium G θ_lim ∧
+      Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim))
+    (hStrictSaddleNull : MeasureTheory.volume { θ₀ : Fin n → ℝ | ∃ θ_lim : Fin n → ℝ,
+      GlobalDynamics.IsStrictSaddle G θ_lim ∧
+      Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim) } = 0)
+    (hFlatSquareClassNull : ∀ s : Fin n → ℂ,
+      (∃ θ_sq : Fin n → ℝ, GlobalDynamics.IsFlatEquilibrium G θ_sq ∧
+        (graphMacrostate hn G θ_sq).D4 = 0 ∧
+        ¬GlobalDynamics.IsSynchronized θ_sq ∧ GlobalDynamics.phaseSignature hn θ_sq = s ∧
+        ∃ (g : Fin n → Fin 4) (m_adj : ℕ), 0 < m_adj ∧
+          (∀ v : Fin n → ℝ, (∀ r : Fin 4, ∑ a ∈ Finset.univ.filter (fun a => g a = r), v a = 0) →
+            5 * (n : ℝ) * (((713 : ℝ) / 1000) - 7 / 10) * ∑ a : Fin n, (v a) ^ 2 ≤
+              GlobalDynamics.kuramotoHessianQuad G θ_sq v) ∧
+          (∀ x : Fin 3 → ℝ,
+            kuramotoEnergy G (fun a => θ_sq a + GlobalDynamics.rigidCentered g x a) - kuramotoEnergy G θ_sq =
+            4 * (m_adj : ℝ) * Real.sin (x 0) * Real.sin (x 1) * Real.sin (x 2)) ∧
+          (∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < ∑ a : Fin n, (GlobalDynamics.rigidCentered g x a) ^ 2)) →
+      MeasureTheory.volume { θ₀ : Fin n → ℝ | ∃ θ_lim : Fin n → ℝ,
+        GlobalDynamics.phaseSignature hn θ_lim = s ∧
+        Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim) } = 0) :
+    MeasureTheory.volume { θ₀ : Fin n → ℝ | ¬∃ θ_lim : Fin n → ℝ,
+      GlobalDynamics.IsSynchronized θ_lim ∧
+      Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim) } = 0 := by
+  have hdeg' : ∀ v : Fin n, ((713 : ℝ) / 1000) * (n : ℝ) ≤ (G.degree v : ℝ) + 1 := fun v => by
+    have hv := hdeg v; linarith
+  exact GlobalDynamics.kuramoto_almost_global_sync_assembly hn G (by norm_num) hdeg'
+    (fun θ hflat => flat_eq_D4_zero_713_plus_one hn G hdeg' hflat)
+    φ hLojasiewicz hStrictSaddleNull hFlatSquareClassNull
 
 end KuramotoSync

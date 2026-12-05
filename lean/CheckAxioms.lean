@@ -7,3 +7,10 @@ import KuramotoSync
 #print axioms KuramotoSync.NearCover.near_region_impossible_713
 #print axioms KuramotoSync.SquareStates.square_states_sync
 #print axioms KuramotoSync.s7_threshold_enclosure_713
+#print axioms KuramotoSync.flat_eq_D4_zero_713
+#print axioms KuramotoSync.equilibrium_D4_pos_is_strict_saddle_713
+#print axioms KuramotoSync.unsync_flat_eq_square_dynamics_713
+#print axioms KuramotoSync.kuramoto_almost_global_sync_713
+#print axioms KuramotoSync.GlobalDynamics.ellipsoid_crit_finite_14
+#print axioms KuramotoSync.GlobalDynamics.cone_excluded_set_measure_zero
+#print axioms KuramotoSync.GlobalDynamics.ode_cone_invariance_escape

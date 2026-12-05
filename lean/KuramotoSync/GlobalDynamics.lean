@@ -1975,18 +1975,21 @@ theorem square_state_signatures_finite {n : ℕ} (hn : 1 ≤ n)
 def IsSynchronized {n : ℕ} (θ : Fin n → ℝ) : Prop :=
   ∀ a b : Fin n, Real.cos (θ a - θ b) = 1
 
-/-- Dynamical almost-global synchronization assembly theorem:
-Given any flow `φ : ℝ → (Fin n → ℝ) → (Fin n → ℝ)` whose trajectories satisfy:
-1. **Łojasiewicz analytic gradient convergence:** every initial condition `θ₀` converges to
-   some equilibrium `θ*` (`Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ*)`);
-2. **Ordinary (strict) saddles attract a null set** (Center-Stable Manifold / Panageas–Piliouras);
-3. **Every unsynchronized flat square state with uniform spectral gap `5n(u - 7/10) > 0`,
-   exact product-of-sines rigid energy `4 m sin x_0 sin x_1 sin x_2`, and positive definite
-   mass matrix `M` attracts a null set** (Fenichel `C^5` center manifold + blow-up to the 14
-   unstable ellipsoid critical directions + `C^1` shadowing submersion + `cone_excluded_set_measure_zero`);
-and assuming that every flat equilibrium on `G` has `D4 = 0` (proved unconditionally at
-`u = 713 / 1000` by `macrostate_sync_713`), then **almost every initial condition** (up to a
-Lebesgue null set) converges to global synchronization! -/
+/-- Conditional measure-theoretic assembly lemma for an abstract flow `φ : ℝ → (Fin n → ℝ) → (Fin n → ℝ)`.
+Assuming:
+1. `hLojasiewicz`: every trajectory of `φ` converges to some equilibrium `θ_lim` (Łojasiewicz 1963);
+2. `hStrictSaddleNull`: the union of basins of strict saddles has Lebesgue measure zero (Panageas–Piliouras 2017);
+3. `hFlatSquareClassNull`: every unsynchronized flat square-state rotation class (supplied with our
+   unconditionally Lean-verified uniform spectral gap `5n(u - 7/10) > 0`, exact rigid energy
+   `4 m sin x_0 sin x_1 sin x_2`, and positive-definite mass matrix `M`) attracts a Lebesgue-null set
+   (this is the conclusion of O'Keeffe, arXiv:2612.02130, Sections III–V, Proposition 2, and Appendixes C–E);
+together with our unconditionally Lean-verified flat-equilibrium exclusion `hflat_D4` (proved at `u = 713/1000`
+by `flat_eq_D4_zero_713`) and finiteness of square-state signatures (`square_state_signatures_finite`),
+the set of initial conditions not converging to synchronization has Lebesgue measure zero.
+
+Note on scope: `φ` is left as an abstract flow parameter (the Kuramoto ODE is not constructed in Lean),
+and the standalone verified lemmas `ellipsoid_crit_finite_14`, `cone_excluded_set_measure_zero`, and
+`ode_cone_invariance_escape` in Parts 3–4 are not wired to prove `hFlatSquareClassNull` inside Lean. -/
 theorem kuramoto_almost_global_sync_assembly {n : ℕ} (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     {u : ℝ} (hu : (7 / 10 : ℝ) < u)

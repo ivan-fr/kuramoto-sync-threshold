@@ -571,6 +571,6 @@ if __name__ == "__main__":
     u, Delta = verify_far(os.path.join(here, "far_cover_713.json"))
     verify_near(os.path.join(here, "near_cert_713.json"), u, Delta)
     print("\n=====================================================================")
-    print("COMPLETE INDEPENDENT STDLIB EXACT-FRACTION VERIFICATION PASSED 100%!")
-    print("  NEW WORLD RECORD: mu_c <= 713/1000 = 0.713 (gap-free on (0, 1])")
+    print("COMPLETE INDEPENDENT STDLIB EXACT-FRACTION VERIFICATION PASSED (100%)")
+    print("  CERTIFIED: mu_c <= 713/1000 = 0.713 (flat equilibria => D_4 = 0, gap-free on (0, 1])")
     print("=====================================================================")

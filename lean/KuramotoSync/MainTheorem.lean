@@ -145,14 +145,16 @@ theorem unsync_flat_eq_square_dynamics_713 {n : ℕ} (hn : 1 ≤ n)
     rw [hcoeff]
     exact hg
 
-/-- Dynamical almost-global synchronization assembly at `μ = 713 / 1000` (`μ_g ≤ 0.713`):
-combines our unconditionally Lean-verified `flat_eq_D4_zero_713` and
-`unsync_flat_eq_square_dynamics_713` (uniform spectral gap `0.065 n > 0`, exact product-of-sines
-rigid energy, positive-definite mass matrix, and finite set of square-state signatures) with the
-explicit classical dynamical-systems hypotheses (Łojasiewicz analytic gradient convergence,
-strict-saddle zero-volume basin, and center-manifold/shadowing null basin for the gapped
-product-cubic square states) to conclude that almost every initial condition converges to global
-synchronization. -/
+/-- Conditional measure-theoretic assembly at `μ = 713 / 1000`:
+combines our unconditionally Lean-verified `flat_eq_D4_zero_713`,
+`unsync_flat_eq_square_dynamics_713` (uniform spectral gap `0.065 n > 0`, exact rigid energy
+`4 m_adj sin x_0 sin x_1 sin x_2`, positive-definite mass matrix), and
+`GlobalDynamics.square_state_signatures_finite` with explicit dynamical hypotheses for an abstract
+flow `φ`: (1) Łojasiewicz convergence (`hLojasiewicz`), (2) strict-saddle null basin
+(`hStrictSaddleNull`), and (3) O'Keeffe's square-state null-basin theorem (`hFlatSquareClassNull`,
+corresponding to arXiv:2612.02130, Sections III–V, Proposition 2, and Appendixes C–E).
+Note: this is a conditional finite-union assembly for an abstract flow `φ`, not an unconditional
+Lean formalization of the Kuramoto ODE or of `μ_g ≤ 0.713`. -/
 theorem kuramoto_almost_global_sync_713 {n : ℕ} (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * ((n : ℝ) - 1) ≤ (G.degree v : ℝ))

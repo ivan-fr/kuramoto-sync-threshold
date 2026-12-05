@@ -55,7 +55,7 @@
 \maketitle
 
 \begin{abstract}
-We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, even $\delta(G) + 1 \ge \frac{713}{1000}\,n$) is globally synchronizing for the homogeneous Kuramoto model: every local minimum of the Kuramoto energy $E_G(\theta) = \frac{1}{2}\sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$ satisfies $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$. This lowers the critical connectivity threshold to $\muc \le 0.713$, strictly improving the best previous upper bound $\muc \le 0.717$ of O'Keeffe (November 2026) by $0.004$ and narrowing the remaining open window $[\mu_0, \muc]$ above the $S_7$ lower-bound threshold $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
+We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, even $\delta(G) + 1 \ge \frac{713}{1000}\,n$) is globally synchronizing for the homogeneous Kuramoto model: every local minimum of the Kuramoto energy $E_G(\theta) = \frac{1}{2}\sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$ satisfies $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$. This lowers the critical connectivity threshold to $\muc \le 0.713$, strictly improving the previous upper bound $\muc \le 0.717$ of O'Keeffe (2026) by $0.004$ and narrowing the remaining open window $[\mu_0, \muc]$ above the $S_7$ lower-bound threshold $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
 
 Our proof introduces two key advances over earlier analyses:
 (i) in the \emph{Far Region} $D_4 = 1 - |\rho_4|^2 \in [\Delta, 1]$ with overlap cutoff $\Delta = \frac{23}{2000000} = 1.15 \times 10^{-5}$, a strengthened Fourier moment relaxation augmented with $D_4$-lower-localized edge, complement, Hessian, degree, and diagonal inequalities certifies global infeasibility using only $55$ exact rational Farkas leaves across $29$ $D_4$-bands (a $5.6\times$ reduction from $310$ leaves);
@@ -73,10 +73,10 @@ Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices. The homogeneous
 \end{equation}
 where $\theta \in \R^V$ is the phase vector and $A_{uv} \in \{0, 1\}$ is the adjacency matrix of $G$. A graph $G$ is called \emph{globally synchronizing} if every local minimum $\theta$ of $E_G$ is fully synchronized, meaning $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$ (equivalently, all phases coincide modulo $2\pi$).
 
-A central open problem posed by Taylor~\cite{Taylor2012} asks for the \emph{critical connectivity threshold} $\muc \in [0, 1]$, defined as the infimum of all $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \mu (n - 1)$ is globally synchronizing. Over the past fourteen years, a remarkable sequence of analytical, spectral, and semidefinite-programming breakthroughs has tightened both sides of $\muc$ (Table~\ref{tab:history}):
+A central open problem posed by Taylor~\cite{Taylor2012} asks for the \emph{critical connectivity threshold} $\muc \in [0, 1]$, defined as the infimum of all $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \mu (n - 1)$ is globally synchronizing. Over the past fourteen years, a sequence of analytical, spectral, and semidefinite-programming results has tightened both sides of $\muc$ (Table~\ref{tab:history}):
 \begin{itemize}
-  \item \emph{Upper bounds:} Taylor~\cite{Taylor2012} established $\muc \le 0.9395$; Ling, Xu, and Bandeira~\cite{LXB2019} lowered this to $0.7929$; Lu and Steinerberger~\cite{LS2020} reached $0.7889$; Kassabov, Strogatz, and Townsend~\cite{KST2021} achieved $\muc \le 0.75$ via an elegant harmonic test-function argument; Lepsveridze and Zhang~\cite{LZ2026} first broke the $3/4$ barrier with $\muc \le 0.7429$; and O'Keeffe~\cite{OKeeffe2026Upper} recently lowered the bound dramatically to $\muc \le 0.717$ by combining a Fourier moment-SOS hierarchy with a near-square perturbation analysis.
-  \item \emph{Lower bounds:} Canale and Monz\'on~\cite{CM2015} constructed non-synchronizing dense graphs giving $\muc \ge 15/22 \approx 0.6818$; Canale~\cite{Canale2022} improved this to $\muc \ge 0.6875$; and O'Keeffe~\cite{OKeeffe2026Lower} constructed an infinite family of dense graphs with split-square equilibria ($S_7$ limit) yielding $\muc \ge \mu_0 = \frac{4 + 2 q^*}{7 + q^*} \approx 0.6929077$, where $q^* \approx 0.650569166$ is a root of an explicit algebraic equation.
+  \item \emph{Upper bounds:} Taylor~\cite{Taylor2012} established $\muc \le 0.9395$; Ling, Xu, and Bandeira~\cite{LXB2019} lowered this to $0.7929$; Lu and Steinerberger~\cite{LS2020} reached $0.7889$; Kassabov, Strogatz, and Townsend~\cite{KST2021} achieved $\muc \le 0.75$ via a harmonic test-function argument; and O'Keeffe~\cite{OKeeffe2026Upper} established the first explicit upper bound below $3/4$, lowering the threshold to $\muc \le 0.717$ by combining a Fourier moment-SOS hierarchy with a near-square perturbation analysis, complemented by~\cite{OKeeffe2026Global} proving global synchronization at connectivity $0.717$ (showing that flat square-state saddles have zero-volume basins of attraction).
+  \item \emph{Lower bounds:} Canale and Monz\'on~\cite{CM2015} constructed non-synchronizing dense graphs giving $\muc \ge 15/22 \approx 0.6818$; Canale~\cite{Canale2022} improved this to $\muc \ge 11/16 = 0.6875$; and O'Keeffe~\cite{OKeeffe2026Lower} constructed an infinite family of dense graphs with split-square equilibria ($S_7$ limit) yielding $\muc \ge \mu_0 = \frac{4 + 2 q^*}{7 + q^*} \approx 0.6929077$, where $q^* \approx 0.650569166$ is a root of an explicit algebraic equation.
 \end{itemize}
 
 \begin{table}[t]
@@ -84,6 +84,7 @@ A central open problem posed by Taylor~\cite{Taylor2012} asks for the \emph{crit
   \caption{Historical progression of rigorous bounds on the Kuramoto critical connectivity threshold $\muc$.}
   \label{tab:history}
   \smallskip
+  \small
   \begin{tabular}{@{}llll@{}}
     \toprule
     Year & Authors & Bound & Formal verification \\
@@ -94,9 +95,8 @@ A central open problem posed by Taylor~\cite{Taylor2012} asks for the \emph{crit
     2020 & Lu--Steinerberger~\cite{LS2020} & $\muc \le 0.7889$ & None \\
     2021 & Kassabov--Strogatz--Townsend~\cite{KST2021} & $\muc \le 0.7500$ & None \\
     2022 & Canale~\cite{Canale2022} & $\muc \ge 0.6875$ & None \\
-    2026 & Lepsveridze--Zhang~\cite{LZ2026} & $\muc \le 0.7429$ & None \\
     2026 (Oct) & O'Keeffe~\cite{OKeeffe2026Lower} & $\muc \ge 0.6929077\ldots$ & None \\
-    2026 (Nov) & O'Keeffe~\cite{OKeeffe2026Upper} & $\muc \le 0.7170$ & None \\
+    2026 (Nov--Dec) & O'Keeffe~\cite{OKeeffe2026Upper,OKeeffe2026Global} & $\muc \le 0.7170$ & None \\
     \textbf{2026 (Dec)} & \textbf{This work} & \textbf{$\muc \le 0.7130$} & \textbf{Lean~4.36.0 kernel} \\
     \bottomrule
   \end{tabular}
@@ -282,7 +282,7 @@ Because of~\eqref{eq:pyth} and the choice of $(k/b, k/a)$ and $(\ell_0, \ell_1)$
 \[
   |F_0(t_p) - i F_1(t_q)|^2 \;=\; 2 - 2(t_p^2 + t_q^2) - 2 k (t_p - t_q) + \text{higher-order terms},
 \]
-with \emph{zero} $t_p t_q$ bilinear cross term! Multiplying by $\cos(\theta_p - \theta_q) = \sin(t_q - t_p)$ cancels the leading linear and cubic terms identically via the cubic virial identity $4 \sum_{p \in B} x_p (t_p - \frac{2}{3} t_p^3) F_p = 0$.
+with \emph{zero} $t_p t_q$ bilinear cross term. Multiplying by $\cos(\theta_p - \theta_q) = \sin(t_q - t_p)$ cancels the leading linear and cubic terms identically via the cubic virial identity $4 \sum_{p \in B} x_p (t_p - \frac{2}{3} t_p^3) F_p = 0$.
 
 We split $\mathrm{diff} \in [0, 1]$ at $d_{\mathrm{split}} = \frac{11}{200} = 0.055$ into two cases:
 \begin{itemize}
@@ -340,16 +340,16 @@ The entire proof of Theorem~\ref{thm:main} and Proposition~\ref{prop:s7} is form
 
 \subsection{Trusted Computing Base and Axiom Audit}
 
-Every computational check uses pure kernel reduction (\texttt{decide +kernel}) on bit-packed GMP \texttt{Nat}/\texttt{Int} representations; decoders are outside the trusted computing base because soundness theorems apply directly to their decoded outputs. Automated CI enforces:
+Every computational check uses pure kernel reduction (\texttt{decide +kernel}) on bit-packed GMP \texttt{Nat}/\texttt{Int} representations; decoders are outside the trusted computing base because soundness theorems apply directly to their decoded outputs. Certificate-checking modules raise \texttt{maxHeartbeats} and \texttt{maxRecDepth} solely to accommodate pure kernel evaluation of the exact integer Farkas slices and rational branch-and-bound trees without resorting to \texttt{native\_decide}. Automated CI enforces:
 \begin{enumerate}
   \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or custom \texttt{axiom} declarations anywhere in \texttt{lean/KuramotoSync/}.
   \item Strict \texttt{\#print axioms} verification confirming that all seven exported theorems depend solely on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-  \item Independent stdlib-only Python~3.12 exact \code{fractions.Fraction} verification (\code{verifier/verify_713.py}, zero floating-point operations, zero external dependencies) checking SHA-256 checksums, gap-free coverage, all $55$ Far Farkas certificates, and all $5{,}037$ Main and $11{,}530$ Stray Near boxes in under $15$ seconds.
+  \item Independent stdlib-only Python~3.12 exact \code{fractions.Fraction} verification (\code{verifier/verify_713.py}, zero floating-point operations, zero external dependencies) checking SHA-256 checksums, gap-free coverage, all $55$ Far Farkas certificates, and all $5{,}037$ Main and $11{,}530$ Stray Near boxes in roughly $15$--$35$ seconds depending on hardware.
 \end{enumerate}
 
 \section{Conclusion and Open Directions}
 
-We have established the new world-record upper bound $\muc \le 0.713$ for global synchronization of homogeneous Kuramoto networks and provided the first end-to-end Lean~4 formal verification of a sub-$3/4$ Kuramoto threshold. The remaining open interval $\muc \in [0.6929077\ldots, 0.713]$ now has width $0.0201$. Pushing further toward $0.70$ will likely require either multi-case Pythagorean profiles with higher-order harmonic corrections in the Near Region, or higher-degree moment relaxations incorporating explicit $3$-cluster phase correlations in the Far Region; conversely, closing the gap from below remains an intriguing extremal graph-theory challenge beyond the $S_7$ split-square family.
+We have established the improved upper bound $\muc \le 0.713$ for global synchronization of homogeneous Kuramoto networks and provided the first end-to-end Lean~4 formal verification of a sub-$3/4$ Kuramoto threshold. The remaining open interval $\muc \in [0.6929077\ldots, 0.713]$ now has width $0.0201$. Pushing further toward $0.70$ will likely require either multi-case Pythagorean profiles with higher-order harmonic corrections in the Near Region, or higher-degree moment relaxations incorporating explicit $3$-cluster phase correlations in the Far Region; conversely, closing the gap from below remains an intriguing extremal graph-theory challenge beyond the $S_7$ split-square family.
 
 \begin{thebibliography}{9}
 
@@ -380,23 +380,23 @@ Chaos~\textbf{31} (2021), 073135.
 
 \bibitem{Canale2022}
 E.~A.~Canale,
-\emph{Global synchronization in the Kuramoto model: A new lower bound for the critical connectivity},
-SIAM J.~Appl.~Dyn.~Syst.~\textbf{21} (2022), 2024--2042.
-
-\bibitem{LZ2026}
-L.~Lepsveridze and R.~Zhang,
-\emph{Global synchronization of Kuramoto oscillators below the $3/4$ threshold},
-preprint (2026).
+\emph{From weighted to unweighted graphs in Synchronizing Graph Theory},
+arXiv:2209.06362 (2022).
 
 \bibitem{OKeeffe2026Lower}
 K.~P.~O'Keeffe,
-\emph{A new lower bound on the critical connectivity for global synchronization in the Kuramoto model},
-arXiv:2610.21271v2 (2026).
+\emph{Beyond 11/16: dense Kuramoto networks that resist synchrony},
+arXiv:2610.21271 (2026).
 
 \bibitem{OKeeffe2026Upper}
 K.~P.~O'Keeffe,
-\emph{Improved upper bounds on the critical connectivity for global synchronization in dense Kuramoto networks},
-arXiv:2611.40684v1 (2026).
+\emph{Below 3/4: the critical connectivity of Kuramoto networks is at most 0.717},
+arXiv:2611.40684 (2026).
+
+\bibitem{OKeeffe2026Global}
+K.~P.~O'Keeffe,
+\emph{Below 3/4: Kuramoto networks with connectivity 0.717 are globally synchronizing},
+arXiv:2612.02130 (2026).
 
 \end{thebibliography}
 

@@ -6,7 +6,7 @@
 
 This lowers the rigorous upper bound on the critical connectivity threshold to
 $$\mu_c \le \frac{713}{1000} = 0.713,$$
-strictly improving Kevin P. O'Keeffe's November 2026 bound ($\mu_c \le 0.717$, `arXiv:2611.40684v1`) by $0.004$ and narrowing the remaining open window $[\mu_0, \mu_c]$ above the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ (`arXiv:2610.21271v2`) by $16.6\%$.
+strictly improving Kevin P. O'Keeffe's 2026 bound ($\mu_c \le 0.717$, `arXiv:2611.40684` and `arXiv:2612.02130`) by $0.004$ and narrowing the remaining open window $[\mu_0, \mu_c]$ above the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ (`arXiv:2610.21271`) by $16.6\%$.
 
 To our knowledge, this is also the **first complete, machine-checked Lean 4 formal verification** of any sub-$3/4$ Kuramoto global synchronization bound (zero `sorry`, zero `admit`, zero `native_decide`, zero custom axioms — strictly `[propext, Classical.choice, Quot.sound]`).
 
@@ -31,7 +31,7 @@ To our knowledge, this is also the **first complete, machine-checked Lean 4 form
 
 ## Verification
 
-### 1. Independent Stdlib-Only Exact Rational Verifier (~15 seconds)
+### 1. Independent Stdlib-Only Exact Rational Verifier (~15–35 seconds)
 
 ```bash
 sha256sum -c verifier/SHA256SUMS

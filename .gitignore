@@ -1,0 +1,21 @@
+# Proprietary local discovery engines & private experiments (NEVER publish)
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*
+
+# Lean / build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.c
+*.o
+axioms.log
+__pycache__/
+*.pyc
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.out

@@ -1,0 +1,403 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{microtype}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\emergencystretch=3em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: A Formally Verified Proof},
+  pdfauthor={Ivan Besevic}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\muc}{\mu_c}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Global Synchronization of Dense Kuramoto Networks at Connectivity $0.713$: A Formally Verified Proof}
+
+\author{
+  Ivan Besevic\\
+  \small ESIEE-IT, Pontoise, France\\
+  \small \texttt{ivan.besevic@edu.esiee-it.fr}\\
+  \small ORCID: \texttt{0009-0004-4124-1465}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, even $\delta(G) + 1 \ge \frac{713}{1000}\,n$) is globally synchronizing for the homogeneous Kuramoto model: every local minimum of the Kuramoto energy $E_G(\theta) = \frac{1}{2}\sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$ satisfies $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$. This lowers the critical connectivity threshold to $\muc \le 0.713$, strictly improving the best previous upper bound $\muc \le 0.717$ of O'Keeffe (November 2026) by $0.004$ and narrowing the remaining open window $[\mu_0, \muc]$ above the $S_7$ lower-bound threshold $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
+
+Our proof introduces two key advances over earlier analyses:
+(i) in the \emph{Far Region} $D_4 = 1 - |\rho_4|^2 \in [\Delta, 1]$ with overlap cutoff $\Delta = \frac{23}{2000000} = 1.15 \times 10^{-5}$, a strengthened Fourier moment relaxation augmented with $D_4$-lower-localized edge, complement, Hessian, degree, and diagonal inequalities certifies global infeasibility using only $55$ exact rational Farkas leaves across $29$ $D_4$-bands (a $5.6\times$ reduction from $310$ leaves);
+(ii) in the \emph{Near Region} $D_4 \in (0, \Delta]$, a $2$-case \emph{Rational Pythagorean Rhombus} trial function---combining the symmetric square $(a,b) = (1,1)$ on balanced states with the exact Pythagorean pair $(a,b) = (\frac{449}{481}, \frac{511}{481})$ satisfying $449^2 + 511^2 = 2 \cdot 481^2$ on imbalanced states---eliminates all irrational profile parameters, doubles the coercive main-cluster margin, and lifts the rigorous near-region cutoff to $\Delta = 1.15 \times 10^{-5}$.
+
+To our knowledge, this is also the first complete, machine-checked formal verification in Lean~4 (Lean~4.36.0 with Mathlib) of any sub-$3/4$ Kuramoto global synchronization threshold. Every analytical reduction, trigonometric inequality, moment relaxation block, binary-tree branch-and-bound cover, and exact Farkas certificate is checked inside the Lean~4 kernel without \texttt{sorry}, \texttt{native\_decide}, or non-standard axioms, alongside an independent stdlib-only exact-rational Python verifier and a Lean~4 Intermediate Value Theorem enclosure of the companion $S_7$ threshold $\mu_0 \in (0.692907706, 0.692907707)$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple graph on $n \ge 1$ vertices. The homogeneous Kuramoto model on $G$ is the gradient flow of the energy functional
+\begin{equation}\label{eq:energy}
+  E_G(\theta) \;=\; \frac{1}{2} \sum_{\{u,v\} \in E} \bigl(1 - \cos(\theta_u - \theta_v)\bigr)
+  \;=\; \frac{1}{4} \sum_{u, v \in V} A_{uv} \bigl(1 - \cos(\theta_u - \theta_v)\bigr),
+\end{equation}
+where $\theta \in \R^V$ is the phase vector and $A_{uv} \in \{0, 1\}$ is the adjacency matrix of $G$. A graph $G$ is called \emph{globally synchronizing} if every local minimum $\theta$ of $E_G$ is fully synchronized, meaning $\cos(\theta_u - \theta_v) = 1$ for all $u, v \in V$ (equivalently, all phases coincide modulo $2\pi$).
+
+A central open problem posed by Taylor~\cite{Taylor2012} asks for the \emph{critical connectivity threshold} $\muc \in [0, 1]$, defined as the infimum of all $\mu \in (0, 1]$ such that every finite simple graph $G$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \mu (n - 1)$ is globally synchronizing. Over the past fourteen years, a remarkable sequence of analytical, spectral, and semidefinite-programming breakthroughs has tightened both sides of $\muc$ (Table~\ref{tab:history}):
+\begin{itemize}
+  \item \emph{Upper bounds:} Taylor~\cite{Taylor2012} established $\muc \le 0.9395$; Ling, Xu, and Bandeira~\cite{LXB2019} lowered this to $0.7929$; Lu and Steinerberger~\cite{LS2020} reached $0.7889$; Kassabov, Strogatz, and Townsend~\cite{KST2021} achieved $\muc \le 0.75$ via an elegant harmonic test-function argument; Lepsveridze and Zhang~\cite{LZ2026} first broke the $3/4$ barrier with $\muc \le 0.7429$; and O'Keeffe~\cite{OKeeffe2026Upper} recently lowered the bound dramatically to $\muc \le 0.717$ by combining a Fourier moment-SOS hierarchy with a near-square perturbation analysis.
+  \item \emph{Lower bounds:} Canale and Monz\'on~\cite{CM2015} constructed non-synchronizing dense graphs giving $\muc \ge 15/22 \approx 0.6818$; Canale~\cite{Canale2022} improved this to $\muc \ge 0.6875$; and O'Keeffe~\cite{OKeeffe2026Lower} constructed an infinite family of dense graphs with split-square equilibria ($S_7$ limit) yielding $\muc \ge \mu_0 = \frac{4 + 2 q^*}{7 + q^*} \approx 0.6929077$, where $q^* \approx 0.650569166$ is a root of an explicit algebraic equation.
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \caption{Historical progression of rigorous bounds on the Kuramoto critical connectivity threshold $\muc$.}
+  \label{tab:history}
+  \smallskip
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Year & Authors & Bound & Formal verification \\
+    \midrule
+    2012 & Taylor~\cite{Taylor2012} & $\muc \le 0.9395$ & None \\
+    2015 & Canale--Monz\'on~\cite{CM2015} & $\muc \ge 0.6818$ & None \\
+    2019 & Ling--Xu--Bandeira~\cite{LXB2019} & $\muc \le 0.7929$ & None \\
+    2020 & Lu--Steinerberger~\cite{LS2020} & $\muc \le 0.7889$ & None \\
+    2021 & Kassabov--Strogatz--Townsend~\cite{KST2021} & $\muc \le 0.7500$ & None \\
+    2022 & Canale~\cite{Canale2022} & $\muc \ge 0.6875$ & None \\
+    2026 & Lepsveridze--Zhang~\cite{LZ2026} & $\muc \le 0.7429$ & None \\
+    2026 (Oct) & O'Keeffe~\cite{OKeeffe2026Lower} & $\muc \ge 0.6929077\ldots$ & None \\
+    2026 (Nov) & O'Keeffe~\cite{OKeeffe2026Upper} & $\muc \le 0.7170$ & None \\
+    \textbf{2026 (Dec)} & \textbf{This work} & \textbf{$\muc \le 0.7130$} & \textbf{Lean~4.36.0 kernel} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Main Results}
+
+Our main result lowers the rigorous upper bound to $\muc \le \frac{713}{1000} = 0.713$ and establishes it completely inside the Lean~4 proof assistant.
+
+\begin{theorem}[Global synchronization at $\mu = 713/1000$]\label{thm:main}
+  Let $n \ge 1$ be an integer and let $G = (V, E)$ be a finite simple graph on $n$ vertices satisfying
+  \begin{equation}\label{eq:deg_cond}
+    \deg_G(v) + 1 \;\ge\; \frac{713}{1000}\, n \qquad \text{for every } v \in V.
+  \end{equation}
+  In particular, this holds whenever $\delta(G) \ge \frac{713}{1000}(n - 1)$. Then every local minimum $\theta \in \R^V$ of the homogeneous Kuramoto energy $E_G$ in~\eqref{eq:energy} is globally synchronized:
+  \[
+    \cos(\theta_u - \theta_v) \;=\; 1 \qquad \text{for all } u, v \in V.
+  \]
+  Consequently, $\muc \le 0.713$.
+\end{theorem}
+
+As a companion formal result, we also certify an exact rational enclosure of the $S_7$ algebraic lower-bound threshold $\mu_0$ of~\cite{OKeeffe2026Lower} inside Lean~4.
+
+\begin{proposition}[Certified algebraic enclosure of the $S_7$ threshold $\mu_0$]\label{prop:s7}
+  There exist real numbers $q^*, w^* \in \R$ with $w^* > 0$ such that
+  \begin{align*}
+    (w^*)^2 (q^* + 1)^2 &\;=\; (q^*)^2 + 6 q^* + 1, \\
+    4 (1 - (q^*)^2) w^* - 2 (q^*)^2 (w^*)^2 - (3 q^* - 1)(q^* + 1) &\;=\; 0,
+  \end{align*}
+  satisfying the certified enclosures
+  \[
+    0.650569166 < q^* < 0.650569167, \qquad
+    0.692907706 < \mu_0 = \frac{4 + 2 q^*}{7 + q^*} < 0.692907707.
+  \]
+\end{proposition}
+
+\begin{remark}[Exact scope of Proposition~\ref{prop:s7}]
+  Proposition~\ref{prop:s7} formally certifies the exact root enclosure of the $S_7$ threshold equation and its resulting degree parameter $\mu_0 \in (0.692907706, 0.692907707)$ in Lean~4; the graph-theoretic blow-up construction showing $\muc \ge \mu_0$ is due to O'Keeffe~\cite{OKeeffe2026Lower} and is not re-formalized here. Combining Theorem~\ref{thm:main} with~\cite{OKeeffe2026Lower} narrows the critical connectivity window to
+  \[
+    \muc \;\in\; [0.692907706\ldots,\; 0.713].
+  \]
+\end{remark}
+
+\section{Macrostate Formulation and Overview of the Proof}\label{sec:macrostate}
+
+Following the continuous-macrostate abstraction introduced by Kassabov--Strogatz--Townsend~\cite{KST2021} and developed into a moment-SOS framework by O'Keeffe~\cite{OKeeffe2026Upper}, we pass from a finite graph $G$ on $n \ge 1$ vertices at a local minimum $\theta$ to a \emph{linearly stable macrostate} $T = (x, P, \theta)$ of finite support size $m \ge 1$:
+\begin{itemize}
+  \item positive cluster masses $x_a > 0$ with $\sum_{a=1}^m x_a = 1$ (for a graph $G$, $m = n$ and $x_a = 1/n$);
+  \item a symmetric edge-density matrix $P_{ab} = P_{ba} \in [0, 1]$ with normalized edge weights $N_{ab} = x_a x_b P_{ab}$ (for a graph $G$, $P_{ab} = 1$ if $\{a, b\} \in E$ or $a = b$, and $0$ otherwise);
+  \item phase angles $\theta_a \in \R$ with order parameters
+  \[
+    \rho_k \;=\; \sum_{a=1}^m x_a e^{i k \theta_a} \qquad (k \in \Z)
+  \]
+  and quartic square-defect parameter
+  \[
+    D_4(T) \;=\; 1 - |\rho_4|^2 \;\in\; [0, 1].
+  \]
+\end{itemize}
+A macrostate $T$ is \emph{linearly stable at density $\mu$} if:
+\begin{enumerate}
+  \item \emph{Minimum degree:} $d_a := \sum_{b=1}^m x_b P_{ab} \ge \mu$ for all $a$;
+  \item \emph{Equilibrium (zero torque):} $\sum_{b=1}^m x_b P_{ab} \sin(\theta_a - \theta_b) = 0$ for all $a$;
+  \item \emph{Second-order stability (complexified Hessian):} for every test function $f : \{1, \dots, m\} \to \C$,
+  \begin{equation}\label{eq:hessQ}
+    Q_T(f) \;:=\; \sum_{a, b = 1}^m N_{ab} \cos(\theta_a - \theta_b) \, |f_a - f_b|^2 \;\ge\; 0.
+  \end{equation}
+\end{enumerate}
+Note that for any real vector $v \in \R^m$, the second directional derivative of $E_G(\theta + s v)$ at $s = 0$ is $\frac{1}{2} \sum_{\{a,b\} \in E} \cos(\theta_a - \theta_b)(v_a - v_b)^2 \ge 0$; adding the self-loop terms $a = b$ contributes $0$ since $v_a - v_a = 0$, and applying this independently to $\operatorname{Re}(f)$ and $\operatorname{Im}(f)$ yields~\eqref{eq:hessQ} (formally proved in \code{Macrostate.graph_local_min_to_macrostate}).
+
+The proof of Theorem~\ref{thm:main} partitions all linearly stable macrostates at $\mu = \frac{713}{1000}$ into three exhaustive regimes according to $D_4(T)$ with exact rational overlap cutoff
+\[
+  \Delta \;=\; \frac{23}{2000000} \;=\; 1.15 \times 10^{-5}:
+\]
+\begin{enumerate}
+  \item \textbf{Exact square states ($D_4(T) = 0$):} All phases lie on a single rotated square $\theta_0 + \frac{\pi}{2}\Z \pmod{2\pi}$. A direct cubic energy-descent perturbation combined with pigeonhole connectivity (valid for any $\mu > 1/2$) rules out every non-synchronized square state (\code{SquareStates.square_states_sync}).
+  \item \textbf{Far Region ($D_4(T) \in [\Delta, 1]$):} Proved empty by $55$ exact integer-verified Farkas certificates of a strengthened Fourier moment relaxation covering $[\Delta, 1] \times [0, 1 - \mu]$ (\code{FarCover.far_region_impossible_713}).
+  \item \textbf{Near Region ($D_4(T) \in (0, \Delta]$):} Proved empty by a $2$-case Rational Pythagorean Rhombus perturbation and exact binary-tree branch-and-bound certification (\code{NearCover.near_region_impossible_713}).
+\end{enumerate}
+
+\section{Order-Parameter Bounds and the Far Region ($D_4 \ge 1.15 \times 10^{-5}$)}\label{sec:far}
+
+\subsection{A Priori Order-Parameter Inequalities}
+
+For any linearly stable macrostate $T$ with $\mu > 1/2$ and $D_4(T) > 0$, we establish four exact a priori inequalities in \texttt{OrderBounds.lean}:
+\begin{lemma}[A priori order bounds]\label{lem:order}
+  Let $\mu > 1/2$, let $T$ be linearly stable at $\mu$ with $D_4(T) > 0$, and let $a_0 := 1 - \mu$. Then:
+  \begin{align}
+    |\rho_1| &\;\le\; a_0, \label{eq:rho1} \\
+    4 (1 - |\rho_1|^2) |\rho_1|^2 + (1 - |\rho_2|^2)^2 &\;\le\; 16 a_0^2 (1 - |\rho_1|^2), \label{eq:quartic} \\
+    (16 a_0^2 - 1) - 2 |\rho_1|^2 - (2 - 12 a_0^2) |\rho_2|^2 &\;\ge\; 0, \label{eq:linear} \\
+    (16 a_0^2 - 1) + (4 - 8(1 - h_2)) |\rho_1|^2 - 2 |\rho_2|^2
+      - 4 |\rho_1|^4 + 4 |\rho_1|^2 |\rho_2|^2 - |\rho_2|^4 &\;\ge\; 0, \label{eq:c3sq}
+  \end{align}
+  where $h_2 \ge 0$ is any upper bound satisfying $|\rho_2| \le h_2$.
+\end{lemma}
+
+At $\mu = 713/1000$, we have $a_0 = 287/1000$, $A_0 := 2 - 12 a_0^2 = 1011572/1000000 > 0$, and $B_0 := 16 a_0^2 - 1 = 317904/1000000 > 0$. From~\eqref{eq:linear}, $|\rho_2|^2 \le B_0 / A_0 < (2803/5000)^2$, giving the exact rational bound
+\[
+  |\rho_2| \;\le\; h_2 \;=\; \frac{2803}{5000} \;=\; 0.5606.
+\]
+
+\subsection{Strengthened Fourier Moment Relaxation and 55-Leaf Cover}
+
+Every macrostate $T$ induces normalized real Fourier moments of two canonical types:
+\[
+  X(m_1, \dots, m_r) \;=\; \operatorname{Re}\!\left(\prod_{j=1}^r \rho_{m_j}\right), \qquad
+  N(a, b; m_1, \dots, m_r) \;=\; \operatorname{Re}\!\left(\sum_{p, q} N_{pq} e^{i(a\theta_p + b\theta_q)} \prod_{j=1}^r \rho_{m_j}\right),
+\]
+each satisfying $|X(\cdot)| \le 1$ and $|N(\cdot)| \le 1$ with $X(\emptyset) = 1$, canonicalized modulo permutation, zero-removal, global negation (complex conjugation), and edge symmetry $(a, b) \leftrightarrow (b, a)$.
+
+On a rectangular cell $[d_{\mathrm{lo}}, d_{\mathrm{hi}}] \times [\ell_1, h_1] \subseteq [\Delta, 1] \times [0, a_0]$, our moment relaxation imposes seventeen families of valid inequalities and equilibrium identities (each formally proved sound in \texttt{FarRelaxation.lean}):
+\begin{enumerate}
+  \item \emph{Unlocalized Gram blocks:} Mass Gram ($\sum_p x_p |\cdot|^2 \ge 0$), symmetric and antisymmetric Edge and Complement Gram matrices ($\sum_{p,q} N_{pq} |\cdot|^2 \ge 0$ and $\sum_{p,q} (x_p x_q - N_{pq}) |\cdot|^2 \ge 0$), Phase Gram, Degree Gram ($\sum_p (d_p - \mu) x_p |\cdot|^2 \ge 0$), Diagonal Gram ($\sum_{p,q} N_{pq} \cos(\theta_p - \theta_q) |\cdot|^2 \ge 0$, valid since $C_p = \sum_q x_q P_{pq} \cos(\theta_p - \theta_q) \ge 0$ by testing $Q_T$ on a single-cluster indicator), and Hessian $Q_T$ Gram blocks.
+  \item \emph{$D_4$-lower-localized blocks (key strengthening):} Multiplying the non-negative scalar factor $g_{d_{\mathrm{lo}}} := (1 - d_{\mathrm{lo}}) - |\rho_4|^2 \ge 0$ into the symmetric/antisymmetric Edge and Complement Gram matrices, as well as the scalar Hessian ($k = 1, \dots, H$), Degree, and Diagonal inequalities. This coupling directly binds the near-square Fourier tail $D_4 \ge d_{\mathrm{lo}}$ to the edge-density and Hessian cones, drastically accelerating infeasibility near $D_4 = \Delta$.
+  \item \emph{Equilibrium identities:} $\operatorname{Im}\!\left(\sum_{p,q} N_{pq} e^{i((-r-s)\theta_p)} (e^{i(\theta_p - \theta_q)} - e^{-i(\theta_p - \theta_q)}) \rho_r \rho_s\right) = 0$.
+  \item \emph{Scalar, Phase, Toeplitz, Pairwise, and Quartic localizers:} Multiplying each active box/order inequality $g \in \{g_{d_{\mathrm{lo}}}, g_{d_{\mathrm{hi}}}, g_{h_1}, g_{\ell_1}, g_{\mathrm{lin}}, g_{h_2}\}$ by $|\rho_j|^2$, by positive semidefinite Toeplitz matrices, and pairwise $g_i g_j \ge 0$, together with the quartic inequality~\eqref{eq:c3sq}.
+\end{enumerate}
+
+A dual Farkas certificate consists of positive integer weights $w_r \in \N$ and integer vectors $u_r \in \Z^n$ forming explicitly positive semidefinite rank-$1$ sums $Y = \sum_r w_r u_r u_r^\top \succeq 0$, non-negative scalar weights, and real equilibrium multipliers. Expanding all dual blocks over a common leaf denominator $2 D^2$ accumulates every moment coefficient into a finite map $\sum_k c_k M_k(T) \ge 0$ with exact integers $c_k \in \Z$. Since $M_{\emptyset}(T) = 1$ and $|M_k(T)| \le 1$ for all $k \ne \emptyset$, the single integer inequality
+\begin{equation}\label{eq:farkas}
+  c_{\emptyset} \;+\; \sum_{k \ne \emptyset} |c_k| \;<\; 0
+\end{equation}
+unconditionally certifies that no linearly stable macrostate exists in that cell.
+
+\begin{proposition}[55-leaf Far-Region cover]\label{prop:far}
+  At $\mu = 713/1000$ and $\Delta = 23/2000000$, the rectangle $[\Delta, 1] \times [0, 287/1000]$ is completely covered without gaps by $55$ rectangular cells arranged in $29$ $D_4$-bands. Every cell admits an exact integer Farkas certificate satisfying~\eqref{eq:farkas}; the tightest normalized margin across all $55$ leaves is $-5.499 \times 10^{-8} < 0$.
+\end{proposition}
+
+Compared with the $310$ Far-Region leaves required at $\mu = 0.717$ in~\cite{OKeeffe2026Upper}, our strengthened relaxation achieves a $5.6\times$ reduction in leaf count while simultaneously lowering $\mu$ from $0.717$ to $0.713$ (Table~\ref{tab:far_near}).
+
+\section{Near Region ($0 < D_4 \le 1.15 \times 10^{-5}$): Rational Pythagorean Rhombus}\label{sec:near}
+
+\subsection{Gauge, Cluster Decomposition, and Mass Bootstrap}
+
+Suppose $T$ is linearly stable at $\mu = \frac{713}{1000}$ with $0 < D_4(T) \le \Delta = \frac{23}{2000000}$. Rotating all phases so that $\rho_4 \in (0, 1]$, we fold each cluster phase $\theta_p$ to its nearest quarter-turn corner $j_p \in \Z/4\Z$ with offset $u_p \in [-\pi/4, \pi/4]$ ($\theta_p \equiv j_p \frac{\pi}{2} + u_p \pmod{2\pi}$). Setting the core threshold $h = \frac{53}{500} = 0.106$, we partition clusters into the \emph{main core} $B = \{p : |u_p| \le h\}$ and the \emph{stray set} $E = B^c$, with total stray mass $b = \sum_{e \in E} x_e$, four corner masses $X_r = \sum_{p \in B, j_p = r} x_p$ ($r \in \{0, 1, 2, 3\}$), mean core drift $\bar{u} = \frac{1}{1-b}\sum_{p \in B} x_p u_p$, centered offsets $t_p = u_p - \bar{u}$, and core variance $V = \sum_{p \in B} x_p t_p^2$.
+
+Using the exact trigonometric bounds $\sin(2h) \ge s_7(2h)$ and $D_4 = 1 - |\rho_4|^2 \ge 2 \sum_p x_p \sin^2(2 u_p)$ (all proved from Taylor remainder bounds in \texttt{TrigBounds.lean}), we deduce in \texttt{NearBase.lean}:
+\[
+  b \;\le\; \beta \;\approx\; 6.494 \times 10^{-5}, \qquad
+  V \;\le\; \Phi \;\approx\; 7.296 \times 10^{-7}, \qquad
+  |\bar{u}| \;\le\; \alpha \;\approx\; 8.542 \times 10^{-4},
+\]
+\[
+  D_4 \;\le\; 16 V + 4 b, \qquad
+  \sum_{e \in E} x_e \sin^2(2 u_e) \;\le\; \frac{D_4}{2} \;\le\; \frac{\Delta}{2}.
+\]
+Furthermore, the a priori bound $|\rho_2| \le \frac{140149}{250000}$ and opposite-edge balance yield a universal coarse floor $X_r \ge m_0 = \frac{1159891}{25000000}$, which bootstraps in four exact monotone iterations to the tight uniform mass enclosure
+\[
+  X_r \;\in\; [m_3, M] \;=\; \left[\frac{106239917}{500000000},\; \frac{143596609}{500000000}\right]
+  \;\approx\; [0.21248,\; 0.28719] \qquad (r = 0, 1, 2, 3),
+\]
+together with the Opposite-Cut quadratic inequalities
+\[
+  X_{r+2}(1 - X_r - X_{r+2}) + \varepsilon_{\mathrm{opp}} \;\ge\; X_r(\mu - X_r) \qquad (r = 0, 1, 2, 3).
+\]
+By rotating by a quarter-turn if necessary, we assume without loss of generality that
+\[
+  \mathrm{diff} \;:=\; (X_0 + X_2) - (X_1 + X_3) \;\in\; [0, 1].
+\]
+
+\subsection{The 2-Case Rational Pythagorean Rhombus Trial Function}
+
+A critical obstruction in pushing the near-region analysis below $\mu = 0.717$ is that for imbalanced square states ($\mathrm{diff} > 0.055$), the isotropic square trial amplitudes $(a, b) = (1, 1)$ of~\cite{OKeeffe2026Upper} lose main-cluster coercivity $c_B$. Conversely, an anisotropic trial with arbitrary real amplitudes $(a, b)$ satisfying $a^2 + b^2 = 2$ would ordinarily introduce irrational numbers $\sqrt{2 - a^2}$ into every algebraic certificate.
+
+We resolve both issues simultaneously via a \emph{rational Pythagorean rhombus} parametrization. For any rational pair $(a, b) \in \Q_{>0}^2$ satisfying the exact Pythagorean identity
+\begin{equation}\label{eq:pyth}
+  a^2 + b^2 \;=\; 2,
+\end{equation}
+and cubic virial parameter $k = \frac{27}{20}$, we define the complex trial profile on main clusters $p \in B$ by
+\begin{equation}\label{eq:rhombus}
+  f_p \;=\;
+  \begin{cases}
+    (-1)^{j_p / 2} \bigl(a + \ell_0 t_p^2 + i \tfrac{k}{b} t_p\bigr), & j_p \in \{0, 2\}, \\[4pt]
+    (-1)^{(j_p - 1)/2} \, i \, \bigl(b + \ell_1 t_p^2 + i \tfrac{k}{a} t_p\bigr), & j_p \in \{1, 3\},
+  \end{cases}
+\end{equation}
+where the exact rational curvature coefficients are
+\[
+  \ell_0 \;=\; -\frac{2 + k^2 / b^2}{2 a}, \qquad
+  \ell_1 \;=\; -\frac{2 + k^2 / a^2}{2 b}.
+\]
+Because of~\eqref{eq:pyth} and the choice of $(k/b, k/a)$ and $(\ell_0, \ell_1)$, every adjacent-corner norm squared satisfies an \emph{exact cross-term-free} polynomial identity: for $j_p$ even and $j_q = j_p + 1$,
+\[
+  |F_0(t_p) - i F_1(t_q)|^2 \;=\; 2 - 2(t_p^2 + t_q^2) - 2 k (t_p - t_q) + \text{higher-order terms},
+\]
+with \emph{zero} $t_p t_q$ bilinear cross term! Multiplying by $\cos(\theta_p - \theta_q) = \sin(t_q - t_p)$ cancels the leading linear and cubic terms identically via the cubic virial identity $4 \sum_{p \in B} x_p (t_p - \frac{2}{3} t_p^3) F_p = 0$.
+
+We split $\mathrm{diff} \in [0, 1]$ at $d_{\mathrm{split}} = \frac{11}{200} = 0.055$ into two cases:
+\begin{itemize}
+  \item \textbf{Case 0} ($\mathrm{diff} \in [0, \frac{11}{200}]$): symmetric square $(a, b) = (1, 1)$.
+  \item \textbf{Case 1} ($\mathrm{diff} \in [\frac{11}{200}, 1]$): exact rational Pythagorean rhombus
+  \[
+    (a, b) \;=\; \left(\frac{449}{481},\; \frac{511}{481}\right),
+    \qquad
+    449^2 + 511^2 \;=\; 201601 + 261121 \;=\; 462722 \;=\; 2 \cdot 481^2.
+  \]
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \caption{Summary of the exact certified parameters for $\mu = 713/1000$ with overlap cutoff $\Delta = 23/2000000 = 1.15 \times 10^{-5}$.}
+  \label{tab:far_near}
+  \smallskip
+  \small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Component & Regime & Parameters & Leaves / Boxes & Margin \\
+    \midrule
+    Far Region & $D_4 \in [\Delta, 1]$ & $29$ bands, $D_4$-loc.\ SOS & $55$ Farkas & $-5.499 \times 10^{-8}$ \\
+    Near Case 0 & $\mathrm{diff} \in [0, \frac{11}{200}]$ & $(1, 1)$, $g_B = \frac{31}{250}$ & $3073$ M, $3609$ S & $4B'E'/S^* = 1.168$ \\
+    Near Case 1 & $\mathrm{diff} \in [\frac{11}{200}, 1]$ & $(\frac{449}{481}, \frac{511}{481})$, $g_B = \frac{149}{1000}$ & $1964$ M, $7921$ S & $4B'E'/S^* = 1.068$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Main-Cluster Coercivity, Stray Optimization, and AM--GM Absorption}
+
+For each case, a $3$-dimensional exact binary-tree branch-and-bound cover of $[m_3, M]^3$ verifies the Coupled Young weights and sharp mass caps $(M_{\mathrm{even}}, M_{\mathrm{odd}}, S_{\mathrm{adj}, c})$, yielding the main-cluster bound (\texttt{NearMain.main\_cluster\_estimate})
+\[
+  Q_{BB}(f) \;\le\; -c_B V + 4 \sum_{p \in B} \sum_{e \in E} N_{pe} \left(t_p - \frac{2}{3} t_p^3\right) \sin(\theta_p - \theta_e),
+\]
+with $c_B > 0$ strictly positive ($c_B \approx 0.0614$ in Case~1, more than double the isotropic margin).
+
+For each stray cluster $e \in E$ folded to offset $p = |v_e| \in [h - \alpha, \pi/4]$, we perform the exact torque-correction perturbation on the folded neighbor weights $(W_0, W_1, W_2, W_3)$, explicitly accounting for the worst-case torque drift $\eta_{\mathrm{torq}} = \frac{64997}{50000000}$ in the upper caps $M_{o,t} = \min(M, M_o + \eta_{\mathrm{torq}})$ and $B_{\mathrm{cap}}$ (\code{NearStray.torque_correction_exists}). Optimizing the stray trial value $f_e$ on a $2$-dimensional $(p, r)$ binary-tree cover for both quarter-turn orientations (even- and odd-corner folds, $11{,}530$ leaves total) yields an effective stray damping $J \ge 0$ and AM--GM absorption
+\[
+  4 B' E' \;\ge\; S^* \;=\; \frac{2875009}{10^{12}},
+\]
+which forces $Q_T(f) \le -d_c (16 V + 4 b) \le -d_c D_4(T) < 0$ ($d_c = 10^{-10}$), contradicting linear stability~\eqref{eq:hessQ}.
+
+\section{Formal Verification in Lean 4.36.0 and Independent Reproduction}\label{sec:lean}
+
+The entire proof of Theorem~\ref{thm:main} and Proposition~\ref{prop:s7} is formalized in Lean~4.36.0 with Mathlib across $29$ modules under \texttt{lean/KuramotoSync/}:
+\begin{itemize}
+  \item \texttt{TrigBounds.lean}: exact Taylor polynomial bounds for $\sin$ and $\cos$, concavity, $\pi/4 < 3927/5000$, and $\sqrt{2} < 14143/10000$.
+  \item \texttt{Macrostate.lean}, \texttt{SquareStates.lean}, \texttt{OrderBounds.lean}: graph-to-macrostate reduction, exact square-state elimination, and Lemma~\ref{lem:order}.
+  \item \texttt{LowerBound.lean}: Intermediate Value Theorem proof of Proposition~\ref{prop:s7}.
+  \item \code{FarRelaxation.lean}, \code{CertFar/Far01.lean}--\code{Far15.lean}, \code{FarCover.lean}: canonical moment keys, structural upper-triangle integer matrix accumulation, complete soundness proofs for all $17$ dual block families, and $55$ kernel-checked Farkas certificates (\code{decide +kernel}).
+  \item \code{NearChecker.lean}, \code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, \code{CertNear/Case0.lean}--\code{Case1.lean}, \code{NearCover.lean}: pure \code{Rat}/\code{Nat.sqrt} branch-and-bound checkers, structural soundness by induction on binary trees, Pythagorean rhombus algebra, torque correction, and AM--GM absorption.
+  \item \code{MainTheorem.lean}, \code{CheckAxioms.lean}: final assembly of \code{kuramoto_global_sync_713}, \code{kuramoto_global_sync_713_plus_one}, \code{macrostate_sync_713}, and \code{s7_threshold_enclosure_713}.
+\end{itemize}
+
+\subsection{Trusted Computing Base and Axiom Audit}
+
+Every computational check uses pure kernel reduction (\texttt{decide +kernel}) on bit-packed GMP \texttt{Nat}/\texttt{Int} representations; decoders are outside the trusted computing base because soundness theorems apply directly to their decoded outputs. Automated CI enforces:
+\begin{enumerate}
+  \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or custom \texttt{axiom} declarations anywhere in \texttt{lean/KuramotoSync/}.
+  \item Strict \texttt{\#print axioms} verification confirming that all seven exported theorems depend solely on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+  \item Independent stdlib-only Python~3.12 exact \code{fractions.Fraction} verification (\code{verifier/verify_713.py}, zero floating-point operations, zero external dependencies) checking SHA-256 checksums, gap-free coverage, all $55$ Far Farkas certificates, and all $5{,}037$ Main and $11{,}530$ Stray Near boxes in under $15$ seconds.
+\end{enumerate}
+
+\section{Conclusion and Open Directions}
+
+We have established the new world-record upper bound $\muc \le 0.713$ for global synchronization of homogeneous Kuramoto networks and provided the first end-to-end Lean~4 formal verification of a sub-$3/4$ Kuramoto threshold. The remaining open interval $\muc \in [0.6929077\ldots, 0.713]$ now has width $0.0201$. Pushing further toward $0.70$ will likely require either multi-case Pythagorean profiles with higher-order harmonic corrections in the Near Region, or higher-degree moment relaxations incorporating explicit $3$-cluster phase correlations in the Far Region; conversely, closing the gap from below remains an intriguing extremal graph-theory challenge beyond the $S_7$ split-square family.
+
+\begin{thebibliography}{9}
+
+\bibitem{Taylor2012}
+R.~Taylor,
+\emph{There is no non-zero stable fixed point for dense networks in the homogeneous Kuramoto model},
+J.~Phys.~A: Math.~Theor.~\textbf{45} (2012), 055102.
+
+\bibitem{CM2015}
+E.~A.~Canale and P.~Monz\'on,
+\emph{Exotic equilibria of Harary graphs and a new minimum degree lower bound for synchronization},
+Chaos~\textbf{25} (2015), 023106.
+
+\bibitem{LXB2019}
+S.~Ling, R.~Xu, and A.~S.~Bandeira,
+\emph{On the landscape of synchronization networks: A perspective from nonconvex optimization},
+SIAM J.~Optim.~\textbf{29} (2019), 1879--1907.
+
+\bibitem{LS2020}
+J.~Lu and S.~Steinerberger,
+\emph{Synchronization of Kuramoto oscillators in dense networks},
+Nonlinearity~\textbf{33} (2020), 5905--5918.
+
+\bibitem{KST2021}
+M.~Kassabov, S.~H.~Strogatz, and A.~Townsend,
+\emph{Sufficiently dense Kuramoto networks are globally synchronizing},
+Chaos~\textbf{31} (2021), 073135.
+
+\bibitem{Canale2022}
+E.~A.~Canale,
+\emph{Global synchronization in the Kuramoto model: A new lower bound for the critical connectivity},
+SIAM J.~Appl.~Dyn.~Syst.~\textbf{21} (2022), 2024--2042.
+
+\bibitem{LZ2026}
+L.~Lepsveridze and R.~Zhang,
+\emph{Global synchronization of Kuramoto oscillators below the $3/4$ threshold},
+preprint (2026).
+
+\bibitem{OKeeffe2026Lower}
+K.~P.~O'Keeffe,
+\emph{A new lower bound on the critical connectivity for global synchronization in the Kuramoto model},
+arXiv:2610.21271v2 (2026).
+
+\bibitem{OKeeffe2026Upper}
+K.~P.~O'Keeffe,
+\emph{Improved upper bounds on the critical connectivity for global synchronization in dense Kuramoto networks},
+arXiv:2611.40684v1 (2026).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this formalization or certificate set, please cite it as below."
+title: "Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: A Formally Verified Proof"
+type: software
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    email: "ivan.besevic@edu.esiee-it.fr"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+    affiliation: "ESIEE-IT, Pontoise, France"
+repository-code: "https://github.com/ivan-fr/kuramoto-sync-threshold"
+license: "MIT"
+date-released: "2026-12-05"
+keywords:
+  - "Kuramoto model"
+  - "global synchronization"
+  - "critical connectivity"
+  - "Lean 4"
+  - "formal verification"
+  - "sum of squares"
+  - "Farkas certificate"

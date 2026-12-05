@@ -11,4 +11,8 @@ import KuramotoSync.NearStray
 import KuramotoSync.FarCover
 import KuramotoSync.NearCover
 import KuramotoSync.GlobalDynamics
+import KuramotoSync.KuramotoODE
+import KuramotoSync.StrictSaddleNull
+import KuramotoSync.ProductCubicSaddle
+import KuramotoSync.CenterShadowing
 import KuramotoSync.MainTheorem

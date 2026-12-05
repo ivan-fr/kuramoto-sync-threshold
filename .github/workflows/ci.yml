@@ -27,7 +27,11 @@ jobs:
             KuramotoSync.FarRelaxation \
             KuramotoSync.SquareStates \
             KuramotoSync.NearChecker \
-            KuramotoSync.GlobalDynamics
+            KuramotoSync.GlobalDynamics \
+            KuramotoSync.KuramotoODE \
+            KuramotoSync.StrictSaddleNull \
+            KuramotoSync.ProductCubicSaddle \
+            KuramotoSync.CenterShadowing
       - name: Upload core build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -139,7 +143,7 @@ jobs:
           import re
           text = open("axioms.log").read()
           matches = re.findall(r"'\''[^'\'']+'\'' depends on axioms: \[([^\]]+)\]", text, flags=re.S)
-          assert len(matches) == 14, f"Expected 14 audited theorems, got {len(matches)}"
+          assert len(matches) == 20, f"Expected 20 audited theorems, got {len(matches)}"
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for m in matches:
               axioms = {a.strip() for a in m.split(",") if a.strip()}

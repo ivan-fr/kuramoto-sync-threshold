@@ -14,3 +14,9 @@ import KuramotoSync
 #print axioms KuramotoSync.GlobalDynamics.ellipsoid_crit_finite_14
 #print axioms KuramotoSync.GlobalDynamics.cone_excluded_set_measure_zero
 #print axioms KuramotoSync.GlobalDynamics.ode_cone_invariance_escape
+#print axioms KuramotoSync.KuramotoODE.kuramotoFlow_add
+#print axioms KuramotoSync.KuramotoODE.kuramotoFlow_preimage_null
+#print axioms KuramotoSync.StrictSaddleNull.strict_saddle_basin_measure_zero
+#print axioms KuramotoSync.ProductCubicSaddle.product_cubic_saddle_null_basin
+#print axioms KuramotoSync.CenterShadowing.reduced_center_field_blowUp
+#print axioms KuramotoSync.CenterShadowing.flat_square_class_basin_null

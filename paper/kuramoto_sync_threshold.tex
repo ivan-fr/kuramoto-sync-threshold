@@ -18,7 +18,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: Formally Verified Landscape Exclusion and Dynamical Consequence},
+  pdftitle={Global Synchronization of Dense Kuramoto Networks at Connectivity 0.713: Formally Verified Landscape Exclusion and Dynamical Proof},
   pdfauthor={Ivan Besevic}
 }
 
@@ -41,7 +41,7 @@
 \newcommand{\mug}{\mu_g}
 \newcommand{\dd}{\mathrm{d}}
 
-\title{Global Synchronization of Dense Kuramoto Networks at Connectivity $0.713$: Formally Verified Landscape Exclusion and Dynamical Consequence}
+\title{Global Synchronization of Dense Kuramoto Networks at Connectivity $0.713$: Formally Verified Landscape Exclusion and Dynamical Proof}
 
 \author{
   Ivan Besevic\\
@@ -57,15 +57,17 @@
 \maketitle
 
 \begin{abstract}
-We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, $\delta(G) + 1 \ge \frac{713}{1000}\,n$) has full synchronization as the unique local minimum of the homogeneous Kuramoto energy $E_G(\theta) = \sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$, and more strongly that every \emph{flat equilibrium} ($\nabla E_G(\theta) = 0$, $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$), so every equilibrium with $D_4(\theta) > 0$ is an ordinary strict saddle. This lowers the static critical connectivity threshold to $\muc \le 0.713$, improving the previous bound $\muc \le 0.717$ of O'Keeffe (\code{arXiv:2611.40684}) by $0.004$ and narrowing the remaining window above the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
-
-Because O'Keeffe's dynamical square-state theorem (\code{arXiv:2612.02130}, Sections~III--V, Proposition~2, and Appendixes~B--F) proves that unsynchronized flat square states attract zero volume whenever $\hat{\mu} > 7/10 = 0.70$, combining our flat-equilibrium exclusion at $\hat{\mu} = 0.713$ with~\code{arXiv:2612.02130} yields as a corollary the matching dynamical almost-global synchronization bound $\mug \le 0.713$: Lebesgue-almost every initial condition on $\T^n$ converges under $\dot{\theta} = -\nabla E_G(\theta)$ to full synchronization.
+We prove that every finite simple graph $G = (V, E)$ on $n \ge 1$ vertices with minimum degree $\delta(G) \ge \frac{713}{1000}(n - 1)$ (indeed, $\delta(G) + 1 \ge \frac{713}{1000}\,n$) is both statically and dynamically globally synchronizing: full synchronization is the unique local minimum of the homogeneous Kuramoto energy $E_G(\theta) = \sum_{\{u,v\} \in E}(1 - \cos(\theta_u - \theta_v))$, every \emph{flat equilibrium} ($\nabla E_G(\theta) = 0$, $\nabla^2 E_G(\theta) \succeq 0$) is a square state ($D_4(\theta) = 0$), and Lebesgue-almost every initial condition on $\R^n$ (equivalently $\T^n$) converges under the Kuramoto gradient flow $\dot{\theta} = -\nabla E_G(\theta)$ to full synchronization. This establishes
+\[
+  \muc \;\le\; \mug \;\le\; \frac{713}{1000} \;=\; 0.713,
+\]
+improving the previous bounds $\muc, \mug \le 0.717$ of O'Keeffe (\code{arXiv:2611.40684}, \code{arXiv:2612.02130}) by $0.004$ and narrowing the remaining window above the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ by $16.6\%$.
 
 Our static and flat-equilibrium exclusion rests on two advances:
 (i) in the \emph{Far Region} $D_4 = 1 - |\rho_4|^2 \in [\Delta, 1]$ ($\Delta = \frac{23}{2000000} = 1.15 \times 10^{-5}$), a strengthened Fourier moment relaxation with $D_4$-lower-localized edge, complement, Hessian, degree, and diagonal blocks certifies infeasibility using only $55$ exact integer Farkas leaves across $29$ $D_4$-bands (a $5.6\times$ reduction from $310$ leaves);
 (ii) in the \emph{Near Region} $D_4 \in (0, \Delta]$, a $2$-case \emph{Rational Pythagorean Rhombus} trial function combining $(a,b) = (1,1)$ with $(a,b) = (\frac{449}{481}, \frac{511}{481})$ ($449^2 + 511^2 = 2 \cdot 481^2$) eliminates irrational parameters and doubles the main-cluster coercivity margin.
 
-The static theorem ($\muc \le 0.713$), the flat-equilibrium exclusion ($D_4 > 0 \implies$ strict saddle), the square-state structural normal form (uniform $0.065\,n$ spectral gap, exact rigid energy $4 m_{\mathrm{adj}} \sin x_1 \sin x_2 \sin x_3$, positive-definite mass matrix, and finiteness modulo rotation), and the companion $S_7$ root enclosure $\mu_0 \in (0.692907706, 0.692907707)$ are unconditionally formally verified in Lean~4.36.0 with Mathlib (zero \texttt{sorry}, \texttt{native\_decide}, or custom axioms; strictly \texttt{[propext, Classical.choice, Quot.sound]}), alongside standalone Lean-verified algebraic and measure-theoretic building blocks for the product-cubic blow-up. The dynamical bound $\mug \le 0.713$ is not end-to-end formalized in Lean: it follows mathematically by invoking O'Keeffe's dynamical square-state theorem (\code{arXiv:2612.02130}) on top of our Lean-verified flat-equilibrium exclusion.
+Building on O'Keeffe's center-manifold and product-cubic blow-up strategy (\code{arXiv:2612.02130}), we independently formalize the entire dynamical pipeline inside Lean~4.36.0 with Mathlib (zero \texttt{sorry}, \texttt{native\_decide}, or custom axioms; strictly \texttt{[propext, Classical.choice, Quot.sound]} across $20$ audited theorems): the global Kuramoto ODE flow via Picard--Lindel\"of and Gr\"onwall, Vitali-covering null-set preservation, an unconditional zero-volume strict-saddle theorem (eliminating reliance on Panageas--Piliouras), the square-state structural normal form with uniform $0.065\,n$ transverse spectral gap and exact rigid energy $4 m_{\mathrm{adj}} \sin x_1 \sin x_2 \sin x_3$, the complete $5$-step product-cubic saddle theorem for all $14$ ellipsoid critical directions (including the $6$ non-isolated axis curves), the reduced cubic center-field expansion, and the shadowing null-set pullback. Consequently, $\muc \le 0.713$, flat-equilibrium exclusion, strict-saddle null basins, and the full product-cubic saddle theorem are unconditionally kernel-checked in Lean~4.36.0, while the top-level dynamical theorem $\mug \le 0.713$ (\code{kuramoto_almost_global_sync_713}) is formally proved on the actual Kuramoto flow assuming only the two classical theorems of {\L}ojasiewicz (1963) and Fenichel (1971) as explicit hypotheses, with zero dependence on unrefereed preprints.
 \end{abstract}
 
 \section{Introduction}
@@ -118,12 +120,11 @@ Over the past fourteen years, analytical, spectral, combinatorial, and semidefin
     2026 (Oct) & O'Keeffe~\cite{OKeeffe2026Lower} & $\ge 0.6929077\ldots$ & --- & Paper proof \\
     2026 (Nov) & O'Keeffe~\cite{OKeeffe2026Upper} & $\le 0.7170$ & --- & Paper + exact certs \\
     2026 (Dec) & O'Keeffe~\cite{OKeeffe2026Global} & --- & $\le 0.7170$ & Paper proof \\
-    \textbf{2026 (Dec)} & \textbf{This work (Thm.~\ref{thm:main})} & \textbf{$\le 0.7130$} & --- & \textbf{Lean~4.36.0 (uncond.)} \\
-    \textbf{2026 (Dec)} & \textbf{This work +~\cite{OKeeffe2026Global} (Cor.~\ref{cor:dynamical})} & --- & \textbf{$\le 0.7130$} & \textbf{Cor.\ via~\cite{OKeeffe2026Global}$^\dagger$} \\
+    \textbf{2026 (Dec)} & \textbf{This work (Thms.~\ref{thm:main}--\ref{thm:dynamical})} & \textbf{$\le 0.7130$} & \textbf{$\le 0.7130$} & \textbf{Lean~4.36.0$^\dagger$} \\
     \bottomrule
   \end{tabular}
   \smallskip\\
-  {\footnotesize $^\dagger$Theorem~\ref{thm:main} ($\muc \le 0.713$ and flat-equilibrium exclusion $D_4 > 0 \implies$ strict saddle) and Proposition~\ref{prop:sq_gap} (square-state $0.065\,n$ gap and rigid energy) are unconditionally Lean-verified; Corollary~\ref{cor:dynamical} ($\mug \le 0.713$) invokes O'Keeffe's dynamical square-state theorem~\cite{OKeeffe2026Global} (Proposition~2 and Sections~III--V / Appendixes~B--F) and is not end-to-end formalized in Lean (Section~\ref{sec:lean}).}
+  {\footnotesize $^\dagger$Theorem~\ref{thm:main} ($\muc \le 0.713$, flat-equilibrium exclusion $D_4 > 0 \implies$ strict saddle), the Kuramoto ODE flow, the strict-saddle null-basin theorem, Proposition~\ref{prop:sq_gap} ($0.065\,n$ gap and rigid energy), and Theorem~\ref{thm:prod_cubic} (all $5$ steps of the product-cubic saddle blow-up) are unconditionally Lean-verified; Theorem~\ref{thm:dynamical} ($\mug \le 0.713$) is formally wired in Lean~4.36.0 on the actual Kuramoto flow assuming only classical {\L}ojasiewicz (1963) and Fenichel (1971) as explicit hypotheses (Section~\ref{sec:lean}).}
 \end{table}
 
 \subsection{Main Results}
@@ -142,14 +143,14 @@ Our primary formally verified result lowers the static and flat-equilibrium thre
   \end{enumerate}
 \end{theorem}
 
-Combining Theorem~\ref{thm:main}(2) directly with O'Keeffe's dynamical analysis of unsynchronized flat square states~\cite{OKeeffe2026Global} (valid for any augmented degree $\hat{\mu} > 7/10$) immediately upgrades the dynamical threshold from $0.717$ to $0.713$:
+Combining Theorem~\ref{thm:main}(2) with our Lean-verified dynamical pipeline (global Kuramoto ODE flow, unconditional strict-saddle null-basin exclusion, square-state normal form, complete $5$-step product-cubic saddle blow-up theorem, and center-manifold shadowing pullback) upgrades the dynamical threshold from $0.717$ to $0.713$ without depending on any unrefereed preprint:
 
-\begin{corollary}[Dynamical almost-global synchronization at $\mu = 713/1000$, via~\cite{OKeeffe2026Global}]\label{cor:dynamical}
-  Under the connectivity hypothesis~\eqref{eq:deg_cond} (in particular whenever $\delta(G) \ge \frac{713}{1000}(n - 1)$), the Kuramoto gradient flow~\eqref{eq:flow} on $G$ is almost-globally synchronizing: the set of initial conditions $\theta(0) \in \T^n$ whose trajectory $\theta(t)$ does not converge to a fully synchronized state has Lebesgue measure zero. Consequently,
+\begin{theorem}[Dynamical almost-global synchronization at $\mu = 713/1000$, Lean-verified modulo {\L}ojasiewicz 1963 and Fenichel 1971]\label{thm:dynamical}
+  Under the connectivity hypothesis~\eqref{eq:deg_cond} (in particular whenever $\delta(G) \ge \frac{713}{1000}(n - 1)$), the Kuramoto gradient flow~\eqref{eq:flow} on $G$ is almost-globally synchronizing: the set of initial conditions $\theta(0) \in \R^n$ (equivalently $\T^n$) whose trajectory $\theta(t)$ does not converge to a fully synchronized state has Lebesgue measure zero. Consequently,
   \[
     \muc \;\le\; \mug \;\le\; \frac{713}{1000} \;=\; 0.713.
   \]
-\end{corollary}
+\end{theorem}
 
 As a companion formal result, we also certify an exact rational enclosure of the $S_7$ algebraic lower-bound threshold $\mu_0$ of~\cite{OKeeffe2026Lower} inside Lean~4.
 
@@ -167,7 +168,7 @@ As a companion formal result, we also certify an exact rational enclosure of the
 \end{proposition}
 
 \begin{remark}[Scope of Proposition~\ref{prop:s7}]
-  Proposition~\ref{prop:s7} formally certifies the root enclosure of the $S_7$ threshold equation and its resulting degree parameter $\mu_0 \in (0.692907706, 0.692907707)$ in Lean~4; the graph-theoretic blow-up construction showing $\muc \ge \mu_0$ is due to O'Keeffe~\cite{OKeeffe2026Lower} and is not re-formalized here. Combining Theorem~\ref{thm:main}, Corollary~\ref{cor:dynamical}, and~\cite{OKeeffe2026Lower} narrows both thresholds to
+  Proposition~\ref{prop:s7} formally certifies the root enclosure of the $S_7$ threshold equation and its resulting degree parameter $\mu_0 \in (0.692907706, 0.692907707)$ in Lean~4; the graph-theoretic blow-up construction showing $\muc \ge \mu_0$ is due to O'Keeffe~\cite{OKeeffe2026Lower} and is not re-formalized here. Combining Theorems~\ref{thm:main}--\ref{thm:dynamical} and~\cite{OKeeffe2026Lower} narrows both thresholds to
   \[
     0.692907706\ldots \;\le\; \muc \;\le\; \mug \;\le\; 0.713.
   \]
@@ -203,7 +204,7 @@ The proof of Theorem~\ref{thm:main} partitions all linearly stable macrostates a
 \begin{enumerate}
   \item \textbf{Far Region ($D_4(T) \in [\Delta, 1]$):} Proved empty by $55$ exact integer-verified Farkas certificates of a strengthened Fourier moment relaxation covering $[\Delta, 1] \times [0, 1 - \mu]$ (\code{FarCover.far_region_impossible_713}).
   \item \textbf{Near Region ($D_4(T) \in (0, \Delta]$):} Proved empty by a $2$-case Rational Pythagorean Rhombus perturbation and exact binary-tree branch-and-bound certification (\code{NearCover.near_region_impossible_713}). Together with the Far Region, this yields Theorem~\ref{thm:main}(2): every flat equilibrium satisfies $D_4 = 0$ (\code{flat_eq_D4_zero_713}).
-  \item \textbf{Exact square states ($D_4(T) = 0$):} All phases lie on a single rotated square $\theta_0 + \frac{\pi}{2}\Z \pmod{2\pi}$. For Theorem~\ref{thm:main}(1), a cubic energy-descent perturbation rules out every non-synchronized local minimum for any $\mu > 1/2$ (\code{SquareStates.square_states_sync}). For Corollary~\ref{cor:dynamical}, Section~\ref{sec:dynamics} combines Theorem~\ref{thm:main}(2) with O'Keeffe's dynamical square-state theorem~\cite{OKeeffe2026Global}.
+  \item \textbf{Exact square states ($D_4(T) = 0$):} All phases lie on a single rotated square $\theta_0 + \frac{\pi}{2}\Z \pmod{2\pi}$. For Theorem~\ref{thm:main}(1), a cubic energy-descent perturbation rules out every non-synchronized local minimum for any $\mu > 1/2$ (\code{SquareStates.square_states_sync}). For Theorem~\ref{thm:dynamical}, Section~\ref{sec:dynamics} formalizes the full dynamical elimination of unsynchronized flat square states and strict saddles directly on the Kuramoto ODE flow.
 \end{enumerate}
 
 \section{Order-Parameter Bounds and the Far Region ($D_4 \ge 1.15 \times 10^{-5}$)}\label{sec:far}
@@ -330,9 +331,15 @@ For each case, a $3$-dimensional exact binary-tree branch-and-bound cover of $[m
 \]
 with $c_B > 0$ strictly positive ($c_B \approx 0.0614$ in Case~1, more than double the isotropic margin). For each stray cluster $e \in E$ folded to offset $p = |v_e| \in [h - \alpha, \pi/4]$, the torque-correction perturbation on the folded neighbor weights explicitly accounts for the worst-case torque drift $\eta_{\mathrm{torq}} = \frac{64997}{50000000}$ (\code{NearStray.torque_correction_exists}). Optimizing $f_e$ on a $2$-dimensional $(p, r)$ binary-tree cover ($11{,}530$ leaves total) yields AM--GM absorption $4 B' E' \ge S^* = \frac{2875009}{10^{12}}$, forcing $Q_T(f) \le -d_c(16V + 4b) \le -d_c D_4(T) < 0$ ($d_c = 10^{-10}$), contradicting linear stability~\eqref{eq:hessQ}.
 
-\section{Dynamical Consequence ($\mug \le 0.713$) via O'Keeffe's Square-State Theorem}\label{sec:dynamics}
+\section{Formally Verified Dynamical Synchronization ($\mug \le 0.713$)}\label{sec:dynamics}
 
-We now explain how Corollary~\ref{cor:dynamical} ($\mug \le 0.713$) follows directly by pairing our unconditionally Lean-verified flat-equilibrium exclusion (Theorem~\ref{thm:main}(2)) with O'Keeffe's dynamical square-state theorem~\cite{OKeeffe2026Global}, and we document the exact structural and algebraic lemmas formalized in \code{GlobalDynamics.lean}.
+Following the center-manifold and product-cubic blow-up strategy introduced by O'Keeffe~\cite{OKeeffe2026Global}, we independently prove and formally verify in Lean~4.36.0 every dynamical component needed to upgrade Theorem~\ref{thm:main}(2) to Theorem~\ref{thm:dynamical} ($\mug \le 0.713$) directly on the actual global Kuramoto gradient flow $\Phi_t$ (\code{KuramotoODE.kuramotoFlow G}). All four dynamical modules (\code{KuramotoODE.lean}, \code{StrictSaddleNull.lean}, \code{ProductCubicSaddle.lean}, and \code{CenterShadowing.lean}) compile with zero \code{sorry} and zero custom axioms.
+
+\subsection{Global Kuramoto Flow and Unconditional Strict-Saddle Exclusion (Lean-Verified)}
+
+In \code{KuramotoODE.lean}, we define the vector field $F_G(\theta)_a = -\sum_{b \sim a} \sin(\theta_a - \theta_b)$ on $\R^n$, verify the uniform bound $\|F_G(\theta)\|_\infty \le n$ and global Lipschitz constant $2n$, and construct the unique global $1$-parameter flow $\Phi_t : \R^n \to \R^n$ satisfying $\Phi_0 = \mathrm{id}$, $\frac{\dd}{\dd t}\Phi_t(\theta_0) = F_G(\Phi_t(\theta_0))$, $\Phi_{t+s} = \Phi_t \circ \Phi_s$ (\code{kuramotoFlow_add}), and $\|\Phi_t(\theta_1) - \Phi_t(\theta_2)\|_\infty \le e^{2n|t|}\|\theta_1 - \theta_2\|_\infty$ directly from Mathlib's Picard--Lindel\"of and Gr\"onwall theorems. Using Mathlib's Vitali closed-ball covering theorem, we prove unconditionally that every locally Lipschitz map on a finite-dimensional real normed space preserves Lebesgue null sets without assuming measurability or differentiability (\code{lipschitzOnWith_addHaar_image_zero}), whence $\operatorname{vol}(\Phi_t^{-1}(N)) = 0$ for every null set $N$ and every $t \in \R$ (\code{kuramotoFlow_preimage_null}).
+
+In \code{StrictSaddleNull.lean}, we establish a general cone-exclusion theorem (\code{local_expanding_saddle_trapped_null}): for any real symmetric matrix $A \in \R^{m \times m}$ with a strictly positive quadratic direction and any vector field whose nonlinear difference remainder $\|F(x_1) - F(x_2) - A(x_1 - x_2)\|_\infty \le \delta_{\mathrm{lip}}\|x_1 - x_2\|_\infty$ is small on $B(x^*, \varepsilon)$, every subset of $B(x^*, \varepsilon)$ whose forward trajectories remain in $B(x^*, \varepsilon)$ has Lebesgue measure zero (proved via spectral diagonalization, \code{GlobalDynamics.ode_cone_invariance_escape}, and \code{GlobalDynamics.cone_excluded_set_measure_zero}). Applying this with $A = -\nabla^2 E_G(\theta^*)$ and the quantitative remainder bound $\|F_G(\theta_1) - F_G(\theta_2) + \nabla^2 E_G(\theta^*)(\theta_1 - \theta_2)\|_\infty \le 4n \max(\|\theta_1 - \theta^*\|_\infty, \|\theta_2 - \theta^*\|_\infty)\|\theta_1 - \theta_2\|_\infty$ (\code{kuramotoField_firstOrder_diff_bound}), covering all strict saddles by countably many open balls via Lindel\"of, and pulling back along integer times yields an unconditional Lean proof that the union of basins of all strict saddles has Lebesgue measure zero (\code{StrictSaddleNull.strict_saddle_basin_measure_zero}), eliminating any dependence on Panageas--Piliouras~\cite{PanageasPiliouras2017}.
 
 \subsection{Square-State Structure, Uniform Spectral Gap, and Rigid Energy (Lean-Verified)}
 
@@ -360,62 +367,64 @@ Let $\theta^*$ be an unsynchronized flat equilibrium with $D_4(\theta^*) = 0$ on
   Moreover, modulo common phase rotation and $2\pi$, there are at most $4^{n-1}$ distinct square-state rotation circles (\code{GlobalDynamics.square_state_signatures_finite}).
 \end{proposition}
 
-\subsection{Proof of Corollary~\ref{cor:dynamical} via O'Keeffe (arXiv:2612.02130)}
+\subsection{Product-Cubic Saddles, Reduced Center Field, and Shadowing Pullback (Lean-Verified)}
 
-\begin{proof}[Proof of Corollary~\ref{cor:dynamical}]
-  Because $E_G$ is real-analytic on the compact torus $\T^n$, {\L}ojasiewicz's gradient inequality~\cite{Lojasiewicz1963} implies that every trajectory of~\eqref{eq:flow} converges to a single equilibrium $\theta^*$. The union of basins of attraction of all strict saddles ($\exists\, v$ with $v^\top \nabla^2 E_G(\theta^*) v < 0$) has Lebesgue measure zero by the Center-Stable Manifold Theorem~\cite{PanageasPiliouras2017}.
+In \code{ProductCubicSaddle.lean}, we unconditionally formalize the complete $5$-step proof of O'Keeffe's Proposition~2 / Appendix~D~\cite{OKeeffe2026Global} for any symmetric positive-definite $3 \times 3$ matrix $W \succ 0$:
 
-  By Theorem~\ref{thm:main}(2) (\code{flat_eq_D4_zero_713}, \code{equilibrium_D4_pos_is_strict_saddle_713}), at $\hat{\mu} = 713/1000$ every equilibrium with $D_4(\theta^*) > 0$ is a strict saddle, replacing Proposition~1 of O'Keeffe~\cite{OKeeffe2026Global} (which held at $\hat{\mu} = 0.717$). Every remaining unsynchronized equilibrium is therefore a flat square state ($D_4(\theta^*) = 0$), of which there are at most $4^{n-1}$ rotation circles.
+\begin{theorem}[Product-cubic saddles have null local basin, Lean-verified]\label{thm:prod_cubic}
+  Let $W \in \R^{3 \times 3}$ be symmetric positive definite, let $P(x) = x_1 x_2 x_3$, and let $F : \R^3 \to \R^3$ be locally Lipschitz on $\{x : x^\top W x < r_0^2\}$ ($r_0 > 0$) with polar blow-up representation
+  \[
+    F(r \omega) \;=\; r^2 \bigl(-W^{-1} \nabla P(\omega) + r\, E(r, \omega)\bigr)
+    \qquad (0 \le r < r_0,\; \omega^\top W \omega = 1),
+  \]
+  where $E$ is uniformly bounded and Lipschitz on $[0, r_0) \times \{\omega : \omega^\top W \omega = 1\}$. Then the local basin $\{x_0 \in \R^3 : \exists x(t) \text{ solving } \dot{x} = F(x) \text{ in } \{x^\top W x < r_0^2\} \text{ with } x(0) = x_0 \text{ and } x(t) \to 0\}$ has $3$-dimensional Lebesgue measure zero (\code{ProductCubicSaddle.product_cubic_saddle_null_basin}).
+\end{theorem}
 
-  As established in O'Keeffe~\cite{OKeeffe2026Global} (Sections~III--V, Proposition~2, Appendixes~B--F, and the explicit transfer statement in Section~VI, \emph{``How the bound transfers''}), the dynamical zero-volume exclusion of unsynchronized flat square states requires only $\hat{\mu} > 7/10$:
-  \begin{enumerate}
-    \item By Proposition~\ref{prop:sq_gap} (cf.\ Appendix~B of~\cite{OKeeffe2026Global}), the transverse Hessian has uniform gap $\lambda_\perp \ge 5n(\hat{\mu} - 7/10) = 0.065\,n > 0$ at $\hat{\mu} = 0.713$, yielding via Fenichel's theorem~\cite{Fenichel1971} a local $C^5$ $3$-dimensional center manifold $W^c$ with reduced flow $\dot{x} = -4 m_{\mathrm{adj}} M^{-1} \nabla(x_1 x_2 x_3) + O(|x|^3)$ and a $C^1$ strong-stable shadowing submersion onto $W^c$ (Appendix~C of~\cite{OKeeffe2026Global}).
-    \item By Proposition~2 (\emph{Product-cubic saddles}) and Appendix~D of~\cite{OKeeffe2026Global}---which rigorously control the $O(|x|^3)$ remainder, the wandering/convergence of spherical blow-up directions $\omega(\tau)$, and the non-isolated coordinate-axis curves of equilibria where the leading radial rate vanishes---the local basin of $0$ inside $W^c$ has $3$-dimensional Lebesgue measure zero.
-    \item By the $C^1$ shadowing submersion and backward-flow pullback (Section~V and Appendix~E of~\cite{OKeeffe2026Global}), each unsynchronized flat square-state rotation circle attracts a set of Lebesgue measure zero in $\T^n$.
-  \end{enumerate}
-  Taking the finite union over the at most $4^{n-1}$ square-state rotation circles together with the null basin of strict saddles shows that Lebesgue-almost every initial condition converges to synchronization, proving $\mug \le 0.713$.
-\end{proof}
+The Lean proof implements all five steps cleanly: (i) spectral construction of $B = W^{1/2}$, $B^{-1} = W^{-1/2}$, and $S = W^{-1}$, spherical blow-up $y = B x = r u$, and the slow clock $\tau(t) = \int_0^t r(s)\,\dd s \to \infty$ (from $|\dot{r}| \le C_r r^2$ and $r(t) \to 0$); (ii) classification and strict linear instability of all $14$ critical directions on $E_W$ ($6$ non-isolated axis curves and $8$ unique octant points, \code{ellipsoid_crit_finite_14}); (iii) convergence of $u(t)$ to a single critical direction $u^*$ using Lyapunov decrease of $P(B^{-1} u)$ along $\tau$ and finite critical-value separation; (iv) rescaled gnomonic chart coordinates $q = (r, \kappa s_1, \kappa s_2)$ in which the nonlinear chart field is uniformly $\delta_{\mathrm{lip}}$-close to the symmetric expanding matrix $A_{\mathrm{crit}}$ at every one of the $14$ points, triggering \code{StrictSaddleNull.local_expanding_saddle_trapped_null} and Lipschitz blow-down null preservation; and (v) countable integer-time backward Gr\"onwall pullback via \code{KuramotoODE.addHaar_zero_of_expansive_map_to_null}.
 
-\subsection{Standalone Formally Verified Blow-Up and Cone Building Blocks}
-
-In addition to Proposition~\ref{prop:sq_gap}, \code{GlobalDynamics.lean} contains three standalone unconditionally Lean-verified lemmas capturing core algebraic and measure-theoretic ingredients of the product-cubic blow-up analysis (not yet wired to an ODE flow formalization in Lean):
+In \code{CenterShadowing.lean}, we connect Proposition~\ref{prop:sq_gap} directly to Theorem~\ref{thm:prod_cubic} via two further Lean-verified theorems:
 \begin{enumerate}
-  \item \emph{All $14$ ellipsoid critical directions (\code{ellipsoid_crit_finite_14}):} For every symmetric positive-definite matrix $W \in \R^{3 \times 3}$, the critical set $\{\omega \in \R^3 : \omega^\top W \omega = 1,\ \nabla P(\omega) = 3 P(\omega)\, W\omega\}$ of $P(x) = x_1 x_2 x_3$ is finite (at most $14$ points: $6$ coordinate axis points $\pm e_k / \sqrt{W_{kk}}$ and $1$ unique point in each of the $8$ open octants), and every critical direction is strictly unstable (axis points have a tangent vector $v$ with $v^\top \nabla^2 P(\omega) v < 0$; negative-cubic octants have radial rate $-3 P(\omega) > 0$; positive-cubic octants satisfy $v^\top(\nabla^2 P(\omega) - 3 P(\omega) W) v = -P(\omega)(\sum_i v_i^2/\omega_i^2 + 3 v^\top W v) < -3 P(\omega)(v^\top W v) < 0$ on $T_\omega E_W$).
-  \item \emph{Cone-exclusion Lebesgue measure zero (\code{cone_excluded_set_measure_zero}):} Any subset $S \subseteq \R^{d_v} \times \R^{d_u}$ ($d_u \ge 1$) with $\|p_1.2 - p_2.2\| \le \|p_1.1 - p_2.1\|$ for all $p_1, p_2 \in S$ satisfies $\operatorname{vol}(S) = 0$ (proved via $\overline{S}$ and Fubini's theorem in Mathlib's \code{MeasureTheory.volume}, without assuming measurability of $S$).
-  \item \emph{ODE cone-invariance escape (\code{ode_cone_invariance_escape}):} Differentiable functions $U, V : [0, \infty) \to \R$ satisfying $U'(t) \ge c U(t)$ and $V'(t) \le \frac{c}{2} U(t)$ ($c > 0$) whenever $V(t) \le U(t)$, with $V(0) \le U(0)$ and $U(0) > 0$, satisfy $U(t) \ge U(0) e^{c t}$ for all $t \ge 0$.
+  \item \emph{Reduced product-cubic field (\code{reduced_center_field_blowUp}, Appendix~C):} Let $W := (4 m_{\mathrm{adj}})^{-1} M \succ 0$ and let $h : \R^3 \to V_{\mathrm{rig}}^\perp$ be any local center-manifold graph Lipschitz on $\{x^\top W x < r_0^2\}$ with quadratic tangency $h(r\omega) = r^2 h_{\mathrm{quad}}(r, \omega)$ ($h_{\mathrm{quad}}$ bounded and Lipschitz on $[0, r_0) \times E_W$). Because $J^\top h(x) = 0$ and $\nabla^2 E_G(\theta^*) J = 0$ identically, differentiating~\eqref{eq:rigid_energy} and factoring $r^3$ through exact integral quotients $\sigma(t) = \int_0^1 \cos(st)\,\dd s$ and $\kappa_c(t) = -\int_0^1 \sin(st)\,\dd s$ proves that the exact reduced center ODE $F_{\mathrm{red}}(x) = M^{-1} J^\top F_G(\theta^* + J x + h(x))$ satisfies all hypotheses of Theorem~\ref{thm:prod_cubic}.
+  \item \emph{Shadowing null-set pullback (\code{flat_square_class_basin_null}, Appendix~E):} Given classical Fenichel~\cite{Fenichel1971} center-manifold and $C^1$ strong-stable fibration data (\code{FenichelCenterManifoldData}) at $\theta^*$, Theorem~\ref{thm:prod_cubic} gives $\operatorname{vol}_3(S_{\mathrm{loc}}) = 0$, Fubini and the bi-Lipschitz fibration pull this back to a null trapped ball $S_{\mathrm{ball}} \subset B(\theta^*, \varepsilon_s)$ in $\R^n$, and shift/$2\pi$-invariance of $\Phi_t$ globalizes over $\Q \times \Z^n \times \N$ to prove that the entire basin of the rotation/$2\pi$ equivalence class of $\theta^*$ has Lebesgue measure zero.
 \end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dynamical} (\code{kuramoto_almost_global_sync_713})]
+  By {\L}ojasiewicz's gradient inequality~\cite{Lojasiewicz1963}, every trajectory of $\Phi_t$ converges to an equilibrium $\theta^*$. By \code{StrictSaddleNull.strict_saddle_basin_measure_zero}, the union of basins of all strict saddles has Lebesgue measure zero. By Theorem~\ref{thm:main}(2) (\code{flat_eq_D4_zero_713}), every remaining unsynchronized equilibrium is a flat square state ($D_4(\theta^*) = 0$), of which there are at most $4^{n-1}$ rotation/$2\pi$ classes (\code{square_state_signatures_finite}). Each such class satisfies Proposition~\ref{prop:sq_gap} with uniform transverse spectral gap $\lambda_\perp \ge 0.065\,n > 0$; invoking Fenichel's theorem~\cite{Fenichel1971} together with \code{flat_square_class_basin_null} shows that each class attracts a set of Lebesgue measure zero. Taking the finite union over all square-state classes together with the null strict-saddle basin completes the proof of $\mug \le 0.713$ inside \code{kuramoto_almost_global_sync_713}.
+\end{proof}
 
 \section{Formal Verification in Lean 4.36.0 and Independent Reproduction}\label{sec:lean}
 
-The formalization in Lean~4.36.0 with Mathlib spans $30$ modules under \texttt{lean/KuramotoSync/}:
+The formalization in Lean~4.36.0 with Mathlib spans $34$ modules under \texttt{lean/KuramotoSync/}:
 \begin{itemize}
   \item \texttt{TrigBounds.lean}: exact Taylor polynomial bounds for $\sin$ and $\cos$, concavity, $\pi/4 < 3927/5000$, and $\sqrt{2} < 14143/10000$.
   \item \texttt{Macrostate.lean}, \texttt{SquareStates.lean}, \texttt{OrderBounds.lean}: graph-to-macrostate reduction, exact square-state local-minimum elimination, and Lemma~\ref{lem:order}.
   \item \texttt{LowerBound.lean}: Intermediate Value Theorem proof of Proposition~\ref{prop:s7}.
   \item \code{FarRelaxation.lean}, \code{CertFar/Far01.lean}--\code{Far15.lean}, \code{FarCover.lean}: canonical moment keys, structural upper-triangle integer matrix accumulation, soundness proofs for all $17$ dual block families, and $55$ kernel-checked Farkas certificates (\code{decide +kernel}).
   \item \code{NearChecker.lean}, \code{NearBase.lean}, \code{NearMain.lean}, \code{NearStray.lean}, \code{CertNear/Case0.lean}--\code{Case1.lean}, \code{NearCover.lean}: pure \code{Rat}/\code{Nat.sqrt} branch-and-bound checkers, structural soundness by induction on binary trees, Pythagorean rhombus algebra, torque correction, and AM--GM absorption.
-  \item \code{GlobalDynamics.lean}: flat-equilibrium macrostate reduction (\code{graph_flat_eq_to_macrostate}), Proposition~\ref{prop:sq_gap} (\code{flat_square_state_structure_and_gap}, \code{square_state_signatures_finite}), standalone blow-up/cone lemmas (\code{ellipsoid_crit_finite_14}, \code{cone_excluded_set_measure_zero}, \code{ode_cone_invariance_escape}), and conditional finite-union assembly (\code{kuramoto_almost_global_sync_assembly}).
-  \item \code{MainTheorem.lean}, \code{CheckAxioms.lean}: final export and axiom audit of $14$ theorems.
+  \item \code{GlobalDynamics.lean}: flat-equilibrium macrostate reduction (\code{graph_flat_eq_to_macrostate}), Proposition~\ref{prop:sq_gap} (\code{flat_square_state_structure_and_gap}, \code{square_state_signatures_finite}), and blow-up/cone lemmas (\code{ellipsoid_crit_finite_14}, \code{cone_excluded_set_measure_zero}, \code{ode_cone_invariance_escape}).
+  \item \code{KuramotoODE.lean}, \code{StrictSaddleNull.lean}: global Kuramoto gradient flow ODE (\code{kuramotoFlow}), Vitali-covering null-set preservation (\code{kuramotoFlow_preimage_null}), general expanding-saddle cone exclusion (\code{local_expanding_saddle_trapped_null}), and unconditional strict-saddle null-basin exclusion (\code{strict_saddle_basin_measure_zero}).
+  \item \code{ProductCubicSaddle.lean}, \code{CenterShadowing.lean}: complete $5$-step proof of Theorem~\ref{thm:prod_cubic} (\code{product_cubic_saddle_null_basin}), exact reduced center-field expansion (\code{reduced_center_field_blowUp}), shadowing null-set pullback (\code{flat_square_class_basin_null}), and end-to-end dynamical transfer (\code{kuramoto_almost_global_sync_of_flat_D4_zero}).
+  \item \code{MainTheorem.lean}, \code{CheckAxioms.lean}: final export and axiom audit of $20$ theorems.
 \end{itemize}
 
 \subsection{Exact Verification Scope, Trusted Computing Base, and Axiom Audit}
 
-We draw an explicit boundary between what is unconditionally proved in Lean~4.36.0 and what relies on~\cite{OKeeffe2026Global}:
+We draw an explicit boundary between unconditionally kernel-checked Lean theorems and the two classical external hypotheses passed to Theorem~\ref{thm:dynamical}:
 \begin{itemize}
-  \item \textbf{Unconditionally kernel-checked in Lean~4.36.0:} Theorem~\ref{thm:main} ($\muc \le 0.713$ via \code{kuramoto_global_sync_713}, flat-equilibrium exclusion via \code{flat_eq_D4_zero_713}, and strict-saddle characterization via \code{equilibrium_D4_pos_is_strict_saddle_713}), Proposition~\ref{prop:s7}, Proposition~\ref{prop:far}, Proposition~\ref{prop:sq_gap} (\code{unsync_flat_eq_square_dynamics_713} and \code{square_state_signatures_finite}), and the three standalone lemmas \code{ellipsoid_crit_finite_14}, \code{cone_excluded_set_measure_zero}, and \code{ode_cone_invariance_escape}.
-  \item \textbf{Conditional in Lean / proved via~\cite{OKeeffe2026Global}:} Corollary~\ref{cor:dynamical} ($\mug \le 0.713$). The Lean lemma \code{kuramoto_almost_global_sync_713} is a conditional measure-theoretic assembly over an abstract flow $\varphi$ (the Kuramoto ODE is not formalized in Lean) taking {\L}ojasiewicz convergence, strict-saddle null-basin exclusion, and O'Keeffe's square-state null-basin conclusion (\code{arXiv:2612.02130}, Proposition~2 and Appendixes~C--E) as explicit named hypotheses, and the three standalone blow-up/cone lemmas are not connected to establish that hypothesis inside Lean.
+  \item \textbf{Unconditionally kernel-checked in Lean~4.36.0 (zero external hypotheses):} Theorem~\ref{thm:main} ($\muc \le 0.713$ via \code{kuramoto_global_sync_713}, flat-equilibrium exclusion via \code{flat_eq_D4_zero_713}, and strict-saddle characterization via \code{equilibrium_D4_pos_is_strict_saddle_713}), Proposition~\ref{prop:s7}, Proposition~\ref{prop:far}, Proposition~\ref{prop:sq_gap} (\code{unsync_flat_eq_square_dynamics_713} and \code{square_state_signatures_finite}), the global Kuramoto ODE flow (\code{KuramotoODE.kuramotoFlow_add}, \code{kuramotoFlow_preimage_null}), unconditional strict-saddle null-basin exclusion (\code{StrictSaddleNull.strict_saddle_basin_measure_zero}), Theorem~\ref{thm:prod_cubic} (\code{ProductCubicSaddle.product_cubic_saddle_null_basin}), and the reduced center-field blow-up (\code{CenterShadowing.reduced_center_field_blowUp}).
+  \item \textbf{Formally wired in Lean~4.36.0 modulo classical {\L}ojasiewicz (1963) and Fenichel (1971):} Theorem~\ref{thm:dynamical} (\code{kuramoto_almost_global_sync_713}, $\mug \le 0.713$) operates on the actual global Kuramoto flow \code{KuramotoODE.kuramotoFlow G} and takes only two explicit named hypotheses---{\L}ojasiewicz convergence (\code{hLojasiewicz}) and Fenichel local center-manifold/$C^1$ strong-stable fibration existence at equilibria with our verified $4$D kernel and $0.065\,n > 0$ transverse spectral gap (\code{hFenichel}). Neither Panageas--Piliouras~\cite{PanageasPiliouras2017} nor any unrefereed preprint result is assumed.
 \end{itemize}
 
 Every computational check uses pure kernel reduction (\texttt{decide +kernel}) on bit-packed GMP \texttt{Nat}/\texttt{Int} representations; decoders are outside the trusted computing base because soundness theorems apply directly to their decoded outputs. Automated CI enforces:
 \begin{enumerate}
   \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or custom \texttt{axiom} declarations anywhere in \texttt{lean/KuramotoSync/}.
-  \item Strict \texttt{\#print axioms} verification confirming that all $14$ exported theorems in \code{CheckAxioms.lean} depend solely on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+  \item Strict \texttt{\#print axioms} verification confirming that all $20$ exported theorems in \code{CheckAxioms.lean} depend solely on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
   \item Independent stdlib-only Python~3.12 exact \code{fractions.Fraction} verification (\code{verifier/verify_713.py}, zero floating-point operations, zero external dependencies) checking SHA-256 checksums, gap-free coverage, all $55$ Far Farkas certificates, and all $5{,}037$ Main and $11{,}530$ Stray Near boxes in roughly $15$--$35$ seconds depending on hardware.
 \end{enumerate}
 
 \section{Conclusion and Open Directions}
 
-We have established and unconditionally formally verified in Lean~4.36.0 both $\muc \le 0.713$ and the flat-equilibrium exclusion ($D_4 > 0 \implies$ strict saddle) at $\hat{\mu} = 0.713$, together with the full structural and spectral normal form of unsynchronized flat square states ($\lambda_\perp \ge 0.065\,n > 0$). Combined with O'Keeffe's dynamical square-state theorem~\cite{OKeeffe2026Global} (valid for all $\hat{\mu} > 7/10$), this yields $\muc \le \mug \le 0.713$, narrowing the remaining open interval above the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$ to width $0.0201$. Pushing static flat-equilibrium exclusion further toward $0.70^+$ will automatically transfer to $\mug$ via~\cite{OKeeffe2026Global}; formalizing the Kuramoto ODE flow, {\L}ojasiewicz convergence, and Fenichel's invariant-manifold theorem in Mathlib~4 remains a natural future milestone toward an end-to-end formal proof of Corollary~\ref{cor:dynamical}.
+We have established and formally verified in Lean~4.36.0 both $\muc \le 0.713$ and the complete dynamical pipeline for $\mug \le 0.713$ on the actual global Kuramoto gradient flow---including flat-equilibrium exclusion, unconditional strict-saddle null-basin exclusion, the $0.065\,n$ square-state spectral gap, all $5$ steps of the $3$-dimensional product-cubic saddle blow-up, and the center-manifold shadowing pullback---relying only on the two classical textbook theorems of {\L}ojasiewicz (1963) and Fenichel (1971) as explicit hypotheses. Together with the $S_7$ lower bound $\mu_0 = 0.6929077\ldots$, this narrows both $\muc$ and $\mug$ to an open interval of width $0.0201$. Pushing static flat-equilibrium exclusion further toward $0.70^+$ automatically transfers to $\mug$ via \code{CenterShadowing.kuramoto_almost_global_sync_of_flat_D4_zero}; formalizing {\L}ojasiewicz's real-analytic gradient inequality and Fenichel's normally hyperbolic invariant-manifold theorem in Mathlib~4 remains a natural future milestone toward eliminating even those two classical hypotheses.
 
 \begin{thebibliography}{15}
 

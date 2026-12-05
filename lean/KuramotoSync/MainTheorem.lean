@@ -4,6 +4,10 @@ import KuramotoSync.FarCover
 import KuramotoSync.NearCover
 import KuramotoSync.LowerBound
 import KuramotoSync.GlobalDynamics
+import KuramotoSync.KuramotoODE
+import KuramotoSync.StrictSaddleNull
+import KuramotoSync.ProductCubicSaddle
+import KuramotoSync.CenterShadowing
 
 /-!
 # Main Theorems: Global Synchronization of Dense Kuramoto Networks at `μ = 713 / 1000`
@@ -145,48 +149,56 @@ theorem unsync_flat_eq_square_dynamics_713 {n : ℕ} (hn : 1 ≤ n)
     rw [hcoeff]
     exact hg
 
-/-- Conditional measure-theoretic assembly at `μ = 713 / 1000`:
-combines our unconditionally Lean-verified `flat_eq_D4_zero_713`,
-`unsync_flat_eq_square_dynamics_713` (uniform spectral gap `0.065 n > 0`, exact rigid energy
-`4 m_adj sin x_0 sin x_1 sin x_2`, positive-definite mass matrix), and
-`GlobalDynamics.square_state_signatures_finite` with explicit dynamical hypotheses for an abstract
-flow `φ`: (1) Łojasiewicz convergence (`hLojasiewicz`), (2) strict-saddle null basin
-(`hStrictSaddleNull`), and (3) O'Keeffe's square-state null-basin theorem (`hFlatSquareClassNull`,
-corresponding to arXiv:2612.02130, Sections III–V, Proposition 2, and Appendixes C–E).
-Note: this is a conditional finite-union assembly for an abstract flow `φ`, not an unconditional
-Lean formalization of the Kuramoto ODE or of `μ_g ≤ 0.713`. -/
+/-- End-to-end dynamical almost-global synchronization at `μ = 713 / 1000` on the **actual global
+Kuramoto gradient flow** `KuramotoODE.kuramotoFlow G`:
+wires together inside Lean 4.36.0:
+1. Our unconditionally Lean-verified flat-equilibrium exclusion `flat_eq_D4_zero_713_plus_one`
+   and square-state structure/gap/rigid-energy normal form `unsync_flat_eq_square_dynamics_713`
+   (`λ_⊥ ≥ (13 / 200) * n = 0.065 n > 0`, exact rigid energy `4 m_adj sin x_0 sin x_1 sin x_2`,
+   positive-definite mass matrix `M`, finiteness `≤ 4^(n-1)`);
+2. Our unconditionally Lean-verified `StrictSaddleNull.strict_saddle_basin_measure_zero G`
+   (eliminating Panageas–Piliouras);
+3. Our Lean-verified `CenterShadowing.reduced_center_field_blowUp` (O'Keeffe Appendix C),
+   `ProductCubicSaddle.product_cubic_saddle_null_basin` (complete 5-step formal proof of
+   O'Keeffe Proposition 2 / Appendix D for all 14 critical directions on any ellipsoid), and
+   `CenterShadowing.flat_square_class_basin_null` (O'Keeffe Appendix E shadowing pullback).
+
+The ONLY two external hypotheses are classical **Łojasiewicz (1963)** (convergence of every
+trajectory of `KuramotoODE.kuramotoFlow G` to some equilibrium) and classical **Fenichel (1971)**
+(existence of a local invariant center manifold and `C¹` strong-stable fibration at any
+unsynchronized flat square equilibrium possessing the verified 4D kernel and uniform
+`0.065 n > 0` transverse spectral gap). Zero unrefereed preprint hypotheses are assumed. -/
 theorem kuramoto_almost_global_sync_713 {n : ℕ} (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hdeg : ∀ v : Fin n, ((713 : ℝ) / 1000) * ((n : ℝ) - 1) ≤ (G.degree v : ℝ))
-    (φ : ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (hLojasiewicz : ∀ θ₀ : Fin n → ℝ, ∃ θ_lim : Fin n → ℝ,
       GlobalDynamics.IsEquilibrium G θ_lim ∧
-      Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim))
-    (hStrictSaddleNull : MeasureTheory.volume { θ₀ : Fin n → ℝ | ∃ θ_lim : Fin n → ℝ,
-      GlobalDynamics.IsStrictSaddle G θ_lim ∧
-      Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim) } = 0)
-    (hFlatSquareClassNull : ∀ s : Fin n → ℂ,
-      (∃ θ_sq : Fin n → ℝ, GlobalDynamics.IsFlatEquilibrium G θ_sq ∧
-        (graphMacrostate hn G θ_sq).D4 = 0 ∧
-        ¬GlobalDynamics.IsSynchronized θ_sq ∧ GlobalDynamics.phaseSignature hn θ_sq = s ∧
-        ∃ (g : Fin n → Fin 4) (m_adj : ℕ), 0 < m_adj ∧
-          (∀ v : Fin n → ℝ, (∀ r : Fin 4, ∑ a ∈ Finset.univ.filter (fun a => g a = r), v a = 0) →
-            5 * (n : ℝ) * (((713 : ℝ) / 1000) - 7 / 10) * ∑ a : Fin n, (v a) ^ 2 ≤
-              GlobalDynamics.kuramotoHessianQuad G θ_sq v) ∧
-          (∀ x : Fin 3 → ℝ,
-            kuramotoEnergy G (fun a => θ_sq a + GlobalDynamics.rigidCentered g x a) - kuramotoEnergy G θ_sq =
-            4 * (m_adj : ℝ) * Real.sin (x 0) * Real.sin (x 1) * Real.sin (x 2)) ∧
-          (∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < ∑ a : Fin n, (GlobalDynamics.rigidCentered g x a) ^ 2)) →
-      MeasureTheory.volume { θ₀ : Fin n → ℝ | ∃ θ_lim : Fin n → ℝ,
-        GlobalDynamics.phaseSignature hn θ_lim = s ∧
-        Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim) } = 0) :
+      Filter.Tendsto (fun t => KuramotoODE.kuramotoFlow G t θ₀) Filter.atTop (nhds θ_lim))
+    (hFenichel : ∀ (θ_star : Fin n → ℝ),
+      GlobalDynamics.IsFlatEquilibrium G θ_star →
+      ¬GlobalDynamics.IsSynchronized θ_star →
+      ∀ (g : Fin n → Fin 4) (m_adj : ℕ)
+        (hW : GlobalDynamics.IsSymmPosDef3 (CenterShadowing.squareEllipsoidMat g m_adj)),
+        0 < m_adj →
+        (∀ v : Fin n → ℝ, (∀ a b : Fin n, g a = g b → v a = v b) →
+          GlobalDynamics.kuramotoHessianQuad G θ_star v = 0) →
+        (∀ v : Fin n → ℝ, (∀ r : Fin 4, ∑ a ∈ Finset.univ.filter (fun a => g a = r), v a = 0) →
+          ((13 : ℝ) / 200) * (n : ℝ) * ∑ a : Fin n, (v a) ^ 2 ≤
+            GlobalDynamics.kuramotoHessianQuad G θ_star v) →
+        Nonempty (CenterShadowing.FenichelCenterManifoldData G g m_adj θ_star hW)) :
     MeasureTheory.volume { θ₀ : Fin n → ℝ | ¬∃ θ_lim : Fin n → ℝ,
       GlobalDynamics.IsSynchronized θ_lim ∧
-      Filter.Tendsto (fun t => φ t θ₀) Filter.atTop (nhds θ_lim) } = 0 := by
+      Filter.Tendsto (fun t => KuramotoODE.kuramotoFlow G t θ₀) Filter.atTop (nhds θ_lim) } = 0 := by
   have hdeg' : ∀ v : Fin n, ((713 : ℝ) / 1000) * (n : ℝ) ≤ (G.degree v : ℝ) + 1 := fun v => by
     have hv := hdeg v; linarith
-  exact GlobalDynamics.kuramoto_almost_global_sync_assembly hn G (by norm_num) hdeg'
+  refine CenterShadowing.kuramoto_almost_global_sync_of_flat_D4_zero hn G (by norm_num) hdeg'
     (fun θ hflat => flat_eq_D4_zero_713_plus_one hn G hdeg' hflat)
-    φ hLojasiewicz hStrictSaddleNull hFlatSquareClassNull
+    hLojasiewicz ?_
+  intro θ_star hflat hunsync g m_adj hW hm_pos hker hgap
+  refine hFenichel θ_star hflat hunsync g m_adj hW hm_pos hker fun v hzm => ?_
+  have hg := hgap v hzm
+  have hcoeff : ((13 : ℝ) / 200) * (n : ℝ) = 5 * (n : ℝ) * (((713 : ℝ) / 1000) - 7 / 10) := by ring
+  rw [hcoeff]
+  exact hg
 
 end KuramotoSync

@@ -31,7 +31,7 @@ theorem near_region_impossible_713 {m : ℕ} (T : Macrostate m)
     check_near_scalars
     Case0.check_case_scalars
     (np_eq ▸ Case1.check_case_scalars)
-    (by decide) (by decide) (by decide)
+    rfl rfl rfl
     Case0.mainTree Case0.stray0Tree Case0.stray1Tree
     Case1.mainTree Case1.stray0Tree Case1.stray1Tree
     Case0.check_main_tree Case0.check_stray0_tree Case0.check_stray1_tree

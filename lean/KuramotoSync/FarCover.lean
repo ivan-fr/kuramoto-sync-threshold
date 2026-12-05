@@ -54,7 +54,7 @@ private lemma band_0_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far01.spec_0, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far01.spec_0, qVal] using hLS
+      hLS := by simpa only [CertFar.Far01.spec_0, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far01.spec_0, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far01.spec_0, qVal]; linarith
@@ -74,7 +74,7 @@ private lemma band_0_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far02.spec_1, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far02.spec_1, qVal] using hLS
+      hLS := by simpa only [CertFar.Far02.spec_1, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far02.spec_1, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far02.spec_1, qVal]; linarith
@@ -103,7 +103,7 @@ private lemma band_1_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far02.spec_2, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far02.spec_2, qVal] using hLS
+      hLS := by simpa only [CertFar.Far02.spec_2, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far02.spec_2, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far02.spec_2, qVal]; linarith
@@ -123,7 +123,7 @@ private lemma band_1_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far03.spec_3, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far03.spec_3, qVal] using hLS
+      hLS := by simpa only [CertFar.Far03.spec_3, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far03.spec_3, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far03.spec_3, qVal]; linarith
@@ -152,7 +152,7 @@ private lemma band_2_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far05.spec_4, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far05.spec_4, qVal] using hLS
+      hLS := by simpa only [CertFar.Far05.spec_4, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far05.spec_4, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far05.spec_4, qVal]; linarith
@@ -172,7 +172,7 @@ private lemma band_2_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far09.spec_5, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far09.spec_5, qVal] using hLS
+      hLS := by simpa only [CertFar.Far09.spec_5, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far09.spec_5, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far09.spec_5, qVal]; linarith
@@ -201,7 +201,7 @@ private lemma band_3_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far03.spec_6, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far03.spec_6, qVal] using hLS
+      hLS := by simpa only [CertFar.Far03.spec_6, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far03.spec_6, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far03.spec_6, qVal]; linarith
@@ -221,7 +221,7 @@ private lemma band_3_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far08.spec_7, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far08.spec_7, qVal] using hLS
+      hLS := by simpa only [CertFar.Far08.spec_7, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far08.spec_7, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far08.spec_7, qVal]; linarith
@@ -250,7 +250,7 @@ private lemma band_4_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far06.spec_8, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far06.spec_8, qVal] using hLS
+      hLS := by simpa only [CertFar.Far06.spec_8, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far06.spec_8, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far06.spec_8, qVal]; linarith
@@ -270,7 +270,7 @@ private lemma band_4_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far13.spec_9, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far13.spec_9, qVal] using hLS
+      hLS := by simpa only [CertFar.Far13.spec_9, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far13.spec_9, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far13.spec_9, qVal]; linarith
@@ -299,7 +299,7 @@ private lemma band_5_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far07.spec_10, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far07.spec_10, qVal] using hLS
+      hLS := by simpa only [CertFar.Far07.spec_10, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far07.spec_10, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far07.spec_10, qVal]; linarith
@@ -319,7 +319,7 @@ private lemma band_5_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far11.spec_11, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far11.spec_11, qVal] using hLS
+      hLS := by simpa only [CertFar.Far11.spec_11, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far11.spec_11, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far11.spec_11, qVal]; linarith
@@ -348,7 +348,7 @@ private lemma band_6_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far04.spec_12, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far04.spec_12, qVal] using hLS
+      hLS := by simpa only [CertFar.Far04.spec_12, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far04.spec_12, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far04.spec_12, qVal]; linarith
@@ -368,7 +368,7 @@ private lemma band_6_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far10.spec_13, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far10.spec_13, qVal] using hLS
+      hLS := by simpa only [CertFar.Far10.spec_13, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far10.spec_13, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far10.spec_13, qVal]; linarith
@@ -397,7 +397,7 @@ private lemma band_7_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far08.spec_14, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far08.spec_14, qVal] using hLS
+      hLS := by simpa only [CertFar.Far08.spec_14, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far08.spec_14, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far08.spec_14, qVal]; linarith
@@ -417,7 +417,7 @@ private lemma band_7_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far12.spec_15, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far12.spec_15, qVal] using hLS
+      hLS := by simpa only [CertFar.Far12.spec_15, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far12.spec_15, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far12.spec_15, qVal]; linarith
@@ -446,7 +446,7 @@ private lemma band_8_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far11.spec_16, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far11.spec_16, qVal] using hLS
+      hLS := by simpa only [CertFar.Far11.spec_16, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far11.spec_16, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far11.spec_16, qVal]; linarith
@@ -466,7 +466,7 @@ private lemma band_8_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far06.spec_17, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far06.spec_17, qVal] using hLS
+      hLS := by simpa only [CertFar.Far06.spec_17, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far06.spec_17, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far06.spec_17, qVal]; linarith
@@ -495,7 +495,7 @@ private lemma band_9_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far09.spec_18, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far09.spec_18, qVal] using hLS
+      hLS := by simpa only [CertFar.Far09.spec_18, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far09.spec_18, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far09.spec_18, qVal]; linarith
@@ -515,7 +515,7 @@ private lemma band_9_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far07.spec_19, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far07.spec_19, qVal] using hLS
+      hLS := by simpa only [CertFar.Far07.spec_19, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far07.spec_19, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far07.spec_19, qVal]; linarith
@@ -544,7 +544,7 @@ private lemma band_10_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far10.spec_20, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far10.spec_20, qVal] using hLS
+      hLS := by simpa only [CertFar.Far10.spec_20, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far10.spec_20, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far10.spec_20, qVal]; linarith
@@ -564,7 +564,7 @@ private lemma band_10_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far04.spec_21, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far04.spec_21, qVal] using hLS
+      hLS := by simpa only [CertFar.Far04.spec_21, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far04.spec_21, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far04.spec_21, qVal]; linarith
@@ -593,7 +593,7 @@ private lemma band_11_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far12.spec_22, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far12.spec_22, qVal] using hLS
+      hLS := by simpa only [CertFar.Far12.spec_22, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far12.spec_22, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far12.spec_22, qVal]; linarith
@@ -613,7 +613,7 @@ private lemma band_11_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far06.spec_23, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far06.spec_23, qVal] using hLS
+      hLS := by simpa only [CertFar.Far06.spec_23, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far06.spec_23, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far06.spec_23, qVal]; linarith
@@ -642,7 +642,7 @@ private lemma band_12_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far12.spec_24, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far12.spec_24, qVal] using hLS
+      hLS := by simpa only [CertFar.Far12.spec_24, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far12.spec_24, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far12.spec_24, qVal]; linarith
@@ -662,7 +662,7 @@ private lemma band_12_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far04.spec_25, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far04.spec_25, qVal] using hLS
+      hLS := by simpa only [CertFar.Far04.spec_25, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far04.spec_25, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far04.spec_25, qVal]; linarith
@@ -691,7 +691,7 @@ private lemma band_13_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far13.spec_26, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far13.spec_26, qVal] using hLS
+      hLS := by simpa only [CertFar.Far13.spec_26, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far13.spec_26, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far13.spec_26, qVal]; linarith
@@ -711,7 +711,7 @@ private lemma band_13_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far07.spec_27, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far07.spec_27, qVal] using hLS
+      hLS := by simpa only [CertFar.Far07.spec_27, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far07.spec_27, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far07.spec_27, qVal]; linarith
@@ -740,7 +740,7 @@ private lemma band_14_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far15.spec_28, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far15.spec_28, qVal] using hLS
+      hLS := by simpa only [CertFar.Far15.spec_28, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far15.spec_28, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far15.spec_28, qVal]; linarith
@@ -760,7 +760,7 @@ private lemma band_14_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far09.spec_29, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far09.spec_29, qVal] using hLS
+      hLS := by simpa only [CertFar.Far09.spec_29, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far09.spec_29, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far09.spec_29, qVal]; linarith
@@ -789,7 +789,7 @@ private lemma band_15_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far14.spec_30, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far14.spec_30, qVal] using hLS
+      hLS := by simpa only [CertFar.Far14.spec_30, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far14.spec_30, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far14.spec_30, qVal]; linarith
@@ -809,7 +809,7 @@ private lemma band_15_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far08.spec_31, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far08.spec_31, qVal] using hLS
+      hLS := by simpa only [CertFar.Far08.spec_31, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far08.spec_31, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far08.spec_31, qVal]; linarith
@@ -838,7 +838,7 @@ private lemma band_16_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far15.spec_32, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far15.spec_32, qVal] using hLS
+      hLS := by simpa only [CertFar.Far15.spec_32, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far15.spec_32, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far15.spec_32, qVal]; linarith
@@ -858,7 +858,7 @@ private lemma band_16_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far03.spec_33, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far03.spec_33, qVal] using hLS
+      hLS := by simpa only [CertFar.Far03.spec_33, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far03.spec_33, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far03.spec_33, qVal]; linarith
@@ -887,7 +887,7 @@ private lemma band_17_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far14.spec_34, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far14.spec_34, qVal] using hLS
+      hLS := by simpa only [CertFar.Far14.spec_34, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far14.spec_34, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far14.spec_34, qVal]; linarith
@@ -907,7 +907,7 @@ private lemma band_17_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far11.spec_35, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far11.spec_35, qVal] using hLS
+      hLS := by simpa only [CertFar.Far11.spec_35, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far11.spec_35, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far11.spec_35, qVal]; linarith
@@ -936,7 +936,7 @@ private lemma band_18_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far11.spec_36, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far11.spec_36, qVal] using hLS
+      hLS := by simpa only [CertFar.Far11.spec_36, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far11.spec_36, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far11.spec_36, qVal]; linarith
@@ -956,7 +956,7 @@ private lemma band_18_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far15.spec_37, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far15.spec_37, qVal] using hLS
+      hLS := by simpa only [CertFar.Far15.spec_37, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far15.spec_37, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far15.spec_37, qVal]; linarith
@@ -985,7 +985,7 @@ private lemma band_19_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far08.spec_38, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far08.spec_38, qVal] using hLS
+      hLS := by simpa only [CertFar.Far08.spec_38, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far08.spec_38, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far08.spec_38, qVal]; linarith
@@ -1005,7 +1005,7 @@ private lemma band_19_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far10.spec_39, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far10.spec_39, qVal] using hLS
+      hLS := by simpa only [CertFar.Far10.spec_39, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far10.spec_39, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far10.spec_39, qVal]; linarith
@@ -1034,7 +1034,7 @@ private lemma band_20_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far10.spec_40, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far10.spec_40, qVal] using hLS
+      hLS := by simpa only [CertFar.Far10.spec_40, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far10.spec_40, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far10.spec_40, qVal]; linarith
@@ -1054,7 +1054,7 @@ private lemma band_20_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far07.spec_41, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far07.spec_41, qVal] using hLS
+      hLS := by simpa only [CertFar.Far07.spec_41, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far07.spec_41, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far07.spec_41, qVal]; linarith
@@ -1083,7 +1083,7 @@ private lemma band_21_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far13.spec_42, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far13.spec_42, qVal] using hLS
+      hLS := by simpa only [CertFar.Far13.spec_42, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far13.spec_42, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far13.spec_42, qVal]; linarith
@@ -1103,7 +1103,7 @@ private lemma band_21_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far01.spec_43, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far01.spec_43, qVal] using hLS
+      hLS := by simpa only [CertFar.Far01.spec_43, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far01.spec_43, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far01.spec_43, qVal]; linarith
@@ -1132,7 +1132,7 @@ private lemma band_22_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far09.spec_44, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far09.spec_44, qVal] using hLS
+      hLS := by simpa only [CertFar.Far09.spec_44, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far09.spec_44, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far09.spec_44, qVal]; linarith
@@ -1152,7 +1152,7 @@ private lemma band_22_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far13.spec_45, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far13.spec_45, qVal] using hLS
+      hLS := by simpa only [CertFar.Far13.spec_45, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far13.spec_45, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far13.spec_45, qVal]; linarith
@@ -1181,7 +1181,7 @@ private lemma band_23_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far05.spec_46, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far05.spec_46, qVal] using hLS
+      hLS := by simpa only [CertFar.Far05.spec_46, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far05.spec_46, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far05.spec_46, qVal]; linarith
@@ -1201,7 +1201,7 @@ private lemma band_23_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far05.spec_47, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far05.spec_47, qVal] using hLS
+      hLS := by simpa only [CertFar.Far05.spec_47, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far05.spec_47, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far05.spec_47, qVal]; linarith
@@ -1230,7 +1230,7 @@ private lemma band_24_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far14.spec_48, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far14.spec_48, qVal] using hLS
+      hLS := by simpa only [CertFar.Far14.spec_48, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far14.spec_48, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far14.spec_48, qVal]; linarith
@@ -1250,7 +1250,7 @@ private lemma band_24_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far15.spec_49, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far15.spec_49, qVal] using hLS
+      hLS := by simpa only [CertFar.Far15.spec_49, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far15.spec_49, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far15.spec_49, qVal]; linarith
@@ -1279,7 +1279,7 @@ private lemma band_25_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far06.spec_50, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far06.spec_50, qVal] using hLS
+      hLS := by simpa only [CertFar.Far06.spec_50, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far06.spec_50, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far06.spec_50, qVal]; linarith
@@ -1299,7 +1299,7 @@ private lemma band_25_impossible {m : ℕ} (T : Macrostate m)
       hh1Den := by decide
       hh2Den := by decide
       hu_gt_half := by simp only [CertFar.Far04.spec_51, qVal]; norm_num
-      hLS := by simpa only [CertFar.Far04.spec_51, qVal] using hLS
+      hLS := by simpa only [CertFar.Far04.spec_51, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
       hD4_pos := hD4_pos
       hD4_lo := by simp only [CertFar.Far04.spec_51, qVal]; linarith
       hD4_hi := by simp only [CertFar.Far04.spec_51, qVal]; linarith
@@ -1326,7 +1326,7 @@ private lemma band_26_impossible {m : ℕ} (T : Macrostate m)
     hh1Den := by decide
     hh2Den := by decide
     hu_gt_half := by simp only [CertFar.Far05.spec_52, qVal]; norm_num
-    hLS := by simpa only [CertFar.Far05.spec_52, qVal] using hLS
+    hLS := by simpa only [CertFar.Far05.spec_52, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
     hD4_pos := hD4_pos
     hD4_lo := by simp only [CertFar.Far05.spec_52, qVal]; linarith
     hD4_hi := by simp only [CertFar.Far05.spec_52, qVal]; linarith
@@ -1353,7 +1353,7 @@ private lemma band_27_impossible {m : ℕ} (T : Macrostate m)
     hh1Den := by decide
     hh2Den := by decide
     hu_gt_half := by simp only [CertFar.Far01.spec_53, qVal]; norm_num
-    hLS := by simpa only [CertFar.Far01.spec_53, qVal] using hLS
+    hLS := by simpa only [CertFar.Far01.spec_53, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
     hD4_pos := hD4_pos
     hD4_lo := by simp only [CertFar.Far01.spec_53, qVal]; linarith
     hD4_hi := by simp only [CertFar.Far01.spec_53, qVal]; linarith
@@ -1380,7 +1380,7 @@ private lemma band_28_impossible {m : ℕ} (T : Macrostate m)
     hh1Den := by decide
     hh2Den := by decide
     hu_gt_half := by simp only [CertFar.Far02.spec_54, qVal]; norm_num
-    hLS := by simpa only [CertFar.Far02.spec_54, qVal] using hLS
+    hLS := by simpa only [CertFar.Far02.spec_54, qVal, Int.cast_ofNat, Nat.cast_ofNat] using hLS
     hD4_pos := hD4_pos
     hD4_lo := by simp only [CertFar.Far02.spec_54, qVal]; linarith
     hD4_hi := by simp only [CertFar.Far02.spec_54, qVal]; linarith

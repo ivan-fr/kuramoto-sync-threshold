@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  lean4:
-    name: Lean 4.36.0 Build & Strict Axiom Audit
+  lean4-core:
+    name: Lean 4.36.0 Core Theory
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,10 +15,120 @@ jobs:
         run: |
           curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Fetch Mathlib cache and build
+      - name: Fetch Mathlib cache and build core modules
         working-directory: lean
         run: |
           lake exe cache get
+          lake build \
+            KuramotoSync.TrigBounds \
+            KuramotoSync.Macrostate \
+            KuramotoSync.LowerBound \
+            KuramotoSync.OrderBounds \
+            KuramotoSync.FarRelaxation \
+            KuramotoSync.SquareStates \
+            KuramotoSync.NearChecker
+      - name: Upload core build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4-shards:
+    name: Lean 4.36.0 Shard (${{ matrix.shard }})
+    needs: lean4-core
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: far-1
+            targets: KuramotoSync.CertFar.Far01 KuramotoSync.CertFar.Far02 KuramotoSync.CertFar.Far03 KuramotoSync.CertFar.Far04
+          - shard: far-2
+            targets: KuramotoSync.CertFar.Far05 KuramotoSync.CertFar.Far06 KuramotoSync.CertFar.Far07 KuramotoSync.CertFar.Far08
+          - shard: far-3
+            targets: KuramotoSync.CertFar.Far09 KuramotoSync.CertFar.Far10 KuramotoSync.CertFar.Far11 KuramotoSync.CertFar.Far12
+          - shard: far-4
+            targets: KuramotoSync.CertFar.Far13 KuramotoSync.CertFar.Far14 KuramotoSync.CertFar.Far15
+          - shard: near-certs
+            targets: KuramotoSync.CertNear.Case0 KuramotoSync.CertNear.Case1
+          - shard: near-theory
+            targets: KuramotoSync.NearStray
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Download core build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+      - name: Build shard targets and stage delta
+        working-directory: lean
+        run: |
+          python3 -c '
+          import os, json
+          base = ".lake/build"
+          before = set()
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  before.add(os.path.relpath(os.path.join(r, f), base))
+          open("/tmp/before.json", "w").write(json.dumps(sorted(before)))
+          '
+          lake build ${{ matrix.targets }}
+          python3 -c '
+          import os, json, shutil
+          base = ".lake/build"
+          out = "/tmp/shard-build"
+          os.makedirs(out, exist_ok=True)
+          before = set(json.load(open("/tmp/before.json")))
+          copied = 0
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  rel = os.path.relpath(os.path.join(r, f), base)
+                  if rel not in before:
+                      dst = os.path.join(out, rel)
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      shutil.copy2(os.path.join(r, f), dst)
+                      copied += 1
+          print(f"Staged {copied} shard build files")
+          '
+      - name: Upload shard build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-${{ matrix.shard }}
+          path: /tmp/shard-build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4:
+    name: Lean 4.36.0 Final Build & Strict Axiom Audit
+    needs: [lean4-core, lean4-shards]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Download core and shard build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lean-build-*
+          path: lean/.lake/build
+          merge-multiple: true
+      - name: Final build and axiom dump
+        working-directory: lean
+        run: |
           lake build
           lake env lean CheckAxioms.lean | tee axioms.log
       - name: Verify standard axioms only

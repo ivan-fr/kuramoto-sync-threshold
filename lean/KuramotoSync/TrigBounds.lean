@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
 
@@ -13,13 +14,13 @@ and `monotoneOn_of_deriv_nonneg` (complete, standard foundations only).
 namespace KuramotoSync.TrigBounds
 
 /-- Exact degree-7 alternating lower bound for `sin z` on `[0, ∞)`. -/
-def s7 (z : ℝ) : ℝ := z - z ^ 3 / 6 + z ^ 5 / 120 - z ^ 7 / 5040
+noncomputable def s7 (z : ℝ) : ℝ := z - z ^ 3 / 6 + z ^ 5 / 120 - z ^ 7 / 5040
 
 /-- Exact degree-5 alternating upper bound for `sin z` on `[0, ∞)`. -/
-def s5Up (z : ℝ) : ℝ := z - z ^ 3 / 6 + z ^ 5 / 120
+noncomputable def s5Up (z : ℝ) : ℝ := z - z ^ 3 / 6 + z ^ 5 / 120
 
 /-- Exact degree-6 alternating lower bound for `cos z` on `[0, ∞)`. -/
-def c6Lo (z : ℝ) : ℝ := 1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720
+noncomputable def c6Lo (z : ℝ) : ℝ := 1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720
 
 private lemma nonneg_of_deriv_nonneg_from_zero {f f' : ℝ → ℝ}
     (hf : ∀ x ≥ 0, HasDerivAt f (f' x) x)
@@ -29,16 +30,16 @@ private lemma nonneg_of_deriv_nonneg_from_zero {f f' : ℝ → ℝ}
   have hmono : MonotoneOn f (Set.Ici 0) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
     · exact fun y hy => (hf y hy).continuousAt.continuousWithinAt
-    · exact fun y hy => (hf y (le_of_lt hy)).differentiableAt.differentiableWithinAt
+    · exact fun y hy => (hf y (interior_subset hy)).differentiableAt.differentiableWithinAt
     · intro y hy
-      rw [(hf y (le_of_lt hy)).deriv]
-      exact hpos y (le_of_lt hy)
-  exact le_trans h0 (hmono Set.left_mem_Ici hx hx)
+      rw [(hf y (interior_subset hy)).deriv]
+      exact hpos y (interior_subset hy)
+  exact le_trans h0 (hmono (Set.mem_Ici.mpr (le_refl 0)) hx hx)
 
 lemma sin_le_self_of_nonneg {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ x := by
   have h := nonneg_of_deriv_nonneg_from_zero
     (f := fun y => y - Real.sin y) (f' := fun y => 1 - Real.cos y)
-    (fun y _ => by simpa using (hasDerivAt_id y).sub (Real.hasDerivAt_sin y))
+    (fun y _ => (hasDerivAt_id' y).sub (Real.hasDerivAt_sin y))
     (by simp) (fun y _ => by linarith [Real.cos_le_one y]) x hx
   linarith
 
@@ -49,7 +50,7 @@ lemma abs_sin_le_abs (x : ℝ) : |Real.sin x| ≤ |x| := by
     constructor
     · have h := nonneg_of_deriv_nonneg_from_zero
         (f := fun y => y + Real.sin y) (f' := fun y => 1 + Real.cos y)
-        (fun y _ => by simpa using (hasDerivAt_id y).add (Real.hasDerivAt_sin y))
+        (fun y _ => (hasDerivAt_id' y).add (Real.hasDerivAt_sin y))
         (by simp) (fun y _ => by linarith [Real.neg_one_le_cos y]) x hx
       linarith
     · exact sin_le_self_of_nonneg hx
@@ -57,7 +58,7 @@ lemma abs_sin_le_abs (x : ℝ) : |Real.sin x| ≤ |x| := by
     have h1 := sin_le_self_of_nonneg hpos
     have h2 := nonneg_of_deriv_nonneg_from_zero
       (f := fun y => y + Real.sin y) (f' := fun y => 1 + Real.cos y)
-      (fun y _ => by simpa using (hasDerivAt_id y).add (Real.hasDerivAt_sin y))
+      (fun y _ => (hasDerivAt_id' y).add (Real.hasDerivAt_sin y))
       (by simp) (fun y _ => by linarith [Real.neg_one_le_cos y]) (-x) hpos
     rw [Real.sin_neg] at h1 h2
     rw [abs_of_nonpos hx, abs_le]
@@ -76,7 +77,7 @@ lemma one_sub_cos_le_half_sq (x : ℝ) : 1 - Real.cos x ≤ x ^ 2 / 2 := by
       have := (hasDerivAt_pow 2 y).div_const 2
       convert this using 1; ring
     have hd2 : HasDerivAt (fun t : ℝ => 1 - Real.cos t) (Real.sin y) y := by
-      simpa using (hasDerivAt_const y (1 : ℝ)).sub (Real.hasDerivAt_cos y)
+      convert (hasDerivAt_const y (1 : ℝ)).sub (Real.hasDerivAt_cos y) using 1; ring
     exact hd1.sub hd2
   · simp
   · intro y hy; linarith [sin_le_self_of_nonneg hy]
@@ -92,8 +93,7 @@ lemma sin_ge_sub_cube_div_six {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 ≤ Real.
       have hd1 := Real.hasDerivAt_sin y
       have hd2 : HasDerivAt (fun t : ℝ => t - t ^ 3 / 6) (1 - y ^ 2 / 2) y := by
         have hp := (hasDerivAt_pow 3 y).div_const 6
-        have := (hasDerivAt_id y).sub hp
-        convert this using 1; ring
+        convert (hasDerivAt_id' y).sub hp using 1; norm_num; ring
       exact hd1.sub hd2)
     (by simp)
     (fun y _ => by linarith [cos_ge_one_sub_half_sq y])
@@ -109,8 +109,7 @@ lemma cos_le_one_sub_half_sq_add_fourth {x : ℝ} (hx : 0 ≤ x) :
       have hd1 : HasDerivAt (fun t : ℝ => 1 - t ^ 2 / 2 + t ^ 4 / 24) (-y + y ^ 3 / 6) y := by
         have h2 := (hasDerivAt_pow 2 y).div_const 2
         have h4 := (hasDerivAt_pow 4 y).div_const 24
-        have := ((hasDerivAt_const y (1 : ℝ)).sub h2).add h4
-        convert this using 1; ring
+        convert ((hasDerivAt_const y (1 : ℝ)).sub h2).add h4 using 1; norm_num; ring
       convert hd1.sub (Real.hasDerivAt_cos y) using 1; ring)
     (by simp)
     (fun y hy => by linarith [sin_ge_sub_cube_div_six hy])
@@ -126,8 +125,7 @@ lemma sin_le_s5Up {x : ℝ} (hx : 0 ≤ x) : Real.sin x ≤ s5Up x := by
         unfold s5Up
         have h3 := (hasDerivAt_pow 3 y).div_const 6
         have h5 := (hasDerivAt_pow 5 y).div_const 120
-        have := ((hasDerivAt_id y).sub h3).add h5
-        convert this using 1; ring
+        convert ((hasDerivAt_id' y).sub h3).add h5 using 1; norm_num; ring
       exact hd1.sub (Real.hasDerivAt_sin y))
     (by simp [s5Up])
     (fun y hy => by linarith [cos_le_one_sub_half_sq_add_fourth hy])
@@ -144,8 +142,7 @@ lemma c6Lo_le_cos {x : ℝ} (hx : 0 ≤ x) : c6Lo x ≤ Real.cos x := by
         have h2 := (hasDerivAt_pow 2 y).div_const 2
         have h4 := (hasDerivAt_pow 4 y).div_const 24
         have h6 := (hasDerivAt_pow 6 y).div_const 720
-        have := (((hasDerivAt_const y (1 : ℝ)).sub h2).add h4).sub h6
-        convert this using 1; ring
+        convert (((hasDerivAt_const y (1 : ℝ)).sub h2).add h4).sub h6 using 1; norm_num; ring
       convert (Real.hasDerivAt_cos y).sub hd2 using 1; ring)
     (by simp [c6Lo])
     (fun y hy => by linarith [sin_le_s5Up hy])
@@ -162,8 +159,7 @@ lemma s7_le_sin {x : ℝ} (hx : 0 ≤ x) : s7 x ≤ Real.sin x := by
         have h3 := (hasDerivAt_pow 3 y).div_const 6
         have h5 := (hasDerivAt_pow 5 y).div_const 120
         have h7 := (hasDerivAt_pow 7 y).div_const 5040
-        have := (((hasDerivAt_id y).sub h3).add h5).sub h7
-        convert this using 1; ring
+        convert (((hasDerivAt_id' y).sub h3).add h5).sub h7 using 1; norm_num; ring
       exact (Real.hasDerivAt_sin y).sub hd2)
     (by simp [s7])
     (fun y hy => by linarith [c6Lo_le_cos hy])
@@ -192,8 +188,8 @@ lemma abs_sin_sub_mul_cos_le (v : ℝ) : |Real.sin v - v * Real.cos v| ≤ |v| ^
   intro y hy
   have hd_core : ∀ t : ℝ, HasDerivAt (fun z => Real.sin z - z * Real.cos z) (t * Real.sin t) t := by
     intro t
-    have hmul := (hasDerivAt_id t).mul (Real.hasDerivAt_cos t)
-    convert (Real.hasDerivAt_sin t).sub hmul using 1; simp; ring
+    have hmul := (hasDerivAt_id' t).mul (Real.hasDerivAt_cos t)
+    convert (Real.hasDerivAt_sin t).sub hmul using 1; ring
   have hd_cube : ∀ t : ℝ, HasDerivAt (fun z => z ^ 3 / 3) (t ^ 2) t := by
     intro t
     have := (hasDerivAt_pow 3 t).div_const 3
@@ -235,9 +231,9 @@ lemma abs_sin_sub_mul_cos_sub_cube_le (v : ℝ) :
   have hd_f : ∀ t : ℝ,
       HasDerivAt (fun z => Real.sin z - z * Real.cos z - z ^ 3 / 3) (t * (Real.sin t - t)) t := by
     intro t
-    have hmul := (hasDerivAt_id t).mul (Real.hasDerivAt_cos t)
+    have hmul := (hasDerivAt_id' t).mul (Real.hasDerivAt_cos t)
     have h3 := (hasDerivAt_pow 3 t).div_const 3
-    convert ((Real.hasDerivAt_sin t).sub hmul).sub h3 using 1; simp; ring
+    convert ((Real.hasDerivAt_sin t).sub hmul).sub h3 using 1; norm_num; ring
   have hd_5 : ∀ t : ℝ, HasDerivAt (fun z => z ^ 5 / 30) (t ^ 4 / 6) t := by
     intro t
     have := (hasDerivAt_pow 5 t).div_const 30
@@ -309,12 +305,13 @@ lemma mul_sin_ge_of_concave {u h : ℝ} (hu : 0 ≤ u) (huh : u ≤ h) (hh : h �
       · fun_prop
       · exact fun z _ => (by fun_prop : DifferentiableAt ℝ (fun w => Real.sin w - w * Real.cos w) z).differentiableWithinAt
       · intro z hz
+        have hz' := interior_subset hz
         have hd : HasDerivAt (fun w => Real.sin w - w * Real.cos w) (z * Real.sin z) z := by
-          have hm := (hasDerivAt_id z).mul (Real.hasDerivAt_cos z)
-          convert (Real.hasDerivAt_sin z).sub hm using 1; simp; ring
+          have hm := (hasDerivAt_id' z).mul (Real.hasDerivAt_cos z)
+          convert (Real.hasDerivAt_sin z).sub hm using 1; ring
         rw [hd.deriv]
-        have hz0 : 0 ≤ z := le_of_lt hz.1
-        have hzpi : z ≤ Real.pi := by linarith [hz.2, Real.pi_pos]
+        have hz0 : 0 ≤ z := hz'.1
+        have hzpi : z ≤ Real.pi := by linarith [hz'.2, Real.pi_pos]
         exact mul_nonneg hz0 (Real.sin_nonneg_of_nonneg_of_le_pi hz0 hzpi)
     have h0 := hmono ⟨le_refl 0, by linarith [Real.pi_pos]⟩ ht ht.1
     simp at h0; linarith
@@ -322,18 +319,20 @@ lemma mul_sin_ge_of_concave {u h : ℝ} (hu : 0 ≤ u) (huh : u ≤ h) (hh : h �
     apply antitoneOn_of_deriv_nonpos (convex_Icc u h)
     · intro t ht
       have htpos : t ≠ 0 := ne_of_gt (lt_of_lt_of_le hupos ht.1)
-      exact (Real.continuousAt_sin.div continuousAt_id htpos).continuousWithinAt
+      exact ((Real.continuous_sin.continuousAt).div continuousAt_id htpos).continuousWithinAt
     · intro t ht
-      have htpos : t ≠ 0 := ne_of_gt (lt_of_lt_of_le hupos (le_of_lt ht.1))
-      exact ((Real.hasDerivAt_sin t).div (hasDerivAt_id t) htpos).differentiableAt.differentiableWithinAt
+      have ht' := interior_subset ht
+      have htpos : t ≠ 0 := ne_of_gt (lt_of_lt_of_le hupos ht'.1)
+      exact ((Real.hasDerivAt_sin t).div (hasDerivAt_id' t) htpos).differentiableAt.differentiableWithinAt
     · intro t ht
-      have htpos : 0 < t := lt_of_lt_of_le hupos (le_of_lt ht.1)
+      have ht' := interior_subset ht
+      have htpos : 0 < t := lt_of_lt_of_le hupos ht'.1
       have hd : HasDerivAt (fun w : ℝ => Real.sin w / w)
           ((Real.cos t * t - Real.sin t * 1) / t ^ 2) t :=
-        (Real.hasDerivAt_sin t).div (hasDerivAt_id t) (ne_of_gt htpos)
+        (Real.hasDerivAt_sin t).div (hasDerivAt_id' t) (ne_of_gt htpos)
       rw [hd.deriv]
       apply div_nonpos_of_nonpos_of_nonneg _ (sq_nonneg t)
-      have hc := hcos_le t ⟨le_of_lt htpos, le_trans (le_of_lt ht.2) hh⟩
+      have hc := hcos_le t ⟨le_of_lt htpos, le_trans ht'.2 hh⟩
       linarith
   have hle := hanti ⟨le_refl u, huh⟩ ⟨huh, le_refl h⟩ huh
   rw [div_le_div_iff₀ hhpos hupos] at hle

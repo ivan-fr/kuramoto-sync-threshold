@@ -84,30 +84,33 @@ lemma validNearScalars_of_check {np : NearChecker.NearParams}
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩, h15⟩, h16⟩, h17⟩, h18⟩, h19⟩, h20⟩, h21⟩, h22⟩, h23⟩, h24⟩, h25⟩, h26⟩, h27⟩, h28⟩, h29⟩, h30⟩, h31⟩, h32⟩, h33⟩, h34⟩, h35⟩, h36⟩, h37⟩, h38⟩, h39⟩, h40⟩, h41⟩
   have hs2h_eq : (NearChecker.s7Q (2 * np.h) : ℝ) = TrigBounds.s7 (2 * (np.h : ℝ)) := by
     rw [NearChecker.s7Q_cast]; push_cast; rfl
-  refine ⟨by exact_mod_cast h1, by exact_mod_cast h2, by exact_mod_cast h3, by exact_mod_cast h4,
+  refine ⟨by have := (Rat.cast_lt (K := ℝ)).mpr h1; simpa using this,
+    by exact_mod_cast h2, by exact_mod_cast h3, by exact_mod_cast h4,
     by exact_mod_cast h5, by exact_mod_cast h6, by exact_mod_cast h7, by exact_mod_cast h8,
     by exact_mod_cast h9, by exact_mod_cast h10, ?_, by exact_mod_cast h12, by exact_mod_cast h13,
     ?_, by exact_mod_cast h15, ?_, by exact_mod_cast h17, ?_, by exact_mod_cast h19,
     ?_, ?_, ?_, by exact_mod_cast h23, ?_, ?_, by exact_mod_cast h26, ?_, ?_,
-    by exact_mod_cast h29, by exact_mod_cast h30, ?_, by exact_mod_cast h32, ?_,
-    ?_, ?_, by exact_mod_cast h36, by exact_mod_cast h37, by exact_mod_cast h38,
-    by exact_mod_cast h39, by exact_mod_cast h40, by exact_mod_cast h41⟩
-  all_goals
-    try (rw [← hs2h_eq]; exact_mod_cast h11)
-    try (have h : (np.Sstar : ℝ) ≤ (np.beta : ℝ) * (NearChecker.s7Q (2 * np.h) : ℝ) * (NearChecker.s7Q (2 * np.h) : ℝ) := by exact_mod_cast h14; rw [hs2h_eq] at h; nlinarith)
-    try (have h : (np.h : ℝ) * (np.h : ℝ) * (np.Sstar : ℝ) ≤ (np.Phi : ℝ) * (NearChecker.s7Q (2 * np.h) : ℝ) * (NearChecker.s7Q (2 * np.h) : ℝ) := by exact_mod_cast h16; rw [hs2h_eq] at h; nlinarith)
-    try (have h : (np.Phi : ℝ) ≤ (np.alpha : ℝ) * (np.alpha : ℝ) * (1 - (np.beta : ℝ)) := by exact_mod_cast h18; nlinarith)
-    try (have h : 2 * ((np.h : ℝ) + (np.alpha : ℝ)) * ((np.h : ℝ) + (np.alpha : ℝ)) < 1 := by exact_mod_cast h20; nlinarith)
-    try (have h : (0 : ℝ) < 1 - 2 * (np.h : ℝ) * (np.h : ℝ) := by exact_mod_cast h21; nlinarith)
-    try (have h : ((1 + (2 : ℝ) / 3 * (np.h : ℝ)) * (np.Phi : ℝ) + ((np.h : ℝ) + 1 / 2) * (np.beta : ℝ)) ≤ (np.Ostar : ℝ) * (1 - 2 * (np.h : ℝ) * (np.h : ℝ)) := by exact_mod_cast h22; nlinarith)
-    try (have h : (0 : ℝ) < 2 - 12 * (1 - (np.mu : ℝ)) * (1 - (np.mu : ℝ)) := by exact_mod_cast h24; nlinarith)
-    try (have h : (0 : ℝ) < 16 * (1 - (np.mu : ℝ)) * (1 - (np.mu : ℝ)) - 1 := by exact_mod_cast h25; nlinarith)
-    try (have h : 16 * (1 - (np.mu : ℝ)) * (1 - (np.mu : ℝ)) - 1 ≤ (2 - 12 * (1 - (np.mu : ℝ)) * (1 - (np.mu : ℝ))) * (np.h2Cap : ℝ) * (np.h2Cap : ℝ) := by exact_mod_cast h27; nlinarith)
-    try (exact_mod_cast h28)
-    try (exact_mod_cast h31)
-    try (exact_mod_cast h33)
-    try (exact_mod_cast h34)
-    try (exact_mod_cast h35)
+    by exact_mod_cast h29, by have := (Rat.cast_lt (K := ℝ)).mpr h30; simpa using this, ?_,
+    by exact_mod_cast h32, ?_, ?_, ?_, by exact_mod_cast h36, by exact_mod_cast h37,
+    by exact_mod_cast h38, by exact_mod_cast h39, by exact_mod_cast h40, by exact_mod_cast h41⟩
+  · rw [← hs2h_eq]; exact_mod_cast h11
+  · have h := (Rat.cast_le (K := ℝ)).mpr h14; push_cast at h; rw [hs2h_eq] at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h16; push_cast at h; rw [hs2h_eq] at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h18; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_lt (K := ℝ)).mpr h20; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_lt (K := ℝ)).mpr h21; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h22; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_lt (K := ℝ)).mpr h24; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_lt (K := ℝ)).mpr h25; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h27; push_cast at h; simpa only [sq, mul_assoc] using h
+  · have h := (Rat.cast_lt (K := ℝ)).mpr h28; push_cast at h; exact h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h31; push_cast at h; exact h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h33
+    simp only [Rat.cast_max, Rat.cast_div, Rat.cast_sub, Rat.cast_add, Rat.cast_mul,
+      Rat.cast_ofNat, Rat.cast_one] at h
+    exact h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h34; push_cast at h; exact h
+  · have h := (Rat.cast_le (K := ℝ)).mpr h35; push_cast at h; exact h
 
 /-- Every macrostate can be rotated so that `ρ_4` is real and nonnegative, equal to `‖ρ_4‖`. -/
 lemma exists_rotate_rho4_nonneg {m : ℕ} (T : Macrostate m) :
@@ -117,17 +120,15 @@ lemma exists_rotate_rho4_nonneg {m : ℕ} (T : Macrostate m) :
     rw [Macrostate.rotate_rho, h0, mul_zero, norm_zero, Complex.ofReal_zero]
   · refine ⟨-(Complex.arg (T.rho 4)) / 4, ?_⟩
     rw [Macrostate.rotate_rho]
-    have hpol := Complex.norm_mul_exp_arg_mul_I (T.rho 4)
-    rw [← hpol]
-    have hexp : Complex.exp (Complex.I * (((4 : ℤ) : ℝ) * (-(Complex.arg (T.rho 4)) / 4 : ℝ))) *
-        Complex.exp ((Complex.arg (T.rho 4) : ℂ) * Complex.I) = 1 := by
-      rw [← Complex.exp_add]
+    set e1 : ℂ := Complex.exp (Complex.I * (((4 : ℤ) : ℝ) * (-(Complex.arg (T.rho 4)) / 4 : ℝ)))
+    set e2 : ℂ := Complex.exp ((Complex.arg (T.rho 4) : ℂ) * Complex.I)
+    have hpol : (‖T.rho 4‖ : ℂ) * e2 = T.rho 4 := Complex.norm_mul_exp_arg_mul_I (T.rho 4)
+    have hexp : e1 * e2 = 1 := by
+      simp only [e1, e2, ← Complex.exp_add]
       convert Complex.exp_zero using 2
       push_cast; ring
-    calc Complex.exp (Complex.I * (((4 : ℤ) : ℝ) * (-(Complex.arg (T.rho 4)) / 4 : ℝ))) *
-          ((‖T.rho 4‖ : ℂ) * Complex.exp ((Complex.arg (T.rho 4) : ℂ) * Complex.I))
-        = (‖T.rho 4‖ : ℂ) * (Complex.exp (Complex.I * (((4 : ℤ) : ℝ) * (-(Complex.arg (T.rho 4)) / 4 : ℝ))) *
-          Complex.exp ((Complex.arg (T.rho 4) : ℂ) * Complex.I)) := by ring
+    conv_lhs => rw [← hpol]
+    calc e1 * ((‖T.rho 4‖ : ℂ) * e2) = (‖T.rho 4‖ : ℂ) * (e1 * e2) := by ring
       _ = (‖T.rho 4‖ : ℂ) := by rw [hexp, mul_one]
 
 /-- Nearest quarter-turn decomposition for any real phase `θ`:
@@ -156,7 +157,7 @@ lemma nearest_corner_decomp (θ : ℝ) :
   let quo : ℤ := q / 4
   have hrem0 : 0 ≤ rem := Int.emod_nonneg q (by norm_num)
   have hrem4 : rem < 4 := Int.emod_lt_of_pos q (by norm_num)
-  have hq_eq : q = 4 * quo + rem := (Int.ediv_add_emod q 4).symm
+  have hq_eq : q = 4 * quo + rem := (Int.mul_ediv_add_emod q 4).symm
   let j : Fin 4 := ⟨rem.toNat, by omega⟩
   have hj_val : (j.val : ℤ) = rem := Int.toNat_of_nonneg hrem0
   refine ⟨j, u, hu1, hu2, quo, ?_⟩
@@ -216,8 +217,18 @@ lemma double_sum_sq_diff_le {m : ℕ} (T : Macrostate m) (B : Finset (Fin m)) (u
       2 * (∑ a ∈ B, T.x a) * (∑ a ∈ B, T.x a * (u a) ^ 2) - 2 * (∑ a ∈ B, T.x a * u a) ^ 2 := by
     have h1 : ∀ a b : Fin m, T.x a * T.x b * (u a - u b) ^ 2 =
         (T.x a * (u a) ^ 2) * T.x b + T.x a * (T.x b * (u b) ^ 2) - 2 * (T.x a * u a) * (T.x b * u b) := fun a b => by ring
-    simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
-    ring
+    simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    have s1 : ∑ a ∈ B, ∑ b ∈ B, (T.x a * u a ^ 2) * T.x b = (∑ a ∈ B, T.x a * u a ^ 2) * (∑ b ∈ B, T.x b) := by
+      simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+    have s2 : ∑ a ∈ B, ∑ b ∈ B, T.x a * (T.x b * u b ^ 2) = (∑ a ∈ B, T.x a) * (∑ b ∈ B, T.x b * u b ^ 2) := by
+      simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+    have s3 : ∑ a ∈ B, ∑ b ∈ B, 2 * (T.x a * u a) * (T.x b * u b) = 2 * (∑ a ∈ B, T.x a * u a) * (∑ b ∈ B, T.x b * u b) := by
+      calc ∑ a ∈ B, ∑ b ∈ B, 2 * (T.x a * u a) * (T.x b * u b)
+          = ∑ a ∈ B, (2 * (T.x a * u a)) * ∑ b ∈ B, T.x b * u b :=
+            Finset.sum_congr rfl fun a _ => by rw [Finset.mul_sum]
+        _ = (∑ a ∈ B, 2 * (T.x a * u a)) * ∑ b ∈ B, T.x b * u b := by rw [← Finset.sum_mul]
+        _ = 2 * (∑ a ∈ B, T.x a * u a) * ∑ b ∈ B, T.x b * u b := by rw [← Finset.mul_sum]
+    rw [s1, s2, s3]; ring
   rw [hexp]
   have hsumB_le : ∑ a ∈ B, T.x a ≤ 1 := by
     calc ∑ a ∈ B, T.x a ≤ ∑ a : Fin m, T.x a := Finset.sum_le_univ_sum_of_nonneg T.hx_nonneg
@@ -226,6 +237,45 @@ lemma double_sum_sq_diff_le {m : ℕ} (T : Macrostate m) (B : Finset (Fin m)) (u
     Finset.sum_nonneg fun a _ => mul_nonneg (T.hx_nonneg a) (sq_nonneg _)
   nlinarith [sq_nonneg (∑ a ∈ B, T.x a * u a)]
 
+private lemma quarter_trig_aux (r : Fin 4) (x : ℝ) :
+    (Real.sin (((r.val : ℝ) - ((r + 1 : Fin 4).val : ℝ)) * (Real.pi / 2) + x) = -Real.cos x ∧
+     Real.cos (((r.val : ℝ) - ((r + 1 : Fin 4).val : ℝ)) * (Real.pi / 2) + x) = Real.sin x) ∧
+    (Real.sin (((r.val : ℝ) - ((r + 2 : Fin 4).val : ℝ)) * (Real.pi / 2) + x) = -Real.sin x ∧
+     Real.cos (((r.val : ℝ) - ((r + 2 : Fin 4).val : ℝ)) * (Real.pi / 2) + x) = -Real.cos x) ∧
+    (Real.sin (((r.val : ℝ) - ((r + 3 : Fin 4).val : ℝ)) * (Real.pi / 2) + x) = Real.cos x ∧
+     Real.cos (((r.val : ℝ) - ((r + 3 : Fin 4).val : ℝ)) * (Real.pi / 2) + x) = -Real.sin x) := by
+  rcases r with ⟨v, hv⟩
+  interval_cases v
+  · refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · rw [show (((0 : ℕ) : ℝ) - (((⟨0, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.sin_sub_pi_div_two x
+    · rw [show (((0 : ℕ) : ℝ) - (((⟨0, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.cos_sub_pi_div_two x
+    · rw [show (((0 : ℕ) : ℝ) - (((⟨0, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi by norm_num [Fin.val_add]; ring]; exact Real.sin_sub_pi x
+    · rw [show (((0 : ℕ) : ℝ) - (((⟨0, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi by norm_num [Fin.val_add]; ring]; exact Real.cos_sub_pi x
+    · rw [show (((0 : ℕ) : ℝ) - (((⟨0, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = (x + Real.pi / 2) + (-1 : ℤ) * (2 * Real.pi) by norm_num [Fin.val_add]; ring, Real.sin_add_int_mul_two_pi]; exact Real.sin_add_pi_div_two x
+    · rw [show (((0 : ℕ) : ℝ) - (((⟨0, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = (x + Real.pi / 2) + (-1 : ℤ) * (2 * Real.pi) by norm_num [Fin.val_add]; ring, Real.cos_add_int_mul_two_pi]; exact Real.cos_add_pi_div_two x
+  · refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · rw [show (((1 : ℕ) : ℝ) - (((⟨1, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.sin_sub_pi_div_two x
+    · rw [show (((1 : ℕ) : ℝ) - (((⟨1, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.cos_sub_pi_div_two x
+    · rw [show (((1 : ℕ) : ℝ) - (((⟨1, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi by norm_num [Fin.val_add]; ring]; exact Real.sin_sub_pi x
+    · rw [show (((1 : ℕ) : ℝ) - (((⟨1, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi by norm_num [Fin.val_add]; ring]; exact Real.cos_sub_pi x
+    · rw [show (((1 : ℕ) : ℝ) - (((⟨1, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.sin_add_pi_div_two x
+    · rw [show (((1 : ℕ) : ℝ) - (((⟨1, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.cos_add_pi_div_two x
+  · refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · rw [show (((2 : ℕ) : ℝ) - (((⟨2, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.sin_sub_pi_div_two x
+    · rw [show (((2 : ℕ) : ℝ) - (((⟨2, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x - Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.cos_sub_pi_div_two x
+    · rw [show (((2 : ℕ) : ℝ) - (((⟨2, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi by norm_num [Fin.val_add]; ring]; exact Real.sin_add_pi x
+    · rw [show (((2 : ℕ) : ℝ) - (((⟨2, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi by norm_num [Fin.val_add]; ring]; exact Real.cos_add_pi x
+    · rw [show (((2 : ℕ) : ℝ) - (((⟨2, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.sin_add_pi_div_two x
+    · rw [show (((2 : ℕ) : ℝ) - (((⟨2, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.cos_add_pi_div_two x
+  · refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · rw [show (((3 : ℕ) : ℝ) - (((⟨3, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = (x - Real.pi / 2) + (1 : ℤ) * (2 * Real.pi) by norm_num [Fin.val_add]; ring, Real.sin_add_int_mul_two_pi]; exact Real.sin_sub_pi_div_two x
+    · rw [show (((3 : ℕ) : ℝ) - (((⟨3, hv⟩ + 1 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = (x - Real.pi / 2) + (1 : ℤ) * (2 * Real.pi) by norm_num [Fin.val_add]; ring, Real.cos_add_int_mul_two_pi]; exact Real.cos_sub_pi_div_two x
+    · rw [show (((3 : ℕ) : ℝ) - (((⟨3, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi by norm_num [Fin.val_add]; ring]; exact Real.sin_add_pi x
+    · rw [show (((3 : ℕ) : ℝ) - (((⟨3, hv⟩ + 2 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi by norm_num [Fin.val_add]; ring]; exact Real.cos_add_pi x
+    · rw [show (((3 : ℕ) : ℝ) - (((⟨3, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.sin_add_pi_div_two x
+    · rw [show (((3 : ℕ) : ℝ) - (((⟨3, hv⟩ + 3 : Fin 4).val : ℕ) : ℝ)) * (Real.pi / 2) + x = x + Real.pi / 2 by norm_num [Fin.val_add]; ring]; exact Real.cos_add_pi_div_two x
+
+set_option maxHeartbeats 2000000 in
 /-- Core Theorem of Part 1: Every linearly stable macrostate `T` with `0 < D4 T ≤ Δ` can be
 rotated to a `NearState np T'` satisfying ALL gauge, opposite-mass, universal coarse floor,
 bootstrap, opposite-cut, and WLOG orientation bounds! -/
@@ -262,18 +312,21 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
       unfold Macrostate.rho
       rw [Complex.re_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
-      simp only [Int.cast_ofNat]
-      have h1 : Complex.I * ((4 : ℝ) * (T1.θ a : ℂ)) = ((4 * T1.θ a : ℝ) : ℂ) * Complex.I := by push_cast; ring
-      rw [h1, Complex.exp_mul_I]; simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re, hcos4 a]
+      have h1 : Complex.I * (((4 : ℤ) : ℝ) * (T1.θ a : ℂ)) = ((4 * T1.θ a : ℝ) : ℂ) * Complex.I := by push_cast; ring
+      rw [h1, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, hcos4 a]
     have hre4_eq : (T1.rho 4).re = ‖T1.rho 4‖ := by
-      have h1 : T1.rho 4 = (‖T0.rho 4‖ : ℂ) := hα0
-      rw [h1, Complex.ofReal_re, T0.rotate_norm_rho α0 4]
+      have hn : ‖T1.rho 4‖ = ‖T0.rho 4‖ := T0.rotate_norm_rho α0 4
+      rw [hn]
+      have hre := congr_arg Complex.re hα0
+      simpa [T1] using hre
     have hsum_eq : ∑ a : Fin m, T1.x a * Real.sin (2 * u1 a) ^ 2 = (1 - ‖T1.rho 4‖) / 2 := by
       rw [← hre4_eq, hre4]
       have hpt : ∀ a : Fin m, T1.x a * Real.sin (2 * u1 a) ^ 2 = (T1.x a - T1.x a * Real.cos (4 * u1 a)) / 2 := fun a => by
-        have := Real.cos_two_mul' (2 * u1 a)
-        have h4 : 2 * (2 * u1 a) = 4 * u1 a := by ring
-        rw [h4] at this; linarith [Real.sin_sq_add_cos_sq (2 * u1 a)]
+        have hsin2 : Real.sin (2 * u1 a) ^ 2 = (1 - Real.cos (4 * u1 a)) / 2 := by
+          have hc := Real.cos_two_mul' (2 * u1 a)
+          have h4 : 2 * (2 * u1 a) = 4 * u1 a := by ring
+          rw [h4] at hc; linarith [Real.sin_sq_add_cos_sq (2 * u1 a)]
+        rw [hsin2]; ring
       simp_rw [hpt, ← Finset.sum_div, Finset.sum_sub_distrib, T1.hx_sum]
     rw [hsum_eq]
     -- From (1 - 2 S*)^2 ≤ 1 - Delta ≤ 1 - D4 = ‖ρ_4‖^2 and 1 - 2 S* > 0 => 1 - 2 S* ≤ ‖ρ_4‖!
@@ -407,8 +460,7 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
             ((T1.x a : ℂ) * Complex.exp (Complex.I * (((4 : ℤ) : ℝ) * T1.θ a))) =
             (T1.x a : ℂ) * Complex.exp (((4 * (u1 a - ubar) + ((((j1 a).val : ℤ) + 4 * k : ℤ) : ℝ) * (2 * Real.pi) : ℝ) : ℂ) * Complex.I) := by
           rw [mul_left_comm, ← Complex.exp_add]; congr 2; rw [hk]; push_cast; ring
-        rw [h1, Complex.exp_mul_I, Complex.re_ofReal_mul]
-        simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re, Real.cos_add_int_mul_two_pi]
+        rw [h1, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, Real.cos_add_int_mul_two_pi]
       rw [hre]; simp_rw [mul_sub, mul_one, Finset.sum_sub_distrib, T1.hx_sum]
     rw [hw_re] at hD4_re
     have hsplit : (∑ a : Fin m, T1.x a * (1 - Real.cos (4 * (u1 a - ubar)))) =
@@ -439,6 +491,14 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
   have hsum_B_groups : ∀ (g : Fin m → ℝ), ∑ a ∈ B, g a = ∑ r : Fin 4, ∑ a ∈ Bg r, g a := by
     intro g; conv_lhs => rw [hB_biUnion]
     exact Finset.sum_biUnion fun r1 _ r2 _ hne => hB_disj r1 r2 hne
+  have hsum_B_groups_C : ∀ (g : Fin m → ℂ), ∑ a ∈ B, g a = ∑ r : Fin 4, ∑ a ∈ Bg r, g a := by
+    intro g; conv_lhs => rw [hB_biUnion]
+    exact Finset.sum_biUnion fun r1 _ r2 _ hne => hB_disj r1 r2 hne
+  have hfin4_sum_shift : ∀ (r : Fin 4) (f : Fin 4 → ℝ), ∑ s : Fin 4, f s = f r + f (r + 1) + f (r + 2) + f (r + 3) := by
+    intro r f
+    have h4 : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by rcases r with ⟨v, hv⟩; interval_cases v <;> simp
+    rcases h4 with rfl | rfl | rfl | rfl <;> rw [Fin.sum_univ_four] <;> simp only [Fin.reduceAdd] <;> ring
+  have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
   have hX1_sum : X1 0 + X1 1 + X1 2 + X1 3 + b = 1 := by
     have h1 : ∑ r : Fin 4, X1 r = 1 - b := by
       simp only [X1, ← hsum_B_groups T1.x, h1mb_eq]
@@ -459,55 +519,10 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
     have hsub : T1.θ a - T1.θ b' = ((j1 a).val - (j1 b').val : ℝ) * (Real.pi / 2) + (u1 a - u1 b') +
         ((ka - kb : ℤ) : ℝ) * (2 * Real.pi) := by rw [hka, hkb]; push_cast; ring
     rw [hsub, Real.sin_add_int_mul_two_pi, Real.cos_add_int_mul_two_pi]
-    refine ⟨fun h => by rw [h]; simp, fun h => ?_, fun h => ?_, fun h => ?_⟩
-    · fin_cases (j1 a) <;> simp only [h] <;>
-        (try rw [show ((0 : Fin 4) + 1 : Fin 4).val = 1 by decide]) <;>
-        (try rw [show ((1 : Fin 4) + 1 : Fin 4).val = 2 by decide]) <;>
-        (try rw [show ((2 : Fin 4) + 1 : Fin 4).val = 3 by decide]) <;>
-        (try rw [show ((3 : Fin 4) + 1 : Fin 4).val = 0 by decide]) <;>
-        (simp only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]) <;>
-        (constructor <;> [
-          (try rw [show (0 - 1 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi / 2 by ring, Real.sin_sub_pi_div_two]);
-          (try rw [show (0 - 1 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi / 2 by ring, Real.cos_sub_pi_div_two])])
-      all_goals
-        try (rw [show (1 - 2 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi / 2 by ring]; first | exact Real.sin_sub_pi_div_two _ | exact Real.cos_sub_pi_div_two _)
-        try (rw [show (2 - 3 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi / 2 by ring]; first | exact Real.sin_sub_pi_div_two _ | exact Real.cos_sub_pi_div_two _)
-        try (rw [show (3 - 0 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = ((u1 a - u1 b') - Real.pi / 2) + (1 : ℤ) * (2 * Real.pi) by push_cast; ring, Real.sin_add_int_mul_two_pi]; exact Real.sin_sub_pi_div_two _)
-        try (rw [show (3 - 0 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = ((u1 a - u1 b') - Real.pi / 2) + (1 : ℤ) * (2 * Real.pi) by push_cast; ring, Real.cos_add_int_mul_two_pi]; exact Real.cos_sub_pi_div_two _)
-    · fin_cases (j1 a) <;> simp only [h] <;>
-        (try rw [show ((0 : Fin 4) + 2 : Fin 4).val = 2 by decide]) <;>
-        (try rw [show ((1 : Fin 4) + 2 : Fin 4).val = 3 by decide]) <;>
-        (try rw [show ((2 : Fin 4) + 2 : Fin 4).val = 0 by decide]) <;>
-        (try rw [show ((3 : Fin 4) + 2 : Fin 4).val = 1 by decide]) <;>
-        (simp only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]) <;>
-        (constructor <;> [
-          (first
-            | (rw [show (0 - 2 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi by ring, Real.sin_sub_pi])
-            | (rw [show (1 - 3 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi by ring, Real.sin_sub_pi])
-            | (rw [show (2 - 0 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi by ring, Real.sin_add_pi])
-            | (rw [show (3 - 1 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi by ring, Real.sin_add_pi]));
-          (first
-            | (rw [show (0 - 2 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi by ring, Real.cos_sub_pi])
-            | (rw [show (1 - 3 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') - Real.pi by ring, Real.cos_sub_pi])
-            | (rw [show (2 - 0 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi by ring, Real.cos_add_pi])
-            | (rw [show (3 - 1 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi by ring, Real.cos_add_pi]))])
-    · fin_cases (j1 a) <;> simp only [h] <;>
-        (try rw [show ((0 : Fin 4) + 3 : Fin 4).val = 3 by decide]) <;>
-        (try rw [show ((1 : Fin 4) + 3 : Fin 4).val = 0 by decide]) <;>
-        (try rw [show ((2 : Fin 4) + 3 : Fin 4).val = 1 by decide]) <;>
-        (try rw [show ((3 : Fin 4) + 3 : Fin 4).val = 2 by decide]) <;>
-        (simp only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]) <;>
-        (constructor <;> [
-          (first
-            | (rw [show (0 - 3 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = ((u1 a - u1 b') + Real.pi / 2) + (-1 : ℤ) * (2 * Real.pi) by push_cast; ring, Real.sin_add_int_mul_two_pi, Real.sin_add_pi_div_two])
-            | (rw [show (1 - 0 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi / 2 by ring, Real.sin_add_pi_div_two])
-            | (rw [show (2 - 1 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi / 2 by ring, Real.sin_add_pi_div_two])
-            | (rw [show (3 - 2 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi / 2 by ring, Real.sin_add_pi_div_two]));
-          (first
-            | (rw [show (0 - 3 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = ((u1 a - u1 b') + Real.pi / 2) + (-1 : ℤ) * (2 * Real.pi) by push_cast; ring, Real.cos_add_int_mul_two_pi, Real.cos_add_pi_div_two])
-            | (rw [show (1 - 0 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi / 2 by ring, Real.cos_add_pi_div_two])
-            | (rw [show (2 - 1 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi / 2 by ring, Real.cos_add_pi_div_two])
-            | (rw [show (3 - 2 : ℝ) * (Real.pi / 2) + (u1 a - u1 b') = (u1 a - u1 b') + Real.pi / 2 by ring, Real.cos_add_pi_div_two]))])
+    refine ⟨fun h => by rw [h]; simp,
+      fun h => by rw [h]; exact (quarter_trig_aux (j1 a) (u1 a - u1 b')).1,
+      fun h => by rw [h]; exact (quarter_trig_aux (j1 a) (u1 a - u1 b')).2.1,
+      fun h => by rw [h]; exact (quarter_trig_aux (j1 a) (u1 a - u1 b')).2.2⟩
   -- 6. Opposite mass O = O_0 + O_1 ≤ O* (O'Keeffe Appendix D2):
   let K : Fin 4 → ℝ := fun r => ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1), T1.N a b'
   let Yj : Fin 4 → ℝ := fun r => ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1), T1.N a b' * Real.sin (u1 a - u1 b')
@@ -538,7 +553,6 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
         simp_rw [hterm, Finset.sum_add_distrib]
         have s1 : (∑ a : Fin m, ∑ b' : Fin m, if a ∈ Bg r ∧ b' ∉ Bg r then T1.N a b' * Real.cos (T1.θ a - T1.θ b') else 0) =
             ∑ a ∈ Bg r, ∑ b' ∈ (Bg r)ᶜ, T1.N a b' * Real.cos (T1.θ a - T1.θ b') := by
-          rw [← Finset.sum_filter]; simp only [Finset.filter_mem_eq_inter, Finset.univ_inter]
           have h1 : ∀ a : Fin m, (∑ b' : Fin m, if a ∈ Bg r ∧ b' ∉ Bg r then T1.N a b' * Real.cos (T1.θ a - T1.θ b') else 0) =
               if a ∈ Bg r then ∑ b' ∈ (Bg r)ᶜ, T1.N a b' * Real.cos (T1.θ a - T1.θ b') else 0 := fun a => by
             by_cases ha : a ∈ Bg r
@@ -562,11 +576,11 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
         intro a ha
         have hja : j1 a = r := (Finset.mem_filter.mp ha).2
         have hpart : (Bg r)ᶜ = Bg (r + 1) ∪ Bg (r + 2) ∪ Bg (r + 3) ∪ E := by
-          ext b'; simp only [Finset.mem_compl, Finset.mem_union, Bg, E, Finset.mem_filter, Finset.mem_univ, true_and]
+          ext b'; simp only [Finset.mem_compl, Finset.mem_union, Bg, E, B, Finset.mem_filter, Finset.mem_univ, true_and]
           by_cases hB : |u1 b'| ≤ (np.h : ℝ)
           · simp only [hB, true_and, not_true_eq_false, or_false]
             constructor
-            · intro hne; fin_cases r <;> fin_cases (j1 b') <;> simp_all
+            · intro hne; generalize hjb : j1 b' = s; fin_cases r <;> fin_cases s <;> simp_all
             · rintro ((h | h) | h) <;> (rw [h]; fin_cases r <;> decide)
           · simp [hB]
         have hd12 : Disjoint (Bg (r + 1)) (Bg (r + 2)) := hB_disj _ _ (by fin_cases r <;> decide)
@@ -580,12 +594,12 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
         rw [hpart, Finset.sum_union hdE, Finset.sum_union hd123, Finset.sum_union hd12]
         congr 1; congr 1; congr 1
         · refine Finset.sum_congr rfl fun b' hb' => ?_
-          rw [(hdiff_trig a b').2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])]
+          rw [((hdiff_trig a b').2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])).2]
         · rw [← Finset.sum_neg_distrib]
           refine Finset.sum_congr rfl fun b' hb' => ?_
-          rw [(hdiff_trig a b').2.2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; ring
+          rw [((hdiff_trig a b').2.2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])).2]; ring
         · refine Finset.sum_congr rfl fun b' hb' => ?_
-          rw [(hdiff_trig a b').2.2.2 (by rw [hja, (Finset.mem_filter.mp hb').2]), ← Real.sin_neg]; congr 2; ring
+          rw [((hdiff_trig a b').2.2.2 (by rw [hja, (Finset.mem_filter.mp hb').2])).2, ← Real.sin_neg]; congr 2; ring
       rw [hQ_eq] at hQ
       have hsum_split : ∑ a ∈ Bg r, ∑ b' ∈ (Bg r)ᶜ, T1.N a b' * Real.cos (T1.θ a - T1.θ b') =
           Yj r - Ocj r + Yj (r + 3) + ∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e * Real.cos (T1.θ a - T1.θ e) := by
@@ -597,11 +611,14 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           _ = Yj r - Ocj r + (∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 3), T1.N a b' * Real.sin (u1 b' - u1 a)) +
               (∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e * Real.cos (T1.θ a - T1.θ e)) := by
                 simp_rw [Finset.sum_add_distrib, Finset.sum_neg_distrib]; unfold Yj Ocj; ring
-          _ = _ := by
-                congr 2; rw [Finset.sum_comm]
-                have hr3 : r + 3 + 1 = r := by fin_cases r <;> decide
-                unfold Yj; rw [hr3]
-                refine Finset.sum_congr rfl fun b' _ => Finset.sum_congr rfl fun a _ => by rw [T1.N_symm a b']
+          _ = Yj r - Ocj r + Yj (r + 3) +
+              (∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e * Real.cos (T1.θ a - T1.θ e)) := by
+                have hY3 : ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 3), T1.N a b' * Real.sin (u1 b' - u1 a) = Yj (r + 3) := by
+                  rw [Finset.sum_comm]
+                  have hr3 : r + 3 + 1 = r := by fin_cases r <;> decide
+                  dsimp only [Yj]; rw [hr3]
+                  refine Finset.sum_congr rfl fun b' _ => Finset.sum_congr rfl fun a _ => by rw [T1.N_symm a b']
+                rw [hY3]
       have hE_bnd : ∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e * Real.cos (T1.θ a - T1.θ e) ≤ ∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e :=
         Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun e _ => by nlinarith [T1.N_nonneg a e, Real.cos_le_one (T1.θ a - T1.θ e)]
       linarith
@@ -618,7 +635,7 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
         calc ∑ a ∈ B, ∑ e ∈ E, T1.N a e ≤ ∑ a ∈ B, ∑ e ∈ E, T1.x a * T1.x e :=
               Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun e _ => T1.N_le_mul a e
           _ = (∑ a ∈ B, T1.x a) * b := by simp only [b, ← Finset.mul_sum, ← Finset.sum_mul]
-          _ ≤ 1 * b := mul_le_mul_of_nonneg_right (by linarith [Finset.sum_nonneg fun e _ => T1.hx_nonneg e]) (Finset.sum_nonneg fun e _ => T1.hx_nonneg e)
+          _ ≤ 1 * b := mul_le_mul_of_nonneg_right (by linarith [h1mb_eq, hb_nn]) hb_nn
           _ = b := one_mul b
       simp_rw [Finset.sum_add_distrib] at hsum4
       rw [hL] at hsum4
@@ -653,21 +670,18 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
             unfold Macrostate.torque
             rw [Finset.mul_sum]
             have huniv : (Finset.univ : Finset (Fin m)) = B ∪ E := by simp [E]
-            have hdBE : Disjoint B E := Finset.disjoint_compl_right
+            have hdBE : Disjoint B E := disjoint_compl_right
             rw [huniv, Finset.sum_union hdBE, hsum_B_groups]
-            have hsum4 : ∀ f : Fin 4 → ℝ, ∑ s : Fin 4, f s = f r + f (r + 1) + f (r + 2) + f (r + 3) := fun f => by
-              fin_cases r <;> rw [Fin.sum_univ_four] <;> simp only [Fin.reduceAdd] <;> ring
-            rw [hsum4]
-            congr 1; congr 1
-            · congr 1; congr 1
-              · refine Finset.sum_congr rfl fun b' hb' => ?_
-                rw [(hdiff_trig a b').1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
-              · refine Finset.sum_congr rfl fun b' hb' => ?_
-                rw [(hdiff_trig a b').2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
+            rw [hfin4_sum_shift r]
+            refine congr_arg₂ (· + ·) (congr_arg₂ (· + ·) (congr_arg₂ (· + ·) (congr_arg₂ (· + ·) ?_ ?_) ?_) ?_) ?_
             · refine Finset.sum_congr rfl fun b' hb' => ?_
-              rw [(hdiff_trig a b').2.2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
+              rw [((hdiff_trig a b').1 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
             · refine Finset.sum_congr rfl fun b' hb' => ?_
-              rw [(hdiff_trig a b').2.2.2 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
+              rw [((hdiff_trig a b').2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
+            · refine Finset.sum_congr rfl fun b' hb' => ?_
+              rw [((hdiff_trig a b').2.2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
+            · refine Finset.sum_congr rfl fun b' hb' => ?_
+              rw [((hdiff_trig a b').2.2.2 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
             · refine Finset.sum_congr rfl fun e _ => by unfold Macrostate.N; ring
           have h1 : ∑ r : Fin 4, ∑ a ∈ Bg r, T1.x a * u1 a * T1.torque a =
               ∑ r : Fin 4, ∑ a ∈ Bg r,
@@ -687,7 +701,7 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
             refine Finset.sum_congr rfl fun a _ => ?_
             rw [← Finset.sum_neg_distrib]
             refine Finset.sum_congr rfl fun b' _ => ?_
-            rw [T1.N_symm b' a, ← Real.sin_neg (u1 a - u1 b'), show -(u1 a - u1 b') = u1 b' - u1 a by ring]; ring
+            rw [T1.N_symm b' a, show u1 b' - u1 a = -(u1 a - u1 b') by ring, Real.sin_neg]; ring
           have hdiff : ∀ r : Fin 4, (∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' * (u1 a - u1 b') * Real.sin (u1 a - u1 b')) =
               2 * ∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' * u1 a * Real.sin (u1 a - u1 b') := fun r => by
             have hsp : (∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' * (u1 a - u1 b') * Real.sin (u1 a - u1 b')) =
@@ -708,7 +722,7 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
               refine Finset.sum_congr rfl fun a _ => ?_
               rw [← Finset.sum_neg_distrib]
               refine Finset.sum_congr rfl fun b' _ => ?_
-              rw [T1.N_symm b' a, ← Real.sin_neg (u1 a - u1 b'), show -(u1 a - u1 b') = u1 b' - u1 a by ring]; ring
+              rw [T1.N_symm b' a, show u1 b' - u1 a = -(u1 a - u1 b') by ring, Real.sin_neg]; ring
             simp_rw [h1, Finset.sum_neg_distrib]
             congr 1; rw [Fin.sum_univ_four, Fin.sum_univ_four]; simp only [Fin.reduceAdd]; ring
           have hsp : (∑ r : Fin 4, ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 2), T1.N a b' * (u1 a - u1 b') * Real.sin (u1 a - u1 b')) =
@@ -798,11 +812,12 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
               have hN1 := T1.N_nonneg a e; have hN2 := T1.N_le_mul a e
               nlinarith [hSc.hh_pos]
           _ = (∑ a ∈ B, T1.x a) * b * (np.h : ℝ) := by
-              simp only [b, ← Finset.sum_mul, ← Finset.mul_sum]; ring
+              simp only [b, ← Finset.sum_mul, ← Finset.mul_sum]
           _ ≤ 1 * (np.beta : ℝ) * (np.h : ℝ) := by
-              have h1 : ∑ a ∈ B, T1.x a ≤ 1 := by linarith [Finset.sum_nonneg fun e _ => T1.hx_nonneg e]
-              have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
-              nlinarith [hSc.hh_pos]
+              have h1 : ∑ a ∈ B, T1.x a ≤ 1 := by linarith [h1mb_eq, hb_nn]
+              have h2 : (∑ a ∈ B, T1.x a) * b ≤ 1 * (np.beta : ℝ) :=
+                mul_le_mul h1 hb_le hb_nn (by norm_num)
+              exact mul_le_mul_of_nonneg_right h2 (le_of_lt hSc.hh_pos)
           _ = (np.h : ℝ) * (np.beta : ℝ) := by ring
       have hrem_bnd : ∑ r : Fin 4, ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1),
           T1.N a b' * (Real.sin (u1 a - u1 b') - (u1 a - u1 b') * Real.cos (u1 a - u1 b')) ≤
@@ -843,7 +858,8 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           have h3 : |u1 a - u1 b'| ^ 3 / 3 ≤ (2 / 3 : ℝ) * (np.h : ℝ) * (u1 a - u1 b') ^ 2 := by
             rw [← sq_abs (u1 a - u1 b')]; nlinarith [sq_nonneg |u1 a - u1 b'|]
           have hN1 := T1.N_nonneg a b'; have hN2 := T1.N_le_mul a b'
-          have hsc_nn : 0 ≤ (2 / 3 : ℝ) * (np.h : ℝ) * (u1 a - u1 b') ^ 2 := by positivity
+          have hsc_nn : 0 ≤ (2 / 3 : ℝ) * (np.h : ℝ) * (u1 a - u1 b') ^ 2 := by
+            have := hSc.hh_pos; positivity
           nlinarith
         have hPhi_bnd : ∑ r : Fin 4, ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1), T1.x a * T1.x b' * (u1 a - u1 b') ^ 2 ≤ (np.Phi : ℝ) := by
           linarith [double_sum_sq_diff_le T1 B u1]
@@ -886,28 +902,27 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
         intro a ha; have hja : j1 a = r := (Finset.mem_filter.mp ha).2
         unfold Macrostate.torque; rw [Finset.mul_sum]
         have huniv : (Finset.univ : Finset (Fin m)) = B ∪ E := by simp [E]
-        rw [huniv, Finset.sum_union Finset.disjoint_compl_right, hsum_B_groups]
-        have hsum4 : ∀ f : Fin 4 → ℝ, ∑ s : Fin 4, f s = f r + f (r + 1) + f (r + 2) + f (r + 3) := fun f => by
-          fin_cases r <;> rw [Fin.sum_univ_four] <;> simp only [Fin.reduceAdd] <;> ring
-        rw [hsum4]; congr 1; congr 1
-        · congr 1; congr 1
-          · refine Finset.sum_congr rfl fun b' hb' => ?_
-            rw [(hdiff_trig a b').1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
-          · refine Finset.sum_congr rfl fun b' hb' => ?_
-            rw [(hdiff_trig a b').2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
+        rw [huniv, Finset.sum_union disjoint_compl_right, hsum_B_groups]
+        rw [hfin4_sum_shift r]
+        refine congr_arg₂ (· + ·) (congr_arg₂ (· + ·) (congr_arg₂ (· + ·) (congr_arg₂ (· + ·) ?_ ?_) ?_) ?_) ?_
         · refine Finset.sum_congr rfl fun b' hb' => ?_
-          rw [(hdiff_trig a b').2.2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
+          rw [((hdiff_trig a b').1 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
         · refine Finset.sum_congr rfl fun b' hb' => ?_
-          rw [(hdiff_trig a b').2.2.2 (by rw [hja, (Finset.mem_filter.mp hb').2])]; unfold Macrostate.N; ring
+          rw [((hdiff_trig a b').2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
+        · refine Finset.sum_congr rfl fun b' hb' => ?_
+          rw [((hdiff_trig a b').2.2.1 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
+        · refine Finset.sum_congr rfl fun b' hb' => ?_
+          rw [((hdiff_trig a b').2.2.2 (by rw [hja, (Finset.mem_filter.mp hb').2])).1]; unfold Macrostate.N; ring
         · refine Finset.sum_congr rfl fun e _ => by unfold Macrostate.N; ring
       have hint0 : ∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' * Real.sin (u1 a - u1 b') = 0 := by
         have hsw : (∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' * Real.sin (u1 a - u1 b')) =
             -(∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' * Real.sin (u1 a - u1 b')) := by
-          rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+          conv_lhs => rw [Finset.sum_comm]
+          rw [← Finset.sum_neg_distrib]
           refine Finset.sum_congr rfl fun a _ => ?_
           rw [← Finset.sum_neg_distrib]
           refine Finset.sum_congr rfl fun b' _ => ?_
-          rw [T1.N_symm b' a, ← Real.sin_neg (u1 a - u1 b'), show -(u1 a - u1 b') = u1 b' - u1 a by ring]; ring
+          rw [T1.N_symm b' a, show u1 b' - u1 a = -(u1 a - u1 b') by ring, Real.sin_neg]; ring
         linarith
       have hK3 : K (r + 3) = ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 3), T1.N a b' := by
         unfold K; rw [Finset.sum_comm]
@@ -940,7 +955,7 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           (1 / 2 : ℝ) * ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1) ∪ Bg (r + 3), T1.x a * T1.x b' * (u1 a - u1 b') ^ 2 := by
         rw [← Finset.sum_add_distrib, Finset.mul_sum]
         refine Finset.sum_le_sum fun a _ => ?_
-        rw [Finset.sum_union hd13, Finset.mul_sum, Finset.mul_sum]
+        rw [Finset.sum_union hd13, mul_add, Finset.mul_sum, Finset.mul_sum]
         refine add_le_add ?_ ?_
         · refine Finset.sum_le_sum fun b' _ => ?_
           have h1 := TrigBounds.one_sub_cos_le_half_sq (u1 a - u1 b')
@@ -1018,14 +1033,20 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
       _ ≤ |(∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1), T1.N a b' * (1 - Real.cos (u1 a - u1 b'))) -
            (∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 3), T1.N a b' * (1 - Real.cos (u1 a - u1 b')))| +
           |∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 2), T1.N a b' * Real.sin (u1 a - u1 b')| +
-          |∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e * Real.sin (T1.θ a - T1.θ e)| := by linarith [abs_sub _ _]
+          |∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e * Real.sin (T1.θ a - T1.θ e)| := by
+            have hab := abs_sub
+              ((∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 1), T1.N a b' * (1 - Real.cos (u1 a - u1 b'))) -
+               (∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 3), T1.N a b' * (1 - Real.cos (u1 a - u1 b'))))
+              (∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 2), T1.N a b' * Real.sin (u1 a - u1 b'))
+            linarith
       _ ≤ (np.Phi : ℝ) / 2 + 2 * (np.h : ℝ) * Oj r + X1 r * b := by linarith
   -- 8. Group degree identity: μ * X1 r ≤ X1 r ^ 2 + K r + K (r + 3) + Oj r + X1 r * b!
   have hdeg_grp : ∀ r : Fin 4, (np.mu : ℝ) * X1 r ≤ X1 r ^ 2 + K r + K (r + 3) + Oj r + X1 r * b := by
     intro r
     have h1 : (np.mu : ℝ) * X1 r ≤ ∑ a ∈ Bg r, T1.x a * T1.deg a := by
       unfold X1; rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (by linarith [hLS1.hdeg a]) (T1.hx_nonneg a)
+      exact Finset.sum_le_sum fun a _ => by
+        rw [mul_comm]; exact mul_le_mul_of_nonneg_left (hLS1.hdeg a) (T1.hx_nonneg a)
     have h2 : ∑ a ∈ Bg r, T1.x a * T1.deg a =
         (∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b') + K r + Oj r + K (r + 3) + ∑ a ∈ Bg r, ∑ e ∈ E, T1.N a e := by
       have hK3 : K (r + 3) = ∑ a ∈ Bg r, ∑ b' ∈ Bg (r + 3), T1.N a b' := by
@@ -1036,14 +1057,12 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           (∑ b' ∈ Bg (r + 2), T1.N a b') + (∑ b' ∈ Bg (r + 3), T1.N a b') + ∑ e ∈ E, T1.N a e := by
         intro a _; unfold Macrostate.deg; rw [Finset.mul_sum]
         have huniv : (Finset.univ : Finset (Fin m)) = B ∪ E := by simp [E]
-        rw [huniv, Finset.sum_union Finset.disjoint_compl_right, hsum_B_groups]
-        have hsum4 : ∀ f : Fin 4 → ℝ, ∑ s : Fin 4, f s = f r + f (r + 1) + f (r + 2) + f (r + 3) := fun f => by
-          fin_cases r <;> rw [Fin.sum_univ_four] <;> simp only [Fin.reduceAdd] <;> ring
-        rw [hsum4]
-        congr 1 <;> [congr 1 <;> [congr 1 <;> [congr 1 <;> skip; skip]; skip]; skip] <;>
+        rw [huniv, Finset.sum_union disjoint_compl_right, hsum_B_groups]
+        rw [hfin4_sum_shift r]
+        refine congr_arg₂ (· + ·) (congr_arg₂ (· + ·) (congr_arg₂ (· + ·) (congr_arg₂ (· + ·) ?_ ?_) ?_) ?_) ?_ <;>
           (refine Finset.sum_congr rfl fun b' _ => by unfold Macrostate.N; ring)
       rw [Finset.sum_congr rfl hrow]; simp_rw [Finset.sum_add_distrib]
-      unfold K Oj; rw [hK3]; ring
+      rw [hK3]
     have hsame : ∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' ≤ X1 r ^ 2 := by
       calc ∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.N a b' ≤ ∑ a ∈ Bg r, ∑ b' ∈ Bg r, T1.x a * T1.x b' :=
             Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b' _ => T1.N_le_mul a b'
@@ -1060,7 +1079,8 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
   have hOj_nn : ∀ r : Fin 4, 0 ≤ Oj r := fun r =>
     Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b' _ => T1.N_nonneg a b'
   have hOj_le : ∀ r : Fin 4, Oj r ≤ (np.Ostar : ℝ) := fun r => by
-    fin_cases r
+    have h4 : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by rcases r with ⟨v, hv⟩; interval_cases v <;> simp
+    rcases h4 with rfl | rfl | rfl | rfl
     · linarith [hOj_nn 1]
     · linarith [hOj_nn 0]
     · rw [show (2 : Fin 4) = 0 + 2 by decide, hOj_symm 0]; linarith [hOj_nn 1]
@@ -1107,10 +1127,18 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
                 Complex.exp (Complex.I * (-(2 * (r.val : ℝ)) * (Real.pi / 2))) * ((X1 s : ℂ) * Complex.exp (Complex.I * (((2 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2)))) +
                 Complex.exp (Complex.I * (-(3 * (r.val : ℝ)) * (Real.pi / 2))) * ((X1 s : ℂ) * Complex.exp (Complex.I * (((3 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2)))) =
                 (X1 s : ℂ) * (1 + ζ + ζ ^ 2 + ζ ^ 3) := by
-              have hp1 := hpow 1; have hp2 := hpow 2; have hp3 := hpow 3
-              simp only [Nat.cast_one, one_mul, pow_one, Int.cast_one, Int.cast_zero, zero_mul, mul_zero, Complex.exp_zero,
-                Nat.cast_ofNat, Int.cast_ofNat] at hp1 hp2 hp3 ⊢
-              linear_combination (X1 s : ℂ) * hp1 + (X1 s : ℂ) * hp2 + (X1 s : ℂ) * hp3
+              have h0 : Complex.exp (Complex.I * (((0 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2))) = 1 := by
+                simp
+              have hp1 : Complex.exp (Complex.I * (-(r.val : ℝ) * (Real.pi / 2))) *
+                  Complex.exp (Complex.I * (((1 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2))) = ζ := by
+                simpa [ζ] using hpow 1
+              have hp2 : Complex.exp (Complex.I * (-(2 * (r.val : ℝ)) * (Real.pi / 2))) *
+                  Complex.exp (Complex.I * (((2 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2))) = ζ ^ 2 := by
+                simpa [ζ] using hpow 2
+              have hp3 : Complex.exp (Complex.I * (-(3 * (r.val : ℝ)) * (Real.pi / 2))) *
+                  Complex.exp (Complex.I * (((3 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2))) = ζ ^ 3 := by
+                simpa [ζ] using hpow 3
+              linear_combination (X1 s : ℂ) * h0 + (X1 s : ℂ) * hp1 + (X1 s : ℂ) * hp2 + (X1 s : ℂ) * hp3
             rw [h4]
             by_cases hsr : s = r
             · subst hsr; simp only [↓reduceIte, ζ, sub_self, zero_mul, mul_zero, Complex.exp_zero]; ring
@@ -1118,29 +1146,50 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
               have hζ4 : ζ ^ 4 = 1 := by
                 simp only [ζ, ← Complex.exp_nat_mul]
                 have harg : (4 : ℕ) * (Complex.I * (((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2))) =
-                    (((s.val : ℤ) - (r.val : ℤ) : ℤ) : ℝ) * (2 * Real.pi) * Complex.I := by push_cast; ring
-                rw [harg, Complex.exp_mul_I]
-                simp [Real.cos_int_mul_two_pi, Real.sin_int_mul_two_pi]
+                    (((s.val : ℤ) - (r.val : ℤ) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by push_cast; ring
+                rw [harg, Complex.exp_int_mul_two_pi_mul_I]
               have hζ_ne1 : ζ ≠ 1 := by
                 intro h1
                 have hre : ζ.re = 1 := by rw [h1]; simp
                 have hcos : Real.cos (((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2)) = 1 := by
-                  simp only [ζ, mul_comm Complex.I, Complex.exp_mul_I] at hre
-                  simpa [Complex.cos_ofReal_re, Complex.sin_ofReal_re] using hre
-                fin_cases r <;> fin_cases s <;> simp_all
-                all_goals norm_num [Real.cos_pi_div_two, Real.cos_pi, Real.cos_neg] at hcos
+                  have hz : Complex.I * ((((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2) : ℝ) : ℂ) =
+                      ((((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2) : ℝ) : ℂ) * Complex.I := mul_comm _ _
+                  have hre' : ζ.re = Real.cos (((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2)) := by
+                    dsimp only [ζ]; rw [show Complex.I * (((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2)) =
+                      ((((s.val : ℝ) - (r.val : ℝ)) * (Real.pi / 2) : ℝ) : ℂ) * Complex.I by push_cast; ring]
+                    exact Complex.exp_ofReal_mul_I_re _
+                  linarith
+                have hfin4_all : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by decide
+                have hr4 := hfin4_all r
+                have hs4 := hfin4_all s
+                have hc1 : Real.cos (Real.pi / 2) = 0 := Real.cos_pi_div_two
+                have hc2 : Real.cos Real.pi = -1 := Real.cos_pi
+                have hc3 : Real.cos (3 * (Real.pi / 2)) = 0 := by
+                  rw [show (3 : ℝ) * (Real.pi / 2) = Real.pi / 2 + Real.pi by ring, Real.cos_add_pi, Real.cos_pi_div_two]; ring
+                rcases hr4 with rfl | rfl | rfl | rfl <;> rcases hs4 with rfl | rfl | rfl | rfl
+                all_goals try exact hsr rfl
+                all_goals simp only [Fin.val_zero, Fin.val_one, Fin.val_two, show ((3 : Fin 4).val : ℕ) = 3 by decide,
+                  Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat] at hcos
                 all_goals
-                  try (rw [show (-3 : ℝ) * (Real.pi / 2) = -(3 * (Real.pi / 2)) by ring, Real.cos_neg] at hcos)
-                  try (rw [show (3 : ℝ) * (Real.pi / 2) = Real.pi + Real.pi / 2 by ring, Real.cos_add_pi, Real.cos_pi_div_two] at hcos; norm_num at hcos)
-                  try (rw [show (-2 : ℝ) * (Real.pi / 2) = -Real.pi by ring, Real.cos_neg, Real.cos_pi] at hcos; norm_num at hcos)
-                  try (rw [show (2 : ℝ) * (Real.pi / 2) = Real.pi by ring, Real.cos_pi] at hcos; norm_num at hcos)
-                  try (rw [show (-1 : ℝ) * (Real.pi / 2) = -(Real.pi / 2) by ring, Real.cos_neg, Real.cos_pi_div_two] at hcos; norm_num at hcos)
+                  first
+                  | (rw [show ((1 : ℝ) - 0) * (Real.pi / 2) = Real.pi / 2 by ring, hc1] at hcos; norm_num at hcos)
+                  | (rw [show ((2 : ℝ) - 1) * (Real.pi / 2) = Real.pi / 2 by ring, hc1] at hcos; norm_num at hcos)
+                  | (rw [show ((3 : ℝ) - 2) * (Real.pi / 2) = Real.pi / 2 by ring, hc1] at hcos; norm_num at hcos)
+                  | (rw [show ((0 : ℝ) - 1) * (Real.pi / 2) = -(Real.pi / 2) by ring, Real.cos_neg, hc1] at hcos; norm_num at hcos)
+                  | (rw [show ((1 : ℝ) - 2) * (Real.pi / 2) = -(Real.pi / 2) by ring, Real.cos_neg, hc1] at hcos; norm_num at hcos)
+                  | (rw [show ((2 : ℝ) - 3) * (Real.pi / 2) = -(Real.pi / 2) by ring, Real.cos_neg, hc1] at hcos; norm_num at hcos)
+                  | (rw [show ((2 : ℝ) - 0) * (Real.pi / 2) = Real.pi by ring, hc2] at hcos; norm_num at hcos)
+                  | (rw [show ((3 : ℝ) - 1) * (Real.pi / 2) = Real.pi by ring, hc2] at hcos; norm_num at hcos)
+                  | (rw [show ((0 : ℝ) - 2) * (Real.pi / 2) = -Real.pi by ring, Real.cos_neg, hc2] at hcos; norm_num at hcos)
+                  | (rw [show ((1 : ℝ) - 3) * (Real.pi / 2) = -Real.pi by ring, Real.cos_neg, hc2] at hcos; norm_num at hcos)
+                  | (rw [show ((3 : ℝ) - 0) * (Real.pi / 2) = 3 * (Real.pi / 2) by ring, hc3] at hcos; norm_num at hcos)
+                  | (rw [show ((0 : ℝ) - 3) * (Real.pi / 2) = -(3 * (Real.pi / 2)) by ring, Real.cos_neg, hc3] at hcos; norm_num at hcos)
               have hsum0 : 1 + ζ + ζ ^ 2 + ζ ^ 3 = 0 := by
                 have hfac : (ζ - 1) * (1 + ζ + ζ ^ 2 + ζ ^ 3) = ζ ^ 4 - 1 := by ring
                 rw [hζ4, sub_self] at hfac
                 exact (mul_eq_zero.mp hfac).resolve_left (sub_ne_zero.mpr hζ_ne1)
               rw [hsum0, mul_zero]
-          simp_rw [hterm, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+          simp only [hterm, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
         rw [hsum_c]; simp
       -- Bound |Xhat l - ρ_l| ≤ b + l * U_B ≤ b + l * α for l = 1, 2, 3 (and Xhat 3 = conj (Xhat 1))!
       have hUB : ∑ a ∈ B, T1.x a * |u1 a| ≤ (np.alpha : ℝ) := by
@@ -1153,16 +1202,16 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           Finset.sum_congr rfl fun a _ => by rw [mul_pow, Real.sq_sqrt (T1.hx_nonneg a), sq_abs]
         rw [h1, h2, h3] at hcs
         have hsq : (∑ a ∈ B, T1.x a * |u1 a|) ^ 2 ≤ (np.alpha : ℝ) ^ 2 := by
-          have h1mb_le1 : 1 - b ≤ 1 := by linarith [Finset.sum_nonneg fun e _ => T1.hx_nonneg e]
+          have h1mb_le1 : 1 - b ≤ 1 := by linarith [hb_nn]
           have hPhi_le_a2 : (np.Phi : ℝ) ≤ (np.alpha : ℝ) ^ 2 := by
             have : (1 - (np.beta : ℝ)) * (np.alpha : ℝ) ^ 2 ≤ (np.alpha : ℝ) ^ 2 := by nlinarith [hSc.hbeta_nn, sq_nonneg (np.alpha : ℝ)]
             linarith [hSc.halpha_bnd]
-          nlinarith [Finset.sum_nonneg fun a _ => mul_nonneg (T1.hx_nonneg a) (sq_nonneg (u1 a))]
+          nlinarith [Finset.sum_nonneg (s := B) fun a _ => mul_nonneg (T1.hx_nonneg a) (sq_nonneg (u1 a))]
         exact le_of_sq_le_sq hsq hSc.halpha_nn
       have hXhat_diff : ∀ l : ℕ, ‖Xhat l - T1.rho l‖ ≤ b + (l : ℝ) * (np.alpha : ℝ) := by
         intro l
         have hXhat_B : Xhat l = ∑ a ∈ B, (T1.x a : ℂ) * Complex.exp (Complex.I * ((l : ℝ) * ((j1 a).val : ℝ) * (Real.pi / 2))) := by
-          rw [hsum_B_groups]; simp only [Xhat, X1]; refine Finset.sum_congr rfl fun s _ => ?_
+          rw [hsum_B_groups_C]; simp only [Xhat, X1]; refine Finset.sum_congr rfl fun s _ => ?_
           push_cast; rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun a ha => ?_
           rw [(Finset.mem_filter.mp ha).2]
         have hrho_split : T1.rho l = (∑ a ∈ B, (T1.x a : ℂ) * Complex.exp (Complex.I * ((l : ℝ) * T1.θ a))) +
@@ -1175,7 +1224,8 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
             (∑ a ∈ B, (T1.x a : ℂ) * (Complex.exp (Complex.I * ((l : ℝ) * ((j1 a).val : ℝ) * (Real.pi / 2))) -
               Complex.exp (Complex.I * ((l : ℝ) * T1.θ a)))) -
             (∑ e ∈ E, (T1.x e : ℂ) * Complex.exp (Complex.I * ((l : ℝ) * T1.θ e))) := by
-          simp_rw [← Finset.sum_sub_distrib, mul_sub]; ring
+          rw [sub_add_eq_sub_sub, ← Finset.sum_sub_distrib]
+          congr 1; refine Finset.sum_congr rfl fun a _ => by ring
         rw [hsub]
         have hE_norm : ‖∑ e ∈ E, (T1.x e : ℂ) * Complex.exp (Complex.I * ((l : ℝ) * T1.θ e))‖ ≤ b := by
           calc ‖∑ e ∈ E, (T1.x e : ℂ) * Complex.exp (Complex.I * ((l : ℝ) * T1.θ e))‖
@@ -1200,9 +1250,8 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
                   rw [hk, ← Complex.exp_add]
                   have h1 : Complex.I * ((l : ℝ) * ((((j1 a).val : ℝ) * (Real.pi / 2) + u1 a + (k : ℝ) * (2 * Real.pi) : ℝ) : ℂ)) =
                       Complex.I * ((l : ℝ) * ((j1 a).val : ℝ) * (Real.pi / 2)) + Complex.I * ((l : ℝ) * u1 a) +
-                      (((l * k : ℤ) : ℝ) * (2 * Real.pi)) * Complex.I := by push_cast; ring
-                  rw [h1, Complex.exp_add, Complex.exp_mul_I]
-                  simp [Real.cos_int_mul_two_pi, Real.sin_int_mul_two_pi]
+                      (((l : ℤ) * k : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by push_cast; ring
+                  rw [h1, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
                 rw [heq, show Complex.exp (Complex.I * ((l : ℝ) * ((j1 a).val : ℝ) * (Real.pi / 2))) -
                     Complex.exp (Complex.I * ((l : ℝ) * ((j1 a).val : ℝ) * (Real.pi / 2))) * Complex.exp (Complex.I * ((l : ℝ) * u1 a)) =
                     Complex.exp (Complex.I * ((l : ℝ) * ((j1 a).val : ℝ) * (Real.pi / 2))) * (1 - Complex.exp (Complex.I * ((l : ℝ) * u1 a))) by ring]
@@ -1223,7 +1272,7 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
                       Real.cos ((l : ℝ) * u1 a) := by
                     rw [one_mul, Complex.conj_re]
                     have : Complex.I * ((l : ℝ) * (u1 a : ℂ)) = (((l : ℝ) * u1 a : ℝ) : ℂ) * Complex.I := by push_cast; ring
-                    rw [this, Complex.exp_mul_I]; simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
+                    rw [this, Complex.exp_ofReal_mul_I_re]
                   rw [norm_one, ha1, hre] at hns
                   have hcos := TrigBounds.one_sub_cos_le_half_sq ((l : ℝ) * u1 a)
                   rw [mul_pow, sq_abs]
@@ -1241,13 +1290,16 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           congr 1
           have h1 : Complex.I * (((3 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2)) =
               starRingEnd ℂ (Complex.I * (((1 : ℤ) : ℝ) * (s.val : ℝ) * (Real.pi / 2))) +
-              (((s.val : ℤ) : ℝ) * (2 * Real.pi)) * Complex.I := by
+              ((s.val : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
             simp only [map_mul, map_div₀, Complex.conj_I, Complex.conj_ofReal, map_ofNat]; push_cast; ring
-          rw [h1, Complex.exp_add, Complex.exp_mul_I]; simp [Real.cos_int_mul_two_pi, Real.sin_int_mul_two_pi]
+          rw [h1, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
         rw [hc, Complex.norm_conj]
       have hX0 : (Xhat 0).re = 1 - b := by
-        simp only [Xhat, Int.cast_zero, zero_mul, mul_zero, Complex.exp_zero, mul_one, Complex.re_sum, Complex.ofReal_re]
-        rw [Fin.sum_univ_four]; linarith
+        have h0 : Xhat 0 = ∑ s : Fin 4, (X1 s : ℂ) := by
+          simp only [Xhat]; refine Finset.sum_congr rfl fun s _ => by simp
+        rw [h0, Complex.re_sum]
+        simp only [Complex.ofReal_re, Fin.sum_univ_four]
+        linarith [hX1_sum]
       have hX1_norm : ‖Xhat 1‖ ≤ (1 - (np.mu : ℝ)) + b + (np.alpha : ℝ) := by
         have h1 := norm_add_le (Xhat 1 - T1.rho 1) (T1.rho 1)
         simp only [sub_add_cancel] at h1
@@ -1263,11 +1315,15 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           _ = ‖z‖ := by rw [norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul]
       have h4le : 4 * X1 r ≤ (1 - b) + ‖Xhat 1‖ + ‖Xhat 2‖ + ‖Xhat 3‖ := by
         rw [hinv]; simp only [Complex.add_re, hX0]
-        linarith [hre_le (-(r.val : ℝ) * (Real.pi / 2)) (Xhat 1),
-          hre_le (-(2 * (r.val : ℝ)) * (Real.pi / 2)) (Xhat 2),
-          hre_le (-(3 * (r.val : ℝ)) * (Real.pi / 2)) (Xhat 3)]
+        have hr1' : (Complex.exp (Complex.I * (-(r.val : ℝ) * (Real.pi / 2))) * Xhat 1).re ≤ ‖Xhat 1‖ := by
+          have := hre_le (-(r.val : ℝ) * (Real.pi / 2)) (Xhat 1); push_cast at this; exact this
+        have hr2' : (Complex.exp (Complex.I * (-(2 * (r.val : ℝ)) * (Real.pi / 2))) * Xhat 2).re ≤ ‖Xhat 2‖ := by
+          have := hre_le (-(2 * (r.val : ℝ)) * (Real.pi / 2)) (Xhat 2); push_cast at this; exact this
+        have hr3' : (Complex.exp (Complex.I * (-(3 * (r.val : ℝ)) * (Real.pi / 2))) * Xhat 3).re ≤ ‖Xhat 3‖ := by
+          have := hre_le (-(3 * (r.val : ℝ)) * (Real.pi / 2)) (Xhat 3); push_cast at this; exact this
+        linarith
       rw [hXhat3] at h4le
-      linarith
+      linarith [hX1_norm, hX2_norm, hb_le, hSc.halpha_nn, hSc.hbeta_nn]
     -- Step 9b: Universal 4-line Coarse Floor!
     -- From sum of all 4 degrees: μ(1 - b) ≤ ∑_r X_r^2 + 2 ∑_r K_r + 2 (O_0 + O_1) + b.
     -- And K_s ≤ K_r + 2 δ_{K,0} for all s, K_r + K_{r+3} ≤ X_r (1 - X_r), etc.!
@@ -1291,11 +1347,13 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
         have h1 := hcut_bal s
         have hXs : X1 s ≤ 1 := by
           have : X1 s ≤ ∑ t : Fin 4, X1 t := Finset.single_le_sum (fun t _ => hX1_nn t) (Finset.mem_univ s)
-          rw [Fin.sum_univ_four] at this; linarith [Finset.sum_nonneg fun e _ => T1.hx_nonneg e]
-        have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
-        have : X1 s * b ≤ (np.beta : ℝ) := by nlinarith
-        have := hOj_le s
-        nlinarith [hSc.hh_pos]
+          rw [Fin.sum_univ_four] at this; linarith [hX1_sum, hb_nn]
+        have hXb : X1 s * b ≤ (np.beta : ℝ) := by
+          calc X1 s * b ≤ 1 * (np.beta : ℝ) := mul_le_mul hXs hb_le hb_nn (by norm_num)
+            _ = (np.beta : ℝ) := one_mul _
+        have hOh : 2 * (np.h : ℝ) * Oj s ≤ 2 * (np.h : ℝ) * (np.Ostar : ℝ) :=
+          mul_le_mul_of_nonneg_left (hOj_le s) (by linarith [hSc.hh_pos])
+        dsimp only [dKc]; linarith only [h1, hXb, hOh]
       have hK_sum_le : 2 * ∑ s : Fin 4, K s ≤ 4 * X1 r * (1 - X1 r) + 16 * dKc := by
         have h1 : K (r + 1) ≤ K r + dKc := by
           have := (abs_le.mp (hbal_c (r + 1))).2
@@ -1311,40 +1369,43 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
           have hr : r + 3 + 1 = r := by fin_cases r <;> decide
           rw [hr] at hkr3
           have hsum_adj : X1 (r + 1) + X1 (r + 3) ≤ 1 - X1 r := by
-            have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
-            fin_cases r <;> simp only [Fin.reduceAdd] <;> linarith [hX1_nn 0, hX1_nn 1, hX1_nn 2, hX1_nn 3]
-          nlinarith [hX1_nn r]
-        have hsum4 : ∑ s : Fin 4, K s = K r + K (r + 1) + K (r + 2) + K (r + 3) := by
-          fin_cases r <;> rw [Fin.sum_univ_four] <;> simp only [Fin.reduceAdd] <;> ring
-        have hdKc_nn : 0 ≤ dKc := by positivity
+            have h4 : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by rcases r with ⟨v, hv⟩; interval_cases v <;> simp
+            rcases h4 with rfl | rfl | rfl | rfl <;> simp only [Fin.reduceAdd] <;> linarith [hX1_sum, hb_nn, hX1_nn 0, hX1_nn 1, hX1_nn 2, hX1_nn 3]
+          nlinarith only [hkr, hkr3, hsum_adj, hX1_nn r]
+        have hsum4 : ∑ s : Fin 4, K s = K r + K (r + 1) + K (r + 2) + K (r + 3) := hfin4_sum_shift r K
+        have hdKc_nn : 0 ≤ dKc := by
+          have := hSc.hPhi_nn; have := hSc.hh_pos; have := hSc.hOstar_nn; have := hSc.hbeta_nn; positivity
         rw [hsum4]; linarith
       have hsum_deg : (np.mu : ℝ) * (1 - (np.beta : ℝ)) ≤
           (1 / 4 + (1 - (np.mu : ℝ)) / 2 + (np.h2Cap : ℝ) / 4 + (np.alpha : ℝ) + (np.beta : ℝ)) +
           2 * (∑ s : Fin 4, K s) + 4 * (np.Ostar : ℝ) + (np.beta : ℝ) := by
         have hd := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin 4))) fun s _ => hdeg_grp s
         simp_rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_mul] at hd
-        have hsumX : ∑ s : Fin 4, X1 s = 1 - b := by rw [Fin.sum_univ_four]; linarith
+        have hsumX : ∑ s : Fin 4, X1 s = 1 - b := by rw [Fin.sum_univ_four]; linarith [hX1_sum]
         have hXsq : ∑ s : Fin 4, X1 s ^ 2 ≤ (1 / 4 + (1 - (np.mu : ℝ)) / 2 + (np.h2Cap : ℝ) / 4 + (np.alpha : ℝ) + (np.beta : ℝ)) := by
           calc ∑ s : Fin 4, X1 s ^ 2 ≤ ∑ s : Fin 4, X1 s * (1 / 4 + (1 - (np.mu : ℝ)) / 2 + (np.h2Cap : ℝ) / 4 + (np.alpha : ℝ) + (np.beta : ℝ)) :=
-                Finset.sum_le_sum fun s _ => by nlinarith [hX1_nn s, hMcoarse s]
+                Finset.sum_le_sum fun s _ => by nlinarith only [hX1_nn s, hMcoarse s]
             _ = (1 - b) * (1 / 4 + (1 - (np.mu : ℝ)) / 2 + (np.h2Cap : ℝ) / 4 + (np.alpha : ℝ) + (np.beta : ℝ)) := by
                 rw [← Finset.sum_mul, hsumX]
             _ ≤ _ := by
-                have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
                 have hM_nn : 0 ≤ 1 / 4 + (1 - (np.mu : ℝ)) / 2 + (np.h2Cap : ℝ) / 4 + (np.alpha : ℝ) + (np.beta : ℝ) := by
                   linarith [hSc.hmu_lt, hSc.hh2_pos, hSc.halpha_nn, hSc.hbeta_nn]
-                nlinarith
+                nlinarith only [hb_nn, hM_nn]
         have hK3_eq : ∑ s : Fin 4, K (s + 3) = ∑ s : Fin 4, K s := by
           rw [Fin.sum_univ_four, Fin.sum_univ_four]; simp only [Fin.reduceAdd]; ring
         have hO_sum : ∑ s : Fin 4, Oj s ≤ 4 * (np.Ostar : ℝ) := by
           rw [Fin.sum_univ_four]; linarith [hOj_le 0, hOj_le 1, hOj_le 2, hOj_le 3]
-        have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
         rw [hsumX, hK3_eq] at hd
-        nlinarith [hSc.hmu_gt]
-      have hquad : 4 * (np.m0 : ℝ) * (1 - (np.m0 : ℝ)) ≤ 4 * X1 r * (1 - X1 r) := by linarith [hSc.hm0_bnd]
-      -- Since X1 r < 1/2 and m0 < 1/2, (X1 r - m0)(1 - X1 r - m0) ≥ 0 with 1 - X1 r - m0 > 0 => m0 ≤ X1 r!
-      have hpos : 0 < 1 - X1 r - (np.m0 : ℝ) := by linarith [hSc.hm0_lt]
-      nlinarith
+        have hmu_b : (np.mu : ℝ) * (1 - (np.beta : ℝ)) ≤ (np.mu : ℝ) * (1 - b) := by
+          nlinarith only [hSc.hmu_gt, hb_le]
+        have h1mb_b : (1 - b) * b ≤ (np.beta : ℝ) := by
+          nlinarith only [hb_nn, hb_le, hSc.hbeta_lt]
+        linarith only [hd, hXsq, hO_sum, hmu_b, h1mb_b]
+      have hquad : 4 * (np.m0 : ℝ) * (1 - (np.m0 : ℝ)) ≤ 4 * X1 r * (1 - X1 r) := by
+        dsimp only [dKc] at hK_sum_le
+        linarith only [hsum_deg, hK_sum_le, hSc.hm0_bnd]
+      have hpos : 0 < 1 - X1 r - (np.m0 : ℝ) := by linarith only [hlt, hSc.hm0_lt]
+      nlinarith only [hquad, hpos]
   -- 10. 4-step Bootstrap: m_3 ≤ X1 r ≤ M!
   have hboot_step : ∀ {mr : ℝ}, 0 < mr → (∀ r : Fin 4, mr ≤ X1 r) →
       (∀ r : Fin 4, X1 r ≤ 1 - (np.mu : ℝ) + (np.Ostar : ℝ) / mr) ∧
@@ -1360,17 +1421,20 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
       have h31 : r + 2 + 3 + 1 = r + 2 := by fin_cases r <;> decide
       rw [h31] at hK3
       have hsum_non_opp : X1 (r + 2) + X1 (r + 2 + 1) + X1 (r + 2 + 3) + b = 1 - X1 r := by
-        fin_cases r <;> simp only [Fin.reduceAdd] <;> linarith
+        have h4 : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by rcases r with ⟨v, hv⟩; interval_cases v <;> simp
+        rcases h4 with rfl | rfl | rfl | rfl <;> simp only [Fin.reduceAdd] <;> linarith [hX1_sum]
       have hX_le : X1 (r + 2) * (X1 (r + 2) + X1 (r + 2 + 1) + X1 (r + 2 + 3) + b) ≥
-          X1 (r + 2) ^ 2 + K (r + 2) + K (r + 2 + 3) + X1 (r + 2) * b := by nlinarith
+          X1 (r + 2) ^ 2 + K (r + 2) + K (r + 2 + 3) + X1 (r + 2) * b := by nlinarith only [hK1, hK3]
       have hXpos : 0 < X1 (r + 2) := lt_of_lt_of_le hmr_pos (hmr_le (r + 2))
       have hO := hOj_le (r + 2)
-      have hmul : X1 (r + 2) * X1 r ≤ X1 (r + 2) * (1 - (np.mu : ℝ)) + (np.Ostar : ℝ) := by nlinarith
+      have hmul : X1 (r + 2) * X1 r ≤ X1 (r + 2) * (1 - (np.mu : ℝ)) + (np.Ostar : ℝ) := by
+        rw [hsum_non_opp] at hX_le
+        linarith only [hr2, hX_le, hO]
       have hdiv : (np.Ostar : ℝ) / X1 (r + 2) ≤ (np.Ostar : ℝ) / mr :=
         div_le_div_of_nonneg_left hSc.hOstar_nn hmr_pos (hmr_le (r + 2))
       have hfin : X1 r ≤ 1 - (np.mu : ℝ) + (np.Ostar : ℝ) / X1 (r + 2) := by
-        rw [← mul_le_mul_iff_right₀ hXpos]; field_simp [ne_of_gt hXpos]; linarith
-      linarith
+        rw [← mul_le_mul_iff_right₀ hXpos]; field_simp [ne_of_gt hXpos]; linarith only [hmul]
+      linarith only [hfin, hdiv]
     refine ⟨hcap, fun r => max_le (hmr_le r) ?_⟩
     -- Floor: μ X_{r+3} ≤ X_{r+3}^2 + 2 X_{r+3} X_r + Φ/2 + (1+2h) O* + 2 X_{r+3} b!
     let s : Fin 4 := r + 3
@@ -1379,17 +1443,16 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
     have hK_sr := hK_le s; rw [hs1] at hK_sr
     have hbal := (abs_le.mp (hcut_bal s)).1
     have hK3_le : K (s + 3) ≤ X1 s * X1 r + (np.Phi : ℝ) / 2 + 2 * (np.h : ℝ) * (np.Ostar : ℝ) + X1 s * (np.beta : ℝ) := by
-      have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
       have hO := hOj_le s
-      nlinarith [hX1_nn s, hSc.hh_pos]
+      nlinarith only [hK_sr, hbal, hO, hb_le, hX1_nn s, hSc.hh_pos]
     have hXs_pos : 0 < X1 s := lt_of_lt_of_le hmr_pos (hmr_le s)
     have h1 : (np.mu : ℝ) * X1 s ≤ X1 s ^ 2 + 2 * X1 s * X1 r +
         (2 * (np.beta : ℝ) + (1 + 2 * (np.h : ℝ)) * (np.Ostar : ℝ) + (np.Phi : ℝ) / 2) := by
       have hXs_le1 : X1 s ≤ 1 := by
         have : X1 s ≤ ∑ t : Fin 4, X1 t := Finset.single_le_sum (fun t _ => hX1_nn t) (Finset.mem_univ s)
-        rw [Fin.sum_univ_four] at this; linarith [Finset.sum_nonneg fun e _ => T1.hx_nonneg e]
+        rw [Fin.sum_univ_four] at this; linarith [hX1_sum, hb_nn]
       have hO := hOj_le s
-      nlinarith [hX1_nn s, hSc.hbeta_nn]
+      nlinarith only [hd, hK_sr, hK3_le, hXs_le1, hO, hb_le, hX1_nn s, hSc.hbeta_nn]
     have herr_nn : 0 ≤ 2 * (np.beta : ℝ) + (1 + 2 * (np.h : ℝ)) * (np.Ostar : ℝ) + (np.Phi : ℝ) / 2 := by
       have := hSc.hbeta_nn; have := hSc.hh_pos; have := hSc.hOstar_nn; have := hSc.hPhi_nn; positivity
     have hdiv : (2 * (np.beta : ℝ) + (1 + 2 * (np.h : ℝ)) * (np.Ostar : ℝ) + (np.Phi : ℝ) / 2) / X1 s ≤
@@ -1397,8 +1460,8 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
       div_le_div_of_nonneg_left herr_nn hmr_pos (hmr_le s)
     have h2 : (np.mu : ℝ) ≤ X1 s + 2 * X1 r +
         (2 * (np.beta : ℝ) + (1 + 2 * (np.h : ℝ)) * (np.Ostar : ℝ) + (np.Phi : ℝ) / 2) / X1 s := by
-      rw [← mul_le_mul_iff_right₀ hXs_pos]; field_simp [ne_of_gt hXs_pos]; linarith
-    linarith [hcap s]
+      rw [← mul_le_mul_iff_right₀ hXs_pos]; field_simp [ne_of_gt hXs_pos]; linarith only [h1]
+    linarith only [h2, hdiv, hcap s]
   -- Apply hboot_step 4 times from m_0 to reach m_3 ≤ X1 r ≤ M!
   set stepB : ℝ → ℝ := fun mr =>
     let Mr := 1 - (np.mu : ℝ) + (np.Ostar : ℝ) / mr
@@ -1421,8 +1484,8 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
     set dK : ℝ := (np.Phi : ℝ) / 2 + 2 * (np.h : ℝ) * (np.Ostar : ℝ) + (np.M : ℝ) * (np.beta : ℝ)
     have hbal_dK : ∀ s : Fin 4, |K s - K (s + 3)| ≤ dK := fun s => by
       have h1 := hcut_bal s; have hO := hOj_le s; have hXM := hX1_M s
-      have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
-      nlinarith [hX1_nn s, hSc.hh_pos]
+      dsimp only [dK]
+      nlinarith only [h1, hO, hXM, hb_le, hb_nn, hX1_nn s, hSc.hh_pos]
     have hK_opp : K r + K (r + 3) ≤ K (r + 1) + K (r + 2) + 2 * dK := by
       have h1 := (abs_le.mp (hbal_dK (r + 1))).1
       have hr1 : r + 1 + 3 = r := by fin_cases r <;> decide
@@ -1430,23 +1493,23 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
       have h2 := (abs_le.mp (hbal_dK (r + 3))).2
       have hr2 : r + 3 + 3 = r + 2 := by fin_cases r <;> decide
       rw [hr2] at h2
-      linarith
+      linarith only [h1, h2]
     have hK12 : K (r + 1) + K (r + 2) ≤ X1 (r + 2) * (1 - X1 r - X1 (r + 2)) := by
       have hk1 := hK_le (r + 1)
       have hk2 := hK_le (r + 2)
       have hsum_adj : X1 (r + 1) + X1 (r + 3) ≤ 1 - X1 r - X1 (r + 2) := by
-        have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
-        fin_cases r <;> simp only [Fin.reduceAdd] <;> linarith
+        have h4 : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by rcases r with ⟨v, hv⟩; interval_cases v <;> simp
+        rcases h4 with rfl | rfl | rfl | rfl <;> simp only [Fin.reduceAdd] <;> linarith [hX1_sum, hb_nn]
       have hr12 : r + 1 + 1 = r + 2 := by fin_cases r <;> decide
       have hr21 : r + 2 + 1 = r + 3 := by fin_cases r <;> decide
       rw [hr12] at hk1; rw [hr21] at hk2
-      nlinarith [hX1_nn (r + 2)]
+      nlinarith only [hk1, hk2, hsum_adj, hX1_nn (r + 2)]
     have hd := hdeg_grp r
     have hO := hOj_le r
     have hXM := hX1_M r
-    have hb_nn : 0 ≤ b := Finset.sum_nonneg fun e _ => T1.hx_nonneg e
-    have hXb : X1 r * b ≤ (np.M : ℝ) * (np.beta : ℝ) := by nlinarith [hX1_nn r]
-    linarith [hSc.hepsOpp_bnd]
+    have hXb : X1 r * b ≤ (np.M : ℝ) * (np.beta : ℝ) := by nlinarith only [hXM, hb_le, hb_nn, hX1_nn r]
+    dsimp only [dK] at hK_opp
+    linarith only [hd, hK_opp, hK12, hO, hXb, hSc.hepsOpp_bnd]
   -- 12. WLOG orientation: if X1 0 + X1 2 ≥ X1 1 + X1 3 keep T1; else rotate by -π/2 (shifts j ↦ j - 1)!
   rcases le_total (X1 1 + X1 3) (X1 0 + X1 2) with hwlog | hwlog
   · exact ⟨T1, ⟨⟨hLS1, hD4_pos1, hD4_le1, j1, u1, hu1_lo, hu1_hi, hph1,
@@ -1462,11 +1525,15 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
     have hph2 : ∀ a, ∃ k : ℤ, T2.θ a = ((j2 a).val : ℝ) * (Real.pi / 2) + u1 a + (k : ℝ) * (2 * Real.pi) := by
       intro a; obtain ⟨k, hk⟩ := hph1 a
       simp only [T2, Macrostate.rotate, j2, hk]
-      fin_cases (j1 a)
+      have h4 : j1 a = 0 ∨ j1 a = 1 ∨ j1 a = 2 ∨ j1 a = 3 := by
+        rcases j1 a with ⟨v, hv⟩; interval_cases v <;> simp
+      rcases h4 with h | h | h | h <;> rw [h]
       · refine ⟨k, ?_⟩; simp; ring
       · refine ⟨k, ?_⟩; simp; ring
       · refine ⟨k, ?_⟩; simp; ring
-      · refine ⟨k + 1, ?_⟩; simp only [show ((3 : Fin 4) + 1 : Fin 4).val = 0 by decide]; push_cast; ring
+      · refine ⟨k + 1, ?_⟩
+        simp only [show ((3 : Fin 4) + 1 : Fin 4).val = 0 by decide, show ((3 : Fin 4).val : ℕ) = 3 by decide]
+        push_cast; ring
     let X2 : Fin 4 → ℝ := fun r => X1 (r + 3)
     have hX2_def : ∀ r : Fin 4, X2 r = ∑ a ∈ B.filter (fun a => j2 a = r), T2.x a := by
       intro r; simp only [X2, X1, Bg, T2, Macrostate.rotate, j2]
@@ -1474,7 +1541,10 @@ theorem exists_nearState {m : ℕ} {np : NearChecker.NearParams}
       have hiff : j1 a = r + 3 ↔ j1 a + 1 = r := by
         constructor
         · intro h; rw [h]; fin_cases r <;> decide
-        · intro h; rw [← h]; fin_cases (j1 a) <;> decide
+        · intro h; rw [← h]
+          have h4 : j1 a = 0 ∨ j1 a = 1 ∨ j1 a = 2 ∨ j1 a = 3 := by
+            rcases j1 a with ⟨v, hv⟩; interval_cases v <;> simp
+          rcases h4 with h' | h' | h' | h' <;> rw [h'] <;> decide
       rw [hiff]
     refine ⟨T2, ⟨⟨hLS2, hD4_pos2, hD4_le2, j2, u1, hu1_lo, hu1_hi, hph2,
       B, E, fun a => by simp [B], rfl, ubar, t1, fun _ => rfl, b, rfl, V, rfl, X2, hX2_def,

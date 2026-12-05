@@ -1,4 +1,5 @@
 import KuramotoSync.Macrostate
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
 /-!
@@ -37,11 +38,7 @@ lemma eq_of_norm_weighted_sum_unit {m : ℕ} {x : Fin m → ℝ} {z : Fin m → 
       rw [hmul, Complex.re_sum]
       refine Finset.sum_congr rfl fun a _ => by simp
     have hSS : (starRingEnd ℂ S * S).re = 1 := by
-      rw [Complex.conj_mul', ← Complex.normSq_eq_norm_sq] at *
-      have : (starRingEnd ℂ S * S).re = ‖S‖ ^ 2 := by
-        rw [Complex.mul_conj', Complex.ofReal_re]
-      -- Wait: conj S * S = S * conj S = ‖S‖^2
-      rw [mul_comm, Complex.mul_conj', Complex.ofReal_re, hS, one_pow]
+      rw [Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re, hS, one_pow]
     calc ∑ a : Fin m, x a * (1 - (starRingEnd ℂ S * z a).re)
         = (∑ a : Fin m, x a) - ∑ a : Fin m, x a * (starRingEnd ℂ S * z a).re := by
           simp_rw [mul_sub, mul_one, Finset.sum_sub_distrib]
@@ -90,6 +87,7 @@ lemma fourth_power_eq_cases {u v : ℂ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (h
     · exact Or.inr (Or.inl (sub_eq_zero.mp h3))
   · exact Or.inr (Or.inr (Or.inr (by linear_combination h4')))
 
+set_option maxHeartbeats 800000 in
 /-- Every connected graph with `D4 = 0` at a local minimum of `kuramotoEnergy` is synchronized. -/
 theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
@@ -128,8 +126,19 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
         Complex.I * (4 * θ a) - Complex.I * (4 * θ a0) := by push_cast; ring
     rw [hmul, Complex.exp_sub, heq4 a a0, div_self (Complex.exp_ne_zero _)]
   have hz_cases : ∀ a, z a = 1 ∨ z a = Complex.I ∨ z a = -1 ∨ z a = -Complex.I := fun a => by
-    have := fourth_power_eq_cases (hz_norm a) (by simp) (by simpa using hz4 a)
-    simpa using this
+    have hfac : (z a - 1) * (z a - Complex.I) * (z a + 1) * (z a + Complex.I) = 0 := by
+      have h4 := hz4 a
+      have hI : Complex.I ^ 2 = -1 := Complex.I_sq
+      have hexp : (z a - 1) * (z a - Complex.I) * (z a + 1) * (z a + Complex.I) =
+          z a ^ 4 - 1 - (z a ^ 2 - 1) * (Complex.I ^ 2 + 1) := by ring
+      rw [hexp, h4, hI]; ring
+    rcases mul_eq_zero.mp hfac with h123 | h4
+    · rcases mul_eq_zero.mp h123 with h12 | h3
+      · rcases mul_eq_zero.mp h12 with h1 | h2
+        · exact Or.inl (sub_eq_zero.mp h1)
+        · exact Or.inr (Or.inl (sub_eq_zero.mp h2))
+      · exact Or.inr (Or.inr (Or.inl (by linear_combination h3)))
+    · exact Or.inr (Or.inr (Or.inr (by linear_combination h4)))
   -- Define group label g : Fin n → Fin 4
   classical
   let g : Fin n → Fin 4 := fun a =>
@@ -149,32 +158,31 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
       have hne1 : (-1 : ℂ) ≠ Complex.I := by intro h; have := congr_arg Complex.im h; simp at this
       simp [g, h2, hne0, hne1]
     · have hne0 : (-Complex.I) ≠ 1 := by intro h; have := congr_arg Complex.im h; simp at this
-      have hne1 : (-Complex.I) ≠ Complex.I := by intro h; have := congr_arg Complex.im h; simp at this
+      have hne1 : (-Complex.I) ≠ Complex.I := by intro h; have := congr_arg Complex.im h; simp at this; linarith
       have hne2 : (-Complex.I) ≠ -1 := by intro h; have := congr_arg Complex.im h; simp at this
       simp [g, h3, hne0, hne1, hne2]
   have hcos_sin : ∀ a b : Fin n,
       (Real.cos (θ a - θ b) = (z a * (z b)⁻¹).re) ∧
       (Real.sin (θ a - θ b) = (z a * (z b)⁻¹).im) := fun a b => by
     have h := htrig a b
-    have hce : Complex.exp (Complex.I * ((θ a - θ b : ℝ) : ℂ)) =
-        (Real.cos (θ a - θ b) : ℂ) + (Real.sin (θ a - θ b) : ℂ) * Complex.I := by
-      rw [mul_comm, Complex.exp_mul_I]; simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
-    rw [hce] at h
     constructor
-    · have := congr_arg Complex.re h; simpa using this
-    · have := congr_arg Complex.im h; simpa using this
+    · rw [← h, mul_comm Complex.I, Complex.exp_ofReal_mul_I_re]
+    · rw [← h, mul_comm Complex.I, Complex.exp_ofReal_mul_I_im]
   -- Specific cos/sin values by group pair!
   have hcos_same : ∀ a b, g a = g b → Real.cos (θ a - θ b) = 1 ∧ Real.sin (θ a - θ b) = 0 := by
     intro a b hgab
     obtain ⟨hc, hs⟩ := hcos_sin a b
     rw [hz_val a, hz_val b, hgab] at hc hs
-    fin_cases (g b) <;> simp_all
-  have hcos_opp : ∀ a b, (g a).val + (g b).val = 2 ∨ (g a).val + (g b).val = 4 ∧ g a ≠ g b →
+    generalize g b = gb at hc hs
+    fin_cases gb <;> simp_all
+  have hcos_opp : ∀ a b, ((g a).val + (g b).val = 2 ∧ g a ≠ g b) ∨ ((g a).val + (g b).val = 4 ∧ g a ≠ g b) →
       Real.cos (θ a - θ b) = -1 ∧ Real.sin (θ a - θ b) = 0 := by
     intro a b hopp
     obtain ⟨hc, hs⟩ := hcos_sin a b
     rw [hz_val a, hz_val b] at hc hs
-    fin_cases (g a) <;> fin_cases (g b) <;> simp_all
+    generalize g a = ga at hc hs hopp
+    generalize g b = gb at hc hs hopp
+    fin_cases ga <;> fin_cases gb <;> simp_all <;> norm_num
   have hcos_adj : ∀ a b,
       ((g a = 0 ∧ g b = 1) ∨ (g a = 1 ∧ g b = 2) ∨ (g a = 2 ∧ g b = 3) ∨ (g a = 3 ∧ g b = 0)) →
       Real.cos (θ a - θ b) = 0 ∧ Real.sin (θ a - θ b) = -1 := by
@@ -219,17 +227,17 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
             · simp only [hne, hab, false_or, ↓reduceIte, hga, hgb, sub_zero, norm_one, one_pow, mul_one]
               rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
               · have hgb_cases : g b = 1 ∨ g b = 2 ∨ g b = 3 := by
-                  fin_cases (g b) <;> simp_all
+                  generalize g b = gb at hgb ⊢; fin_cases gb <;> simp_all
                 rcases hgb_cases with h1 | h2 | h3
                 · have hc := (hcos_adj a b (Or.inl ⟨hga, h1⟩)).1
                   simp [hga, h1, hc]
-                · have hc := (hcos_opp a b (Or.inl (by simp [hga, h2]))).1
+                · have hc := (hcos_opp a b (Or.inl ⟨by simp [hga, h2], by simp [hga, h2]⟩)).1
                   simp [hga, h2, hc]; ring
                 · have hc := (hcos_adj b a (Or.inr (Or.inr (Or.inr ⟨h3, hga⟩)))).1
                   have hc' : Real.cos (θ a - θ b) = 0 := by rw [← Real.cos_neg]; convert hc using 2; ring
                   simp [hga, h3, hc']
               · have hgb_cases : g b = 0 ∨ g b = 2 ∨ g b = 3 := by
-                  fin_cases (g b) <;> simp_all
+                  generalize g b = gb at hgb ⊢; fin_cases gb <;> simp_all
                 rcases hgb_cases with h0 | h2 | h3
                 · have hc := (hcos_adj b a (Or.inl ⟨h0, hga⟩)).1
                   have hc' : Real.cos (θ a - θ b) = 0 := by rw [← Real.cos_neg]; convert hc using 2; ring
@@ -244,17 +252,17 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
             · simp only [hne, hab, false_or, ↓reduceIte, hga, hgb, zero_sub, norm_neg, norm_one, one_pow, mul_one]
               rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
               · have hga_cases : g a = 1 ∨ g a = 2 ∨ g a = 3 := by
-                  fin_cases (g a) <;> simp_all
+                  generalize g a = ga at hga ⊢; fin_cases ga <;> simp_all
                 rcases hga_cases with h1 | h2 | h3
                 · have hc := (hcos_adj b a (Or.inl ⟨hgb, h1⟩)).1
                   have hc' : Real.cos (θ a - θ b) = 0 := by rw [← Real.cos_neg]; convert hc using 2; ring
                   simp [hgb, h1, hc']
-                · have hc := (hcos_opp a b (Or.inl (by simp [hgb, h2]))).1
+                · have hc := (hcos_opp a b (Or.inl ⟨by simp [hgb, h2], by simp [hgb, h2]⟩)).1
                   simp [hgb, h2, hc]; ring
                 · have hc := (hcos_adj a b (Or.inr (Or.inr (Or.inr ⟨h3, hgb⟩)))).1
                   simp [hgb, h3, hc]
               · have hga_cases : g a = 0 ∨ g a = 2 ∨ g a = 3 := by
-                  fin_cases (g a) <;> simp_all
+                  generalize g a = ga at hga ⊢; fin_cases ga <;> simp_all
                 rcases hga_cases with h0 | h2 | h3
                 · have hc := (hcos_adj a b (Or.inl ⟨h0, hgb⟩)).1
                   simp [hgb, h0, hc]
@@ -268,7 +276,7 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
         simp_rw [hterm, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
         have hs := hedgeCnt_symm j i
         unfold edgeCnt at hs
-        linarith
+        rw [hs]; ring
       rw [hQ_eq] at hQ
       have hne0 : (0 : ℝ) < (1 / n : ℝ) ^ 2 := by positivity
       have hle0 : edgeCnt i j ≤ 0 := by nlinarith
@@ -296,34 +304,34 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
           · simp only [hga, ↓reduceIte, Finset.mul_sum]
             refine Finset.sum_congr rfl fun b _ => ?_
             by_cases heq : a = b
-            · subst heq; simp [G.loopless a]
+            · subst heq; simp
             · by_cases hab : G.Adj a b
               · simp only [heq, hab, false_or, ↓reduceIte, true_and, mul_one]
                 rcases htriple with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-                · fin_cases (g b)
-                  · have hs := (hcos_same a b (by simp [hga, ‹_›])).2; simp [hs]
-                  · have hs := (hcos_adj a b (Or.inl ⟨hga, ‹_›⟩)).2; simp [hs]
-                  · have hs := (hcos_opp a b (Or.inl (by simp [hga, ‹_›]))).2; simp [hs]
-                  · have hs := (hcos_adj b a (Or.inr (Or.inr (Or.inr ⟨‹_›, hga⟩)))).2
+                · rcases (show g b = 0 ∨ g b = 1 ∨ g b = 2 ∨ g b = 3 by generalize g b = gb; fin_cases gb <;> simp) with hgb | hgb | hgb | hgb
+                  · have hs := (hcos_same a b (by simp [hga, hgb])).2; simp [hgb, hs]
+                  · have hs := (hcos_adj a b (Or.inl ⟨hga, hgb⟩)).2; simp [hgb, hs]
+                  · have hs := (hcos_opp a b (Or.inl ⟨by simp [hga, hgb], by simp [hga, hgb]⟩)).2; simp [hgb, hs]
+                  · have hs := (hcos_adj b a (Or.inr (Or.inr (Or.inr ⟨hgb, hga⟩)))).2
                     have hs' : Real.sin (θ a - θ b) = 1 := by
                       have := Real.sin_neg (θ a - θ b); rw [show -(θ a - θ b) = θ b - θ a by ring] at this; linarith
-                    simp [hs']
-                · fin_cases (g b)
-                  · have hs := (hcos_adj b a (Or.inl ⟨‹_›, hga⟩)).2
+                    simp [hgb, hs']
+                · rcases (show g b = 0 ∨ g b = 1 ∨ g b = 2 ∨ g b = 3 by generalize g b = gb; fin_cases gb <;> simp) with hgb | hgb | hgb | hgb
+                  · have hs := (hcos_adj b a (Or.inl ⟨hgb, hga⟩)).2
                     have hs' : Real.sin (θ a - θ b) = 1 := by
                       have := Real.sin_neg (θ a - θ b); rw [show -(θ a - θ b) = θ b - θ a by ring] at this; linarith
-                    simp [hs']
-                  · have hs := (hcos_same a b (by simp [hga, ‹_›])).2; simp [hs]
-                  · have hs := (hcos_adj a b (Or.inr (Or.inl ⟨hga, ‹_›⟩))).2; simp [hs]
-                  · have hs := (hcos_opp a b (Or.inr ⟨by simp [hga, ‹_›], by simp [hga, ‹_›]⟩)).2; simp [hs]
-                · fin_cases (g b)
-                  · have hs := (hcos_opp a b (Or.inl (by simp [hga, ‹_›]))).2; simp [hs]
-                  · have hs := (hcos_adj b a (Or.inr (Or.inl ⟨‹_›, hga⟩))).2
+                    simp [hgb, hs']
+                  · have hs := (hcos_same a b (by simp [hga, hgb])).2; simp [hgb, hs]
+                  · have hs := (hcos_adj a b (Or.inr (Or.inl ⟨hga, hgb⟩))).2; simp [hgb, hs]
+                  · have hs := (hcos_opp a b (Or.inr ⟨by simp [hga, hgb], by simp [hga, hgb]⟩)).2; simp [hgb, hs]
+                · rcases (show g b = 0 ∨ g b = 1 ∨ g b = 2 ∨ g b = 3 by generalize g b = gb; fin_cases gb <;> simp) with hgb | hgb | hgb | hgb
+                  · have hs := (hcos_opp a b (Or.inl ⟨by simp [hga, hgb], by simp [hga, hgb]⟩)).2; simp [hgb, hs]
+                  · have hs := (hcos_adj b a (Or.inr (Or.inl ⟨hgb, hga⟩))).2
                     have hs' : Real.sin (θ a - θ b) = 1 := by
                       have := Real.sin_neg (θ a - θ b); rw [show -(θ a - θ b) = θ b - θ a by ring] at this; linarith
-                    simp [hs']
-                  · have hs := (hcos_same a b (by simp [hga, ‹_›])).2; simp [hs]
-                  · have hs := (hcos_adj a b (Or.inr (Or.inr (Or.inl ⟨hga, ‹_›⟩)))).2; simp [hs]
+                    simp [hgb, hs']
+                  · have hs := (hcos_same a b (by simp [hga, hgb])).2; simp [hgb, hs]
+                  · have hs := (hcos_adj a b (Or.inr (Or.inr (Or.inl ⟨hga, hgb⟩)))).2; simp [hgb, hs]
               · simp [heq, hab]
           · simp [hga]
         simp_rw [h1, ← Finset.mul_sum, Finset.sum_sub_distrib]
@@ -366,11 +374,13 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
         unfold edgeCnt
         have h1 : (if G.Adj a b ∧ g a = 0 ∧ g b = 2 then (1 : ℝ) else 0) ≤
             ∑ b' : Fin n, if G.Adj a b' ∧ g a = 0 ∧ g b' = 2 then 1 else 0 :=
-          Finset.single_le_sum (fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ b)
+          Finset.single_le_sum (f := fun b' => if G.Adj a b' ∧ g a = 0 ∧ g b' = 2 then (1 : ℝ) else 0)
+            (fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ b)
         have h2 : (∑ b' : Fin n, if G.Adj a b' ∧ g a = 0 ∧ g b' = 2 then (1 : ℝ) else 0) ≤
             ∑ a' : Fin n, ∑ b' : Fin n, if G.Adj a' b' ∧ g a' = 0 ∧ g b' = 2 then 1 else 0 :=
-          Finset.single_le_sum (fun a' _ => Finset.sum_nonneg fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ a)
-        simp only [hab, hga, hgb, and_self, ↓reduceIte] at h1
+          Finset.single_le_sum (f := fun a' => ∑ b' : Fin n, if G.Adj a' b' ∧ g a' = 0 ∧ g b' = 2 then (1 : ℝ) else 0)
+            (fun a' _ => Finset.sum_nonneg fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ a)
+        rw [if_pos ⟨hab, hga, hgb⟩] at h1
         linarith
       linarith [hno_opp.1]
     have hno13 : ∀ a b, G.Adj a b → ¬(g a = 1 ∧ g b = 3) := by
@@ -379,11 +389,13 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
         unfold edgeCnt
         have h1 : (if G.Adj a b ∧ g a = 1 ∧ g b = 3 then (1 : ℝ) else 0) ≤
             ∑ b' : Fin n, if G.Adj a b' ∧ g a = 1 ∧ g b' = 3 then 1 else 0 :=
-          Finset.single_le_sum (fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ b)
+          Finset.single_le_sum (f := fun b' => if G.Adj a b' ∧ g a = 1 ∧ g b' = 3 then (1 : ℝ) else 0)
+            (fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ b)
         have h2 : (∑ b' : Fin n, if G.Adj a b' ∧ g a = 1 ∧ g b' = 3 then (1 : ℝ) else 0) ≤
             ∑ a' : Fin n, ∑ b' : Fin n, if G.Adj a' b' ∧ g a' = 1 ∧ g b' = 3 then 1 else 0 :=
-          Finset.single_le_sum (fun a' _ => Finset.sum_nonneg fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ a)
-        simp only [hab, hga, hgb, and_self, ↓reduceIte] at h1
+          Finset.single_le_sum (f := fun a' => ∑ b' : Fin n, if G.Adj a' b' ∧ g a' = 1 ∧ g b' = 3 then (1 : ℝ) else 0)
+            (fun a' _ => Finset.sum_nonneg fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ a)
+        rw [if_pos ⟨hab, hga, hgb⟩] at h1
         linarith
       linarith [hno_opp.2]
     have hdiff : kuramotoEnergy G (fun a => θ a + η a) - kuramotoEnergy G θ =
@@ -408,39 +420,41 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
             fun s => Real.cos_add (θ a - θ b) s
           have harg : θ a + η a - (θ b + η b) = θ a - θ b + (η a - η b) := by ring
           rw [harg, hcos_shift (η a - η b)]
-          fin_cases (g a) <;> fin_cases (g b)
+          have hga_all : g a = 0 ∨ g a = 1 ∨ g a = 2 ∨ g a = 3 := by generalize g a = ga; fin_cases ga <;> simp
+          have hgb_all : g b = 0 ∨ g b = 1 ∨ g b = 2 ∨ g b = 3 := by generalize g b = gb; fin_cases gb <;> simp
+          rcases hga_all with hga | hga | hga | hga <;> rcases hgb_all with hgb | hgb | hgb | hgb
           -- 16 cases (4 same, 4 opposite ruled out by hno02/hno13, 8 adjacent!)
-          · simp [η]
-          · have h01 := hcos_adj a b (Or.inl ⟨‹_›, ‹_›⟩)
-            simp [η, h01.1, h01.2]; ring_nf
-          · exact absurd ⟨‹_›, ‹_›⟩ (hno02 a b hab)
-          · have h30 := hcos_adj b a (Or.inr (Or.inr (Or.inr ⟨‹_›, ‹_›⟩)))
+          · simp [η, hga, hgb]
+          · have h01 := hcos_adj a b (Or.inl ⟨hga, hgb⟩)
+            simp [η, hga, hgb, h01.1, h01.2]; rw [show t + t = 2 * t by ring]
+          · exact absurd ⟨hga, hgb⟩ (hno02 a b hab)
+          · have h30 := hcos_adj b a (Or.inr (Or.inr (Or.inr ⟨hgb, hga⟩)))
             have hc : Real.cos (θ a - θ b) = 0 := by rw [← Real.cos_neg]; convert h30.1 using 2; ring
             have hs : Real.sin (θ a - θ b) = 1 := by
               have := Real.sin_neg (θ a - θ b); rw [show -(θ a - θ b) = θ b - θ a by ring] at this; linarith [h30.2]
-            simp [η, hc, hs]
-          · have h01 := hcos_adj b a (Or.inl ⟨‹_›, ‹_›⟩)
+            simp [η, hga, hgb, hc, hs]
+          · have h01 := hcos_adj b a (Or.inl ⟨hgb, hga⟩)
             have hc : Real.cos (θ a - θ b) = 0 := by rw [← Real.cos_neg]; convert h01.1 using 2; ring
             have hs : Real.sin (θ a - θ b) = 1 := by
               have := Real.sin_neg (θ a - θ b); rw [show -(θ a - θ b) = θ b - θ a by ring] at this; linarith [h01.2]
-            simp [η, hc, hs]; rw [show -t - t = -(2 * t) by ring, Real.sin_neg]; ring
-          · simp [η]
-          · have h12 := hcos_adj a b (Or.inr (Or.inl ⟨‹_›, ‹_›⟩))
-            simp [η, h12.1, h12.2, Real.sin_neg]
-          · exact absurd ⟨‹_›, ‹_›⟩ (hno13 a b hab)
-          · exact absurd ⟨‹_›, ‹_›⟩ (hno02 b a hab.symm)
-          · have h12 := hcos_adj b a (Or.inr (Or.inl ⟨‹_›, ‹_›⟩))
+            simp [η, hga, hgb, hc, hs]; rw [show -t - t = -(2 * t) by ring, Real.sin_neg]
+          · simp [η, hga, hgb]
+          · have h12 := hcos_adj a b (Or.inr (Or.inl ⟨hga, hgb⟩))
+            simp [η, hga, hgb, h12.1, h12.2, Real.sin_neg]
+          · exact absurd ⟨hga, hgb⟩ (hno13 a b hab)
+          · exact absurd ⟨hgb, hga⟩ (hno02 b a hab.symm)
+          · have h12 := hcos_adj b a (Or.inr (Or.inl ⟨hgb, hga⟩))
             have hc : Real.cos (θ a - θ b) = 0 := by rw [← Real.cos_neg]; convert h12.1 using 2; ring
             have hs : Real.sin (θ a - θ b) = 1 := by
               have := Real.sin_neg (θ a - θ b); rw [show -(θ a - θ b) = θ b - θ a by ring] at this; linarith [h12.2]
-            simp [η, hc, hs]
-          · simp [η]
-          · simp [η]
-          · have h30 := hcos_adj a b (Or.inr (Or.inr (Or.inr ⟨‹_›, ‹_›⟩)))
-            simp [η, h30.1, h30.2, Real.sin_neg]
-          · exact absurd ⟨‹_›, ‹_›⟩ (hno13 b a hab.symm)
-          · simp [η]
-          · simp [η]
+            simp [η, hga, hgb, hc, hs]
+          · simp [η, hga, hgb]
+          · simp [η, hga, hgb]
+          · have h30 := hcos_adj a b (Or.inr (Or.inr (Or.inr ⟨hga, hgb⟩)))
+            simp [η, hga, hgb, h30.1, h30.2, Real.sin_neg]
+          · exact absurd ⟨hgb, hga⟩ (hno13 b a hab.symm)
+          · simp [η, hga, hgb]
+          · simp [η, hga, hgb]
         · simp [hab]
       simp_rw [hinner, Finset.sum_add_distrib]
       have hpair : ∀ (i j : Fin 4) (hij : i ≠ j) (c : ℝ),
@@ -454,13 +468,16 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
           intro a b
           by_cases h1 : G.Adj a b ∧ g a = i ∧ g b = j
           · have h2 : ¬(G.Adj a b ∧ g a = j ∧ g b = i) := fun h => hij (h1.2.1.symm.trans h.2.1)
-            simp [h1, h2]
+            have hcond : G.Adj a b ∧ (g a = i ∧ g b = j ∨ g a = j ∧ g b = i) := ⟨h1.1, Or.inl h1.2⟩
+            rw [if_pos hcond, if_pos h1, if_neg h2]; ring
           · by_cases h2 : G.Adj a b ∧ g a = j ∧ g b = i
-            · simp [h1, h2]
-            · simp only [h1, h2, ↓reduceIte, zero_mul, add_zero]
-              rw [if_neg]; rintro ⟨hab, ⟨hi, hj⟩ | ⟨hj, hi⟩⟩
-              · exact h1 ⟨hab, hi, hj⟩
-              · exact h2 ⟨hab, hj, hi⟩
+            · have hcond : G.Adj a b ∧ (g a = i ∧ g b = j ∨ g a = j ∧ g b = i) := ⟨h2.1, Or.inr h2.2⟩
+              rw [if_pos hcond, if_neg h1, if_pos h2]; ring
+            · have hcond : ¬(G.Adj a b ∧ (g a = i ∧ g b = j ∨ g a = j ∧ g b = i)) := by
+                rintro ⟨hab, ⟨hi, hj⟩ | ⟨hj, hi⟩⟩
+                · exact h1 ⟨hab, hi, hj⟩
+                · exact h2 ⟨hab, hj, hi⟩
+              rw [if_neg hcond, if_neg h1, if_neg h2]; ring
         simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.sum_mul]
         have hs := hedgeCnt_symm j i
         unfold edgeCnt at hs ⊢
@@ -491,18 +508,31 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
   have hadj_same : ∀ a b : Fin n, G.Adj a b → g a = g b := by
     intro a b hab
     have hzero : ∀ i j : Fin 4, i ≠ j → edgeCnt i j = 0 := by
+      have h02 : edgeCnt 0 2 = 0 := hno_opp.1
+      have h20 : edgeCnt 2 0 = 0 := by rw [hedgeCnt_symm]; exact h02
+      have h13 : edgeCnt 1 3 = 0 := hno_opp.2
+      have h31 : edgeCnt 3 1 = 0 := by rw [hedgeCnt_symm]; exact h13
+      have h30 : edgeCnt 3 0 = 0 := by linarith [heq_adj.1, he0]
+      have h03 : edgeCnt 0 3 = 0 := by rw [hedgeCnt_symm]; exact h30
+      have h10 : edgeCnt 1 0 = 0 := by rw [hedgeCnt_symm]; exact he0
+      have h12 : edgeCnt 1 2 = 0 := by linarith [heq_adj.2.1, he0]
+      have h21 : edgeCnt 2 1 = 0 := by rw [hedgeCnt_symm]; exact h12
+      have h23 : edgeCnt 2 3 = 0 := by linarith [heq_adj.2.2, h12]
+      have h32 : edgeCnt 3 2 = 0 := by rw [hedgeCnt_symm]; exact h23
       intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all [hedgeCnt_symm]
+      fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | assumption
     by_contra hne
     have hle : (1 : ℝ) ≤ edgeCnt (g a) (g b) := by
       unfold edgeCnt
       have h1 : (if G.Adj a b ∧ g a = g a ∧ g b = g b then (1 : ℝ) else 0) ≤
           ∑ b' : Fin n, if G.Adj a b' ∧ g a = g a ∧ g b' = g b then 1 else 0 :=
-        Finset.single_le_sum (fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ b)
+        Finset.single_le_sum (f := fun b' => if G.Adj a b' ∧ g a = g a ∧ g b' = g b then (1 : ℝ) else 0)
+          (fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ b)
       have h2 : (∑ b' : Fin n, if G.Adj a b' ∧ g a = g a ∧ g b' = g b then (1 : ℝ) else 0) ≤
           ∑ a' : Fin n, ∑ b' : Fin n, if G.Adj a' b' ∧ g a' = g a ∧ g b' = g b then 1 else 0 :=
-        Finset.single_le_sum (fun a' _ => Finset.sum_nonneg fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ a)
-      simp only [hab, and_self, ↓reduceIte] at h1
+        Finset.single_le_sum (f := fun a' => ∑ b' : Fin n, if G.Adj a' b' ∧ g a' = g a ∧ g b' = g b then (1 : ℝ) else 0)
+          (fun a' _ => Finset.sum_nonneg fun b' _ => by split_ifs <;> norm_num) (Finset.mem_univ a)
+      rw [if_pos ⟨hab, rfl, rfl⟩] at h1
       linarith
     linarith [hzero (g a) (g b) hne]
   -- 7. Since (G.degree v + 1) > n/2 for all v, every pair of vertices is either equal,
@@ -517,11 +547,17 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
   let Na : Finset (Fin n) := insert a (G.neighborFinset a)
   let Nb : Finset (Fin n) := insert b (G.neighborFinset b)
   have hca : (Na.card : ℝ) = (G.degree a : ℝ) + 1 := by
-    have hnot : a ∉ G.neighborFinset a := by simp [SimpleGraph.mem_neighborFinset, G.loopless a]
-    simp [Na, Finset.card_insert_of_not_mem hnot, SimpleGraph.degree]
+    have hnot : a ∉ G.neighborFinset a := by simp [SimpleGraph.mem_neighborFinset]
+    have hcard : Na.card = G.degree a + 1 := by
+      rw [show Na = insert a (G.neighborFinset a) from rfl, Finset.card_insert_of_notMem hnot,
+        SimpleGraph.card_neighborFinset_eq_degree]
+    exact_mod_cast hcard
   have hcb : (Nb.card : ℝ) = (G.degree b : ℝ) + 1 := by
-    have hnot : b ∉ G.neighborFinset b := by simp [SimpleGraph.mem_neighborFinset, G.loopless b]
-    simp [Nb, Finset.card_insert_of_not_mem hnot, SimpleGraph.degree]
+    have hnot : b ∉ G.neighborFinset b := by simp [SimpleGraph.mem_neighborFinset]
+    have hcard : Nb.card = G.degree b + 1 := by
+      rw [show Nb = insert b (G.neighborFinset b) from rfl, Finset.card_insert_of_notMem hnot,
+        SimpleGraph.card_neighborFinset_eq_degree]
+    exact_mod_cast hcard
   have hgt : n < Na.card + Nb.card := by
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
     have hda := hdeg a; have hdb := hdeg b
@@ -537,15 +573,15 @@ theorem square_states_sync {n : ℕ} (hn : 1 ≤ n)
     rw [hemp, Finset.card_empty, add_zero] at hcard
     omega
   obtain ⟨c, hc⟩ := hne_inter
-  rw [Finset.mem_inter] at hc
+  obtain ⟨hc1, hc2⟩ := Finset.mem_inter.mp hc
   have hca' : g a = g c := by
-    rw [Finset.mem_insert, SimpleGraph.mem_neighborFinset] at hc
-    rcases hc.1 with rfl | h
+    rw [Finset.mem_insert, SimpleGraph.mem_neighborFinset] at hc1
+    rcases hc1 with rfl | h
     · rfl
     · exact hadj_same a c h
   have hcb' : g b = g c := by
-    rw [Finset.mem_insert, SimpleGraph.mem_neighborFinset] at hc
-    rcases hc.2 with rfl | h
+    rw [Finset.mem_insert, SimpleGraph.mem_neighborFinset] at hc2
+    rcases hc2 with rfl | h
     · rfl
     · exact hadj_same b c h
   exact hca'.trans hcb'.symm

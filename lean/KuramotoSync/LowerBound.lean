@@ -25,7 +25,7 @@ noncomputable def thresholdRes (q : ℝ) : ℝ :=
     - (3 * q - 1) * (q + 1)
 
 /-- Degree function `μ(q) = (4 + 2 q) / (7 + q)` of the `S_7` split-square limit. -/
-def muOfQ (q : ℝ) : ℝ := (4 + 2 * q) / (7 + q)
+noncomputable def muOfQ (q : ℝ) : ℝ := (4 + 2 * q) / (7 + q)
 
 /-- Exact certified enclosure of the `S_7` algebraic threshold `(q*, w*, μ_0)`:
 `∃ q* ∈ (0.650569166, 0.650569167)` solving the exact split-square threshold system

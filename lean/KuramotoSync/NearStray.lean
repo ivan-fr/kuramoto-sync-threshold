@@ -39,19 +39,26 @@ lemma taylor_second_order_le {L L' L'' : ℝ → ℝ} {Th K : ℝ} (hTh : 0 ≤ 
     have h1 : HasDerivAt (fun x => L 0 + L' 0 * x + K * x ^ 2) (L' 0 + 2 * K * s) s := by
       have ha := (hasDerivAt_const s (L 0)).add ((hasDerivAt_id s).const_mul (L' 0))
       have hb := (hasDerivAt_pow 2 s).const_mul K
-      convert ha.add hb using 1; simp; ring
+      have hab := ha.add hb
+      have hfun : ((fun _ => L 0) + (fun y => L' 0 * id y)) + (fun y => K * y ^ 2) =
+          (fun x => L 0 + L' 0 * x + K * x ^ 2) := by funext x; simp
+      rw [hfun] at hab
+      convert hab using 1; norm_num; ring
     exact h1.sub (hL s hs)
   have hh' : ∀ s ∈ Set.Icc (-Th) Th, HasDerivAt h' (2 * K - L'' s) s := by
     intro s hs
     have h1 : HasDerivAt (fun x => L' 0 + 2 * K * x) (2 * K) s := by
-      have := (hasDerivAt_const s (L' 0)).add ((hasDerivAt_id s).const_mul (2 * K))
-      convert this using 1; simp
+      have ha := (hasDerivAt_const s (L' 0)).add ((hasDerivAt_id s).const_mul (2 * K))
+      have hfun : (fun _ => L' 0) + (fun y => 2 * K * id y) = (fun x => L' 0 + 2 * K * x) := by funext x; simp
+      rw [hfun] at ha
+      convert ha using 1; norm_num
     exact h1.sub (hL' s hs)
   have hh'_mono : MonotoneOn h' (Set.Icc (-Th) Th) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc (-Th) Th)
     · exact fun s hs => (hh' s hs).continuousAt.continuousWithinAt
-    · exact fun s hs => (hh' s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).differentiableAt.differentiableWithinAt
-    · intro s hs
+    · intro s hs; rw [interior_Icc] at hs
+      exact (hh' s ⟨le_of_lt hs.1, le_of_lt hs.2⟩).differentiableAt.differentiableWithinAt
+    · intro s hs; rw [interior_Icc] at hs
       have hss : s ∈ Set.Icc (-Th) Th := ⟨le_of_lt hs.1, le_of_lt hs.2⟩
       rw [(hh' s hss).deriv]; linarith [hbound s hss]
   have hh'0 : h' 0 = 0 := by simp [h']
@@ -61,8 +68,9 @@ lemma taylor_second_order_le {L L' L'' : ℝ → ℝ} {Th K : ℝ} (hTh : 0 ≤ 
     have hmono : MonotoneOn h (Set.Icc 0 Th) := by
       apply monotoneOn_of_deriv_nonneg (convex_Icc 0 Th)
       · exact fun s hs => (hh s ⟨by linarith [hs.1], hs.2⟩).continuousAt.continuousWithinAt
-      · exact fun s hs => (hh s ⟨by linarith [hs.1], le_of_lt hs.2⟩).differentiableAt.differentiableWithinAt
-      · intro s hs
+      · intro s hs; rw [interior_Icc] at hs
+        exact (hh s ⟨by linarith [hs.1], le_of_lt hs.2⟩).differentiableAt.differentiableWithinAt
+      · intro s hs; rw [interior_Icc] at hs
         have hss : s ∈ Set.Icc (-Th) Th := ⟨by linarith [hs.1], le_of_lt hs.2⟩
         rw [(hh s hss).deriv, ← hh'0]
         exact hh'_mono ⟨by linarith, hTh⟩ hss (le_of_lt hs.1)
@@ -72,8 +80,9 @@ lemma taylor_second_order_le {L L' L'' : ℝ → ℝ} {Th K : ℝ} (hTh : 0 ≤ 
     have hanti : AntitoneOn h (Set.Icc (-Th) 0) := by
       apply antitoneOn_of_deriv_nonpos (convex_Icc (-Th) 0)
       · exact fun s hs => (hh s ⟨hs.1, by linarith [hs.2]⟩).continuousAt.continuousWithinAt
-      · exact fun s hs => (hh s ⟨le_of_lt hs.1, by linarith [hs.2]⟩).differentiableAt.differentiableWithinAt
-      · intro s hs
+      · intro s hs; rw [interior_Icc] at hs
+        exact (hh s ⟨le_of_lt hs.1, by linarith [hs.2]⟩).differentiableAt.differentiableWithinAt
+      · intro s hs; rw [interior_Icc] at hs
         have hss : s ∈ Set.Icc (-Th) Th := ⟨le_of_lt hs.1, by linarith [hs.2]⟩
         rw [(hh s hss).deriv, ← hh'0]
         exact hh'_mono hss ⟨by linarith, hTh⟩ (le_of_lt hs.2)
@@ -129,6 +138,7 @@ lemma torque_correction_exists {W1 W3 Mot y : ℝ}
           abs_neg, abs_of_nonneg hd1, abs_of_nonneg hd3, abs_of_nonpos hδ]
       simp only [d1]; ring
 
+set_option maxHeartbeats 800000 in
 /-- Exact second-derivative bound `|L_j''(t)| ≤ 2 K_val` for a folded Rhombus main-stray edge
 `L_j(t) = 2 cos(j π/2 + t - p) ‖z_e - f_j(t)‖^2 + 4 gVir(t) sin(j π/2 + t - p)`. -/
 lemma stray_edge_taylor_bound {af bf k ell0 ell1 Th p : ℝ} {ze : ℂ}
@@ -189,58 +199,109 @@ lemma stray_edge_taylor_bound {af bf k ell0 ell1 Th p : ℝ} {ze : ℂ}
   have hL_eq : ∀ x, L x = 2 * Real.cos (ang x) * Dj x + 4 * NearMain.gVir x * Real.sin (ang x) := fun x => by
     simp only [L, ang, hDj_eq]
   have hrx : ∀ x, HasDerivAt rx (rx' x) x := fun x => by
-    fin_cases j
-    · have := (hasDerivAt_const x af).add ((hasDerivAt_pow 2 x).const_mul ell0); convert this using 1; ring
-    · have := (hasDerivAt_id x).const_mul (-(k / af)); convert this using 1; ring
-    · have := ((hasDerivAt_const x af).add ((hasDerivAt_pow 2 x).const_mul ell0)).neg; convert this using 1; ring
-    · have := (hasDerivAt_id x).const_mul (k / af); convert this using 1; ring
+    have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+    rcases hj4 with rfl | rfl | rfl | rfl
+    · have h1 := (hasDerivAt_const x af).add ((hasDerivAt_pow 2 x).const_mul ell0)
+      have hfun : (fun _ => af) + (fun y => ell0 * y ^ 2) = rx := by funext z; simp [rx]
+      rw [hfun] at h1; convert h1 using 1; simp only [rx']; norm_num; ring
+    · have h1 := (hasDerivAt_id x).const_mul (-(k / af))
+      have hfun : (fun y => -(k / af) * id y) = rx := by funext z; simp [rx]
+      rw [hfun] at h1; convert h1 using 1; simp only [rx']; ring
+    · have h1 := ((hasDerivAt_const x af).add ((hasDerivAt_pow 2 x).const_mul ell0)).neg
+      have hfun : -((fun _ => af) + (fun y => ell0 * y ^ 2)) = rx := by funext z; simp [rx]
+      rw [hfun] at h1; convert h1 using 1; simp only [rx']; norm_num; ring
+    · have h1 := (hasDerivAt_id x).const_mul (k / af)
+      have hfun : (fun y => k / af * id y) = rx := by funext z; simp [rx]
+      rw [hfun] at h1; convert h1 using 1; simp only [rx']; ring
   have hry : ∀ x, HasDerivAt ry (ry' x) x := fun x => by
-    fin_cases j
-    · have := (hasDerivAt_id x).const_mul (k / bf); convert this using 1; ring
-    · have := (hasDerivAt_const x bf).add ((hasDerivAt_pow 2 x).const_mul ell1); convert this using 1; ring
-    · have := (hasDerivAt_id x).const_mul (-(k / bf)); convert this using 1; ring
-    · have := ((hasDerivAt_const x bf).add ((hasDerivAt_pow 2 x).const_mul ell1)).neg; convert this using 1; ring
+    have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+    rcases hj4 with rfl | rfl | rfl | rfl
+    · have h1 := (hasDerivAt_id x).const_mul (k / bf)
+      have hfun : (fun y => k / bf * id y) = ry := by funext z; simp [ry]
+      rw [hfun] at h1; convert h1 using 1; simp only [ry']; ring
+    · have h1 := (hasDerivAt_const x bf).add ((hasDerivAt_pow 2 x).const_mul ell1)
+      have hfun : (fun _ => bf) + (fun y => ell1 * y ^ 2) = ry := by funext z; simp [ry]
+      rw [hfun] at h1; convert h1 using 1; simp only [ry']; norm_num; ring
+    · have h1 := (hasDerivAt_id x).const_mul (-(k / bf))
+      have hfun : (fun y => -(k / bf) * id y) = ry := by funext z; simp [ry]
+      rw [hfun] at h1; convert h1 using 1; simp only [ry']; ring
+    · have h1 := ((hasDerivAt_const x bf).add ((hasDerivAt_pow 2 x).const_mul ell1)).neg
+      have hfun : -((fun _ => bf) + (fun y => ell1 * y ^ 2)) = ry := by funext z; simp [ry]
+      rw [hfun] at h1; convert h1 using 1; simp only [ry']; norm_num; ring
   have hrx' : ∀ x, HasDerivAt rx' (rx'' x) x := fun x => by
-    fin_cases j
-    · have := (hasDerivAt_id x).const_mul (2 * ell0); convert this using 1; ring
+    have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+    rcases hj4 with rfl | rfl | rfl | rfl
+    · have h1 := (hasDerivAt_id x).const_mul (2 * ell0)
+      have hfun : (fun y => 2 * ell0 * id y) = rx' := by funext z; simp [rx']
+      rw [hfun] at h1; convert h1 using 1; simp only [rx'']; ring
     · exact hasDerivAt_const x _
-    · have := ((hasDerivAt_id x).const_mul (2 * ell0)).neg; convert this using 1; ring
+    · have h1 := ((hasDerivAt_id x).const_mul (2 * ell0)).neg
+      have hfun : -(fun y => 2 * ell0 * id y) = rx' := by funext z; simp [rx']
+      rw [hfun] at h1; convert h1 using 1; simp only [rx'']; ring
     · exact hasDerivAt_const x _
   have hry' : ∀ x, HasDerivAt ry' (ry'' x) x := fun x => by
-    fin_cases j
+    have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+    rcases hj4 with rfl | rfl | rfl | rfl
     · exact hasDerivAt_const x _
-    · have := (hasDerivAt_id x).const_mul (2 * ell1); convert this using 1; ring
+    · have h1 := (hasDerivAt_id x).const_mul (2 * ell1)
+      have hfun : (fun y => 2 * ell1 * id y) = ry' := by funext z; simp [ry']
+      rw [hfun] at h1; convert h1 using 1; simp only [ry'']; ring
     · exact hasDerivAt_const x _
-    · have := ((hasDerivAt_id x).const_mul (2 * ell1)).neg; convert this using 1; ring
+    · have h1 := ((hasDerivAt_id x).const_mul (2 * ell1)).neg
+      have hfun : -(fun y => 2 * ell1 * id y) = ry' := by funext z; simp [ry']
+      rw [hfun] at h1; convert h1 using 1; simp only [ry'']; ring
   have hDj_d : ∀ x, HasDerivAt Dj (Dj' x) x := fun x => by
     have h1 := ((hasDerivAt_const x chi).sub (hrx x)).pow 2
     have h2 := ((hasDerivAt_const x psi).sub (hry x)).pow 2
-    convert h1.add h2 using 1; simp only [Dj']; ring
+    have h12 := h1.add h2
+    have hfun : ((fun _ => chi) - rx) ^ 2 + ((fun _ => psi) - ry) ^ 2 = Dj := by funext z; simp [Dj]
+    rw [hfun] at h12
+    convert h12 using 1; simp only [Dj']; norm_num; ring
   have hDj'_d : ∀ x, HasDerivAt Dj' (Dj'' x) x := fun x => by
     have h1 := (((hasDerivAt_const x chi).sub (hrx x)).const_mul (-2)).mul (hrx' x)
-    have h2 := (((hasDerivAt_const x psi).sub (hry x)).const_mul (-2)).mul (hry' x)
-    convert h1.sub h2 using 1; simp only [Dj'']; ring
+    have h2 := (((hasDerivAt_const x psi).sub (hry x)).const_mul 2).mul (hry' x)
+    have h12 := h1.sub h2
+    have hfun : (fun y : ℝ => -2 * (((fun _ : ℝ => chi) - rx) y)) * rx' -
+        (fun y : ℝ => 2 * (((fun _ : ℝ => psi) - ry) y)) * ry' = Dj' := by
+      funext z; simp [Dj']
+    rw [hfun] at h12
+    convert h12 using 1; simp only [Dj'', Pi.sub_apply]; ring
   have hang_d : ∀ x, HasDerivAt ang 1 x := fun x => by
-    have := ((hasDerivAt_const x ((j.val : ℝ) * (Real.pi / 2))).add (hasDerivAt_id x)).sub_const p
-    convert this using 1; simp
+    have h1 := ((hasDerivAt_const x ((j.val : ℝ) * (Real.pi / 2))).add (hasDerivAt_id x)).sub_const p
+    have hfun : (fun y : ℝ => ((fun _ : ℝ => (j.val : ℝ) * (Real.pi / 2)) + (id : ℝ → ℝ)) y - p) = ang := by
+      funext z; simp [ang]
+    rw [hfun] at h1
+    convert h1 using 1; norm_num
   have hg_d : ∀ x, HasDerivAt NearMain.gVir (1 - 2 * x ^ 2) x := fun x => by
-    unfold NearMain.gVir
-    have := (hasDerivAt_id x).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3 : ℝ))
-    convert this using 1; ring
+    have h1 := (hasDerivAt_id x).sub ((hasDerivAt_pow 3 x).const_mul (2 / 3 : ℝ))
+    have hfun : (id - fun y : ℝ => (2 / 3 : ℝ) * y ^ 3) = NearMain.gVir := by funext z; simp [NearMain.gVir]
+    rw [hfun] at h1
+    convert h1 using 1; norm_num; ring
   have hg'_d : ∀ x, HasDerivAt (fun z : ℝ => 1 - 2 * z ^ 2) (-4 * x) x := fun x => by
-    have := (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_pow 2 x).const_mul 2)
-    convert this using 1; ring
+    have h1 := (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_pow 2 x).const_mul 2)
+    have hfun : ((fun _ : ℝ => (1 : ℝ)) - fun y : ℝ => 2 * y ^ 2) = (fun z : ℝ => 1 - 2 * z ^ 2) := by funext z; simp
+    rw [hfun] at h1
+    convert h1 using 1; norm_num; ring
   have hL_d : ∀ x, HasDerivAt L (L' x) x := fun x => by
     have h1 : HasDerivAt (fun z => 2 * Real.cos (ang z) * Dj z)
         (-2 * Real.sin (ang x) * Dj x + 2 * Real.cos (ang x) * Dj' x) x := by
       have hc := ((Real.hasDerivAt_cos (ang x)).comp x (hang_d x)).const_mul 2
-      convert hc.mul (hDj_d x) using 1; ring
+      have hm := hc.mul (hDj_d x)
+      have hfun : (fun y => 2 * (Real.cos ∘ ang) y) * Dj = (fun z => 2 * Real.cos (ang z) * Dj z) := by funext z; simp
+      rw [hfun] at hm
+      convert hm using 1; dsimp only [Function.comp_apply]; ring
     have h2 : HasDerivAt (fun z => 4 * NearMain.gVir z * Real.sin (ang z))
         (4 * (1 - 2 * x ^ 2) * Real.sin (ang x) + 4 * NearMain.gVir x * Real.cos (ang x)) x := by
       have hs := (Real.hasDerivAt_sin (ang x)).comp x (hang_d x)
-      convert ((hg_d x).const_mul 4).mul hs using 1; ring
+      have hm := ((hg_d x).const_mul 4).mul hs
+      have hfun : (fun y => 4 * NearMain.gVir y) * (Real.sin ∘ ang) = (fun z => 4 * NearMain.gVir z * Real.sin (ang z)) := by funext z; simp
+      rw [hfun] at hm
+      convert hm using 1; dsimp only [Function.comp_apply]; ring
     have hsum := h1.add h2
-    convert hsum using 1; ext z; exact hL_eq z
+    have hfun : (fun z => 2 * Real.cos (ang z) * Dj z) + (fun z => 4 * NearMain.gVir z * Real.sin (ang z)) = L := by
+      funext z; simp only [Pi.add_apply]; exact (hL_eq z).symm
+    rw [hfun] at hsum
+    convert hsum using 1; simp only [L']; ring
   have hL'_d : ∀ x, HasDerivAt L' (L'' x) x := fun x => by
     have hs := (Real.hasDerivAt_sin (ang x)).comp x (hang_d x)
     have hc := (Real.hasDerivAt_cos (ang x)).comp x (hang_d x)
@@ -248,12 +309,18 @@ lemma stray_edge_taylor_bound {af bf k ell0 ell1 Th p : ℝ} {ze : ℂ}
     have h2 := (hc.const_mul 2).mul (hDj'_d x)
     have h3 := ((hg'_d x).const_mul 4).mul hs
     have h4 := ((hg_d x).const_mul 4).mul hc
-    convert ((h1.add h2).add h3).add h4 using 1; simp only [L'']; ring
+    have hsum := ((h1.add h2).add h3).add h4
+    have hfun : (((fun y => -2 * (Real.sin ∘ ang) y) * Dj + (fun y => 2 * (Real.cos ∘ ang) y) * Dj') +
+        (fun y => 4 * (1 - 2 * y ^ 2)) * (Real.sin ∘ ang)) + (fun y => 4 * NearMain.gVir y) * (Real.cos ∘ ang) = L' := by
+      funext z; simp [L']
+    rw [hfun] at hsum
+    convert hsum using 1; simp only [Function.comp_apply, L'']; ring
   -- Check L' 0 = L'0!
   have hL'0_eq : L' 0 = L'0 := by
     have hre2 : chi ^ 2 + psi ^ 2 = Re2 := by
       simp only [Re2, chi, psi, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
-    fin_cases j
+    have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+    rcases hj4 with rfl | rfl | rfl | rfl
     · simp only [L', L'0, ang, Dj, Dj', rx, ry, rx', ry', NearMain.gVir, c, s]
       simp only [Fin.val_zero, Nat.cast_zero, zero_mul, zero_add, zero_sub, Real.sin_neg, Real.cos_neg]
       linear_combination 2 * Real.sin p * hre2
@@ -265,125 +332,118 @@ lemma stray_edge_taylor_bound {af bf k ell0 ell1 Th p : ℝ} {ze : ℂ}
       rw [show (2 : ℝ) * (Real.pi / 2) - p = Real.pi - p by ring, Real.sin_pi_sub, Real.cos_pi_sub]
       linear_combination -2 * Real.sin p * hre2
     · simp only [L', L'0, ang, Dj, Dj', rx, ry, rx', ry', NearMain.gVir, c, s]
-      simp only [Fin.val_mk, Nat.cast_ofNat, add_zero]
-      rw [show (3 : ℝ) * (Real.pi / 2) - p = Real.pi + (Real.pi / 2 - p) by ring,
+      have h3v : (((3 : Fin 4).val : ℝ)) = 3 := by norm_num
+      rw [h3v, add_zero]
+      rw [show (3 : ℝ) * (Real.pi / 2) - p = (Real.pi / 2 - p) + Real.pi by ring,
           Real.sin_add_pi, Real.cos_add_pi, Real.sin_pi_div_two_sub, Real.cos_pi_div_two_sub]
       linear_combination 2 * Real.cos p * hre2
   -- Bound |L'' x| ≤ 2 * Kval for all x ∈ [-Th, Th]!
   have hL''_le : ∀ x ∈ Set.Icc (-Th) Th, L'' x ≤ 2 * Kval := by
     intro x hx
     have hxabs : |x| ≤ Th := abs_le.mpr hx
-    have hx2 : x ^ 2 ≤ Th ^ 2 := by rw [← sq_abs x]; nlinarith [abs_nonneg x]
+    have hx2 : x ^ 2 ≤ Th ^ 2 := by rw [← sq_abs x]; nlinarith only [hxabs, abs_nonneg x]
     -- Bound ‖f_j(x)‖ ≤ pMax, ‖f_j'(x)‖ ≤ fpMax, ‖f_j''(x)‖ ≤ 2 ellMax!
     have hpMax_pos : 0 < pMax := lt_of_lt_of_le haf (le_max_left _ _)
-    have hellMax_pos : 0 < ellMax := lt_of_lt_of_le (by linarith) (le_max_left _ _)
+    have hellMax_pos : 0 < ellMax := lt_of_lt_of_le (by linarith only [hl0_neg]) (le_max_left _ _)
     have hf_sq : rx x ^ 2 + ry x ^ 2 ≤ pMax ^ 2 := by
       have h1 : af ≤ pMax := le_max_left _ _; have h2 : bf ≤ pMax := le_max_right _ _
       have h0_id : 2 * af * ell0 + (k / bf) ^ 2 = -2 := by rw [hl0_eq]; field_simp [ne_of_gt haf, ne_of_gt hbf]; ring
       have h1_id : 2 * bf * ell1 + (k / af) ^ 2 = -2 := by rw [hl1_eq]; field_simp [ne_of_gt haf, ne_of_gt hbf]; ring
+      have hl0x : ell0 ^ 2 * x ^ 2 ≤ 2 := le_trans (mul_le_mul_of_nonneg_left hx2 (sq_nonneg ell0)) hl0_Th
+      have hl1x : ell1 ^ 2 * x ^ 2 ≤ 2 := le_trans (mul_le_mul_of_nonneg_left hx2 (sq_nonneg ell1)) hl1_Th
       fin_cases j
       · simp only [rx, ry]
         have heq : (af + ell0 * x ^ 2) ^ 2 + (k / bf * x) ^ 2 = af ^ 2 - x ^ 2 * (2 - ell0 ^ 2 * x ^ 2) := by
           linear_combination x ^ 2 * h0_id
-        rw [heq]; nlinarith [sq_nonneg x, sq_nonneg ell0]
+        rw [heq]; nlinarith only [hl0x, sq_nonneg x, h1, haf]
       · simp only [rx, ry]
         have heq : (-(k / af) * x) ^ 2 + (bf + ell1 * x ^ 2) ^ 2 = bf ^ 2 - x ^ 2 * (2 - ell1 ^ 2 * x ^ 2) := by
           linear_combination x ^ 2 * h1_id
-        rw [heq]; nlinarith [sq_nonneg x, sq_nonneg ell1]
+        rw [heq]; nlinarith only [hl1x, sq_nonneg x, h2, hbf]
       · simp only [rx, ry]
         have heq : (-(af + ell0 * x ^ 2)) ^ 2 + (-(k / bf) * x) ^ 2 = af ^ 2 - x ^ 2 * (2 - ell0 ^ 2 * x ^ 2) := by
           linear_combination x ^ 2 * h0_id
-        rw [heq]; nlinarith [sq_nonneg x, sq_nonneg ell0]
+        rw [heq]; nlinarith only [hl0x, sq_nonneg x, h1, haf]
       · simp only [rx, ry]
         have heq : (k / af * x) ^ 2 + (-(bf + ell1 * x ^ 2)) ^ 2 = bf ^ 2 - x ^ 2 * (2 - ell1 ^ 2 * x ^ 2) := by
           linear_combination x ^ 2 * h1_id
-        rw [heq]; nlinarith [sq_nonneg x, sq_nonneg ell1]
+        rw [heq]; nlinarith only [hl1x, sq_nonneg x, h2, hbf]
     have hDj_le : Dj x ≤ 4 * pMax ^ 2 := by
       have hze2 : chi ^ 2 + psi ^ 2 ≤ pMax ^ 2 := by
         have : chi ^ 2 + psi ^ 2 = ‖ze‖ ^ 2 := by simp only [chi, psi, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
-        rw [this]; nlinarith [norm_nonneg ze]
+        rw [this]; nlinarith only [hze_norm, norm_nonneg ze, hpMax_pos]
       simp only [Dj]
-      nlinarith [sq_nonneg (chi + rx x), sq_nonneg (psi + ry x)]
+      nlinarith only [hze2, hf_sq, sq_nonneg (chi + rx x), sq_nonneg (psi + ry x)]
     have hDj_nn : 0 ≤ Dj x := add_nonneg (sq_nonneg _) (sq_nonneg _)
     have hfp_sq : rx' x ^ 2 + ry' x ^ 2 ≤ fpMax ^ 2 := by
       have hk1 : k / af ≤ kMax := le_max_left _ _; have hk2 : k / bf ≤ kMax := le_max_right _ _
       have hl1 : -ell0 ≤ ellMax := le_max_left _ _; have hl2 : -ell1 ≤ ellMax := le_max_right _ _
       have hkMax_pos : 0 < kMax := lt_of_lt_of_le (div_pos hk haf) hk1
-      fin_cases j
-      · simp only [rx', ry']
-        have h1 : (2 * ell0 * x) ^ 2 ≤ (2 * ellMax * Th) ^ 2 := by
-          have : |2 * ell0 * x| ≤ 2 * ellMax * Th := by
-            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_neg hl0_neg]; nlinarith [abs_nonneg x]
-          rw [← sq_abs (2 * ell0 * x)]; nlinarith [abs_nonneg (2 * ell0 * x)]
-        have h2 : (k / bf) ^ 2 ≤ kMax ^ 2 := by nlinarith [div_pos hk hbf]
-        nlinarith [mul_nonneg (le_of_lt hkMax_pos) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt hellMax_pos)) hTh)]
-      · simp only [rx', ry']
-        have h1 : (2 * ell1 * x) ^ 2 ≤ (2 * ellMax * Th) ^ 2 := by
-          have : |2 * ell1 * x| ≤ 2 * ellMax * Th := by
-            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_neg hl1_neg]; nlinarith [abs_nonneg x]
-          rw [← sq_abs (2 * ell1 * x)]; nlinarith [abs_nonneg (2 * ell1 * x)]
-        have h2 : (-(k / af)) ^ 2 ≤ kMax ^ 2 := by nlinarith [div_pos hk haf]
-        nlinarith [mul_nonneg (le_of_lt hkMax_pos) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt hellMax_pos)) hTh)]
-      · simp only [rx', ry']
-        have h1 : (-(2 * ell0 * x)) ^ 2 ≤ (2 * ellMax * Th) ^ 2 := by
-          have : |2 * ell0 * x| ≤ 2 * ellMax * Th := by
-            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_neg hl0_neg]; nlinarith [abs_nonneg x]
-          rw [neg_sq, ← sq_abs (2 * ell0 * x)]; nlinarith [abs_nonneg (2 * ell0 * x)]
-        have h2 : (-(k / bf)) ^ 2 ≤ kMax ^ 2 := by nlinarith [div_pos hk hbf]
-        nlinarith [mul_nonneg (le_of_lt hkMax_pos) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt hellMax_pos)) hTh)]
-      · simp only [rx', ry']
-        have h1 : (-(2 * ell1 * x)) ^ 2 ≤ (2 * ellMax * Th) ^ 2 := by
-          have : |2 * ell1 * x| ≤ 2 * ellMax * Th := by
-            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_neg hl1_neg]; nlinarith [abs_nonneg x]
-          rw [neg_sq, ← sq_abs (2 * ell1 * x)]; nlinarith [abs_nonneg (2 * ell1 * x)]
-        have h2 : (k / af) ^ 2 ≤ kMax ^ 2 := by nlinarith [div_pos hk haf]
-        nlinarith [mul_nonneg (le_of_lt hkMax_pos) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt hellMax_pos)) hTh)]
+      have hprod_nn : 0 ≤ kMax * (2 * ellMax * Th) :=
+        mul_nonneg (le_of_lt hkMax_pos) (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt hellMax_pos)) hTh)
+      have he0_sq : (2 * ell0 * x) ^ 2 ≤ (2 * ellMax * Th) ^ 2 := by
+        have hab : |2 * ell0 * x| ≤ 2 * ellMax * Th := by
+          rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_neg hl0_neg]
+          nlinarith only [hxabs, hl1, abs_nonneg x, hellMax_pos]
+        rw [← sq_abs (2 * ell0 * x)]; nlinarith only [hab, abs_nonneg (2 * ell0 * x)]
+      have he1_sq : (2 * ell1 * x) ^ 2 ≤ (2 * ellMax * Th) ^ 2 := by
+        have hab : |2 * ell1 * x| ≤ 2 * ellMax * Th := by
+          rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_neg hl1_neg]
+          nlinarith only [hxabs, hl2, abs_nonneg x, hellMax_pos]
+        rw [← sq_abs (2 * ell1 * x)]; nlinarith only [hab, abs_nonneg (2 * ell1 * x)]
+      have hk1_sq : (k / af) ^ 2 ≤ kMax ^ 2 := by nlinarith only [hk1, div_pos hk haf]
+      have hk2_sq : (k / bf) ^ 2 ≤ kMax ^ 2 := by nlinarith only [hk2, div_pos hk hbf]
+      have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+      rcases hj4 with rfl | rfl | rfl | rfl <;> simp only [rx', ry', fpMax, neg_sq] <;>
+        nlinarith only [he0_sq, he1_sq, hk1_sq, hk2_sq, hprod_nn]
     have hfpMax_nn : 0 ≤ fpMax := by
       have : 0 < kMax := lt_of_lt_of_le (div_pos hk haf) (le_max_left _ _)
       positivity
     have hDj'_le : |Dj' x| ≤ d1 := by
-      -- CS: (a c + b d)^2 ≤ (a^2 + b^2)(c^2 + d^2) => |Dj' x|^2 ≤ 4 Dj x * (rx'^2 + ry'^2) ≤ (4 pMax fpMax)^2 = d1^2!
       have hcs : (Dj' x) ^ 2 ≤ 4 * Dj x * (rx' x ^ 2 + ry' x ^ 2) := by
-        simp only [Dj', Dj]; nlinarith [sq_nonneg ((chi - rx x) * ry' x - (psi - ry x) * rx' x)]
+        simp only [Dj', Dj]; nlinarith only [sq_nonneg ((chi - rx x) * ry' x - (psi - ry x) * rx' x)]
       have hsq : (Dj' x) ^ 2 ≤ d1 ^ 2 := by
         have h1 : 4 * Dj x * (rx' x ^ 2 + ry' x ^ 2) ≤ 4 * (4 * pMax ^ 2) * fpMax ^ 2 := by
           have := mul_le_mul hDj_le hfp_sq (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by positivity)
-          linarith
+          linarith only [this]
         have hd1_sq : 4 * (4 * pMax ^ 2) * fpMax ^ 2 = d1 ^ 2 := by simp only [d1]; ring
-        linarith
+        linarith only [hcs, h1, hd1_sq]
       exact abs_le_of_sq_le_sq hsq (by positivity)
     have hDj''_le : |Dj'' x| ≤ d2 := by
       have hsec : rx'' x ^ 2 + ry'' x ^ 2 ≤ (2 * ellMax) ^ 2 := by
         have hl1 : -ell0 ≤ ellMax := le_max_left _ _; have hl2 : -ell1 ≤ ellMax := le_max_right _ _
-        fin_cases j <;> simp only [rx'', ry''] <;> nlinarith
+        have hj4 : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := (by decide : ∀ z : Fin 4, z = 0 ∨ z = 1 ∨ z = 2 ∨ z = 3) j
+        rcases hj4 with rfl | rfl | rfl | rfl <;> simp only [rx'', ry'', neg_sq] <;>
+          nlinarith only [hl1, hl2, hl0_neg, hl1_neg]
       have hterm2 : |-2 * (chi - rx x) * rx'' x - 2 * (psi - ry x) * ry'' x| ≤ 8 * pMax * ellMax := by
         have hcs : (-2 * (chi - rx x) * rx'' x - 2 * (psi - ry x) * ry'' x) ^ 2 ≤ 4 * Dj x * (rx'' x ^ 2 + ry'' x ^ 2) := by
-          simp only [Dj]; nlinarith [sq_nonneg ((chi - rx x) * ry'' x - (psi - ry x) * rx'' x)]
+          simp only [Dj]; nlinarith only [sq_nonneg ((chi - rx x) * ry'' x - (psi - ry x) * rx'' x)]
         have hsq : (-2 * (chi - rx x) * rx'' x - 2 * (psi - ry x) * ry'' x) ^ 2 ≤ (8 * pMax * ellMax) ^ 2 := by
-          have := mul_le_mul hDj_le hsec (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by positivity)
-          nlinarith
+          have h1 := mul_le_mul hDj_le hsec (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by positivity)
+          have h2 : 4 * (4 * pMax ^ 2) * (2 * ellMax) ^ 2 = (8 * pMax * ellMax) ^ 2 := by ring
+          linarith only [hcs, h1, h2]
         exact abs_le_of_sq_le_sq hsq (by positivity)
       simp only [Dj'', d2]
       calc |2 * (rx' x ^ 2 + ry' x ^ 2) - 2 * (chi - rx x) * rx'' x - 2 * (psi - ry x) * ry'' x|
           = |2 * (rx' x ^ 2 + ry' x ^ 2) + (-2 * (chi - rx x) * rx'' x - 2 * (psi - ry x) * ry'' x)| := by ring_nf
         _ ≤ |2 * (rx' x ^ 2 + ry' x ^ 2)| + |-2 * (chi - rx x) * rx'' x - 2 * (psi - ry x) * ry'' x| := abs_add_le _ _
         _ ≤ 2 * fpMax ^ 2 + 8 * pMax * ellMax := by
-            rw [abs_of_nonneg (by positivity)]; linarith
+            rw [abs_of_nonneg (by positivity)]; linarith only [hfp_sq, hterm2]
     have hg_abs : |NearMain.gVir x| ≤ Th := by
       unfold NearMain.gVir
       have hfac : x - (2 / 3 : ℝ) * x ^ 3 = x * (1 - (2 / 3 : ℝ) * x ^ 2) := by ring
       rw [hfac, abs_mul]
-      have h1 : 0 ≤ 1 - (2 / 3 : ℝ) * x ^ 2 := by nlinarith
-      have h2 : 1 - (2 / 3 : ℝ) * x ^ 2 ≤ 1 := by nlinarith [sq_nonneg x]
-      rw [abs_of_nonneg h1]; nlinarith [abs_nonneg x]
+      have h1 : 0 ≤ 1 - (2 / 3 : ℝ) * x ^ 2 := by nlinarith only [hx2, h2Th2]
+      have h2 : 1 - (2 / 3 : ℝ) * x ^ 2 ≤ 1 := by nlinarith only [sq_nonneg x]
+      rw [abs_of_nonneg h1]; nlinarith only [hxabs, h1, h2, abs_nonneg x]
     have hg'_abs : |1 - 2 * x ^ 2| ≤ 1 := by
-      rw [abs_le]; constructor <;> nlinarith [sq_nonneg x]
+      rw [abs_le]; constructor <;> nlinarith only [hx2, h2Th2, sq_nonneg x]
     -- Combine all 6 terms of L'' x using |cos| ≤ 1 and |sin| ≤ 1!
     have hc1 := Real.abs_cos_le_one (ang x); have hs1 := Real.abs_sin_le_one (ang x)
     have ht1 : -2 * Real.cos (ang x) * Dj x ≤ 8 * pMax ^ 2 := by
       have : |-2 * Real.cos (ang x) * Dj x| ≤ 8 * pMax ^ 2 := by
         rw [abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_nonneg hDj_nn]
-        nlinarith [abs_nonneg (Real.cos (ang x))]
+        nlinarith only [hc1, hDj_le, hDj_nn, abs_nonneg (Real.cos (ang x))]
       exact le_trans (le_abs_self _) this
     have ht2 : -4 * Real.sin (ang x) * Dj' x ≤ 4 * d1 := by
       have : |-4 * Real.sin (ang x) * Dj' x| ≤ 4 * d1 := by
@@ -419,6 +479,7 @@ lemma stray_edge_taylor_bound {af bf k ell0 ell1 Th p : ℝ} {ze : ℂ}
   rw [← hL'0_eq]
   exact taylor_second_order_le hTh (fun x _ => hL_d x) (fun x _ => hL'_d x) hL''_le t ht
 
+set_option maxHeartbeats 4000000 in
 /-- Main Case Contradiction Theorem:
 If a `NearState np T` falls into case `cp` (`dLo ≤ (X0+X2) - (X1+X3) ≤ dHi`) and the exact
 rational certificates `checkCaseScalars`, `checkMainTree`, `checkStrayTree (orient 0)`,
@@ -500,7 +561,8 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         refine ⟨(me.val : ℤ) + 4 * ke - ((ns.j e).val : ℤ) - 4 * k0, ?_⟩
         push_cast; linarith
       obtain ⟨qz, hqz⟩ := hdiff_int
-      have hpi4 : Real.pi / 4 < (NearChecker.pi4UpQ : ℝ) := TrigBounds.pi_div_four_lt
+      have hpi4 : Real.pi / 4 < (NearChecker.pi4UpQ : ℝ) := by
+        simpa [NearChecker.pi4UpQ] using TrigBounds.pi_div_four_lt
       have hu_abs : |ns.u e| ≤ Real.pi / 4 := abs_le.mpr ⟨ns.hu_lo e, ns.hu_hi e⟩
       have hv_abs : |ve| ≤ Real.pi / 4 := abs_le.mpr ⟨hve_lo, hve_hi⟩
       have ha_small : (np.alpha : ℝ) < Real.pi / 4 := by
@@ -518,7 +580,9 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         rw [abs_mul, abs_of_pos (half_pos Real.pi_pos)] at habs
         have hlt2 : |(qz : ℝ)| < 2 := by nlinarith [Real.pi_pos]
         have hlt2_z : |qz| < 2 := by exact_mod_cast hlt2
+        have ⟨hlo_z, hhi_z⟩ := abs_lt.mp hlt2_z
         omega
+      have hubar_b := abs_le.mp ns.hubar_le
       rcases hqz_cases with rfl | rfl | rfl
       · simp only [Int.cast_zero, zero_mul] at hqz
         constructor
@@ -530,16 +594,16 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
           linarith [ns.hubar_le]
       · -- qz = 1: u_e - v_e = π/2 + ū; since u_e ≤ π/4 and v_e ≥ -π/4, u_e ≥ 0 and v_e ≤ 0, so |u_e| + |v_e| = π/2 + ū!
         simp only [Int.cast_one, one_mul] at hqz
-        have hu_nn : 0 ≤ ns.u e := by linarith [ns.hubar_le, ha_small]
-        have hv_np : ve ≤ 0 := by linarith [ns.hubar_le, ha_small]
+        have hu_nn : 0 ≤ ns.u e := by linarith only [hqz, hve_lo, hubar_b.1, ha_small]
+        have hv_np : ve ≤ 0 := by linarith only [hqz, ns.hu_hi e, hubar_b.1, ha_small]
         rw [abs_of_nonneg hu_nn, abs_of_nonpos hv_np]
-        constructor <;> linarith [ns.hubar_le, ns.hu_hi e, hve_lo]
+        constructor <;> linarith only [hqz, hubar_b.1, hubar_b.2, ns.hu_hi e, hve_lo]
       · -- qz = -1: u_e - v_e = -π/2 + ū; symmetric!
         simp only [Int.cast_neg, Int.cast_one, neg_mul, one_mul] at hqz
-        have hu_np : ns.u e ≤ 0 := by linarith [ns.hubar_le, ha_small]
-        have hv_nn : 0 ≤ ve := by linarith [ns.hubar_le, ha_small]
+        have hu_np : ns.u e ≤ 0 := by linarith only [hqz, hve_hi, hubar_b.2, ha_small]
+        have hv_nn : 0 ≤ ve := by linarith only [hqz, ns.hu_lo e, hubar_b.2, ha_small]
         rw [abs_of_nonpos hu_np, abs_of_nonneg hv_nn]
-        constructor <;> linarith [ns.hubar_le, ns.hu_lo e, hve_hi]
+        constructor <;> linarith only [hqz, hubar_b.1, hubar_b.2, ns.hu_lo e, hve_hi]
     have hu_gt_h : (np.h : ℝ) < |ns.u e| := by
       have he' : e ∉ ns.B := by rw [ns.hE_def, Finset.mem_compl] at he; exact he
       exact lt_of_not_ge fun hle => he' ((ns.hB_def e).mpr hle)
@@ -561,9 +625,9 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       refine ⟨fun r1 r2 h => ?_, fun s => ?_⟩
       · simp only [perm] at h; split_ifs at h
         · exact add_left_cancel h
-        · exact neg_inj.mp (add_left_cancel (by simpa [sub_eq_add_neg] using h))
+        · have h' := congr_arg (me - ·) h; simpa [sub_sub_cancel] using h'
       · refine ⟨if 0 ≤ ve then s - me else me - s, ?_⟩
-        simp only [perm]; split_ifs <;> ring
+        simp only [perm]; split_ifs <;> simp [add_sub_cancel, sub_sub_cancel]
     let af : ℝ := (op.af : ℝ); let bf : ℝ := (op.bf : ℝ)
     let ell0f : ℝ := if !isOrient1 then ell0 else ell1
     let ell1f : ℝ := if !isOrient1 then ell1 else ell0
@@ -581,12 +645,22 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       obtain ⟨ka, hka⟩ := ns.hphase a
       have harg_int : ∃ qz : ℤ, T.θ a - T.θ e = sgn * ((r.val : ℝ) * (Real.pi / 2) + sgn * ns.t a - p) + (qz : ℝ) * (2 * Real.pi) := by
         have h1 : T.θ a - T.θ e = (((perm r).val : ℝ) - (me.val : ℝ)) * (Real.pi / 2) + ns.t a - ve + ((ka - ke : ℤ) : ℝ) * (2 * Real.pi) := by
-          rw [hka, hja, ns.ht_def a]; linarith
+          rw [hka, hja, ns.ht_def a]; push_cast; linarith only [hke]
         have h2 : ∃ qm : ℤ, (((perm r).val : ℝ) - (me.val : ℝ)) * (Real.pi / 2) =
             sgn * ((r.val : ℝ) * (Real.pi / 2)) + (qm : ℝ) * (2 * Real.pi) := by
           simp only [perm, sgn]; split_ifs
-          · fin_cases me <;> fin_cases r <;> first | (refine ⟨0, ?_⟩; simp; ring) | (refine ⟨-1, ?_⟩; simp; ring)
-          · fin_cases me <;> fin_cases r <;> first | (refine ⟨0, ?_⟩; simp; ring) | (refine ⟨1, ?_⟩; simp; ring)
+          · refine ⟨if me.val + r.val < 4 then 0 else -1, ?_⟩
+            split_ifs with h
+            · have hv : ((me + r).val : ℕ) = me.val + r.val := by rw [Fin.val_add]; omega
+              rw [hv]; push_cast; ring
+            · have hv : ((me + r).val : ℕ) = me.val + r.val - 4 := by rw [Fin.val_add]; omega
+              rw [hv, Nat.cast_sub (by omega)]; push_cast; ring
+          · refine ⟨if r.val ≤ me.val then 0 else 1, ?_⟩
+            split_ifs with h
+            · have hv : ((me - r).val : ℕ) = me.val - r.val := by rw [Fin.val_sub]; omega
+              rw [hv, Nat.cast_sub (by omega)]; push_cast; ring
+            · have hv : ((me - r).val : ℕ) = me.val + 4 - r.val := by rw [Fin.val_sub]; omega
+              rw [hv, Nat.cast_sub (by omega)]; push_cast; ring
         obtain ⟨qm, hqm⟩ := h2
         refine ⟨ka - ke + qm, ?_⟩
         have hss : sgn * (sgn * ns.t a) = ns.t a := by rw [← mul_assoc, hsgn_sq, one_mul]
@@ -596,7 +670,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       rw [hqz, Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi]
       simp only [sgn]; split_ifs
       · simp
-      · simp [Real.cos_neg, Real.sin_neg]
+      · simp only [neg_one_mul, Real.cos_neg, Real.sin_neg, and_self]
     -- Sum of W r ≥ μ - b, and folded torque balance |s(W 2 - W 0) + c(W 1 - W 3)| ≤ √V + b!
     let c := Real.cos p; let s := Real.sin p
     have hc_ge_rt2 : 1 / (NearChecker.rt2UpQ : ℝ) ≤ c := by
@@ -604,11 +678,12 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         Real.strictAntiOn_cos.antitoneOn ⟨le_of_lt hp_pos, by linarith [Real.pi_pos]⟩
           ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩ hp_hi
       rw [Real.cos_pi_div_four] at hc_ge
-      have hrt : Real.sqrt 2 < (NearChecker.rt2UpQ : ℝ) := TrigBounds.sqrt_two_lt
+      have hrt : Real.sqrt 2 < (NearChecker.rt2UpQ : ℝ) := by
+        simpa [NearChecker.rt2UpQ] using TrigBounds.sqrt_two_lt
       have h1 : 1 / (NearChecker.rt2UpQ : ℝ) ≤ Real.sqrt 2 / 2 := by
         rw [div_le_div_iff₀ (by norm_num [NearChecker.rt2UpQ]) (by norm_num)]
-        nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-      linarith
+        nlinarith only [hrt, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
+      linarith only [hc_ge, h1]
     have hc_pos : 0 < c := lt_of_lt_of_le (by norm_num [NearChecker.rt2UpQ]) hc_ge_rt2
     have hs_pos : 0 < s := Real.sin_pos_of_pos_of_lt_pi hp_pos (by linarith [Real.pi_pos])
     have hs_le_c : s ≤ c := by
@@ -636,23 +711,24 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         have h0 := ns.hLS.heq e
         unfold Macrostate.torque at h0
         have huniv : (Finset.univ : Finset (Fin m)) = ns.B ∪ ns.E := by rw [ns.hE_def]; simp
-        have hd : Disjoint ns.B ns.E := by rw [ns.hE_def]; exact Finset.disjoint_compl_right
+        have hd : Disjoint ns.B ns.E := by rw [ns.hE_def]; exact disjoint_compl_right
         rw [huniv, Finset.sum_union hd] at h0
         have hneg : ∑ a ∈ ns.B, T.x a * T.P e a * Real.sin (T.θ e - T.θ a) =
             -(∑ a ∈ ns.B, T.x a * T.P e a * Real.sin (T.θ a - T.θ e)) := by
           rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun a _ => ?_
-          rw [← Real.sin_neg (T.θ a - T.θ e), show -(T.θ a - T.θ e) = T.θ e - T.θ a by ring]; ring
+          rw [show T.θ e - T.θ a = -(T.θ a - T.θ e) by ring, Real.sin_neg]; ring
         linarith
       -- Rewrite ∑_{a ∈ B} x_a P_{ea} sin(θ_a - θ_e) via hfold_trig and compare with t_a = 0!
       have hideal_sin : sgn * (s * (W 2 - W 0) + c * (W 1 - W 3)) =
           ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (sgn * Real.sin ((r.val : ℝ) * (Real.pi / 2) - p)) := by
         rw [Fin.sum_univ_four]
-        simp only [Fin.val_zero, Fin.val_one, Fin.val_two, Fin.val_mk, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat,
+        have h3v : ((3 : Fin 4).val : ℝ) = 3 := by norm_num
+        simp only [Fin.val_zero, Fin.val_one, Fin.val_two, h3v, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat,
           zero_mul, zero_sub, one_mul, Real.sin_neg, Real.sin_pi_div_two_sub]
-        have hs2 : Real.sin ((2 : ℝ) * (Real.pi / 2) - p) = s := by
+        have hs2 : Real.sin ((2 : ℝ) * (Real.pi / 2) - p) = Real.sin p := by
           rw [show (2 : ℝ) * (Real.pi / 2) - p = Real.pi - p by ring, Real.sin_pi_sub]
-        have hs3 : Real.sin ((3 : ℝ) * (Real.pi / 2) - p) = -c := by
-          rw [show (3 : ℝ) * (Real.pi / 2) - p = Real.pi + (Real.pi / 2 - p) by ring, Real.sin_add_pi, Real.sin_pi_div_two_sub]
+        have hs3 : Real.sin ((3 : ℝ) * (Real.pi / 2) - p) = -Real.cos p := by
+          rw [show (3 : ℝ) * (Real.pi / 2) - p = (Real.pi / 2 - p) + Real.pi by ring, Real.sin_add_pi, Real.sin_pi_div_two_sub]
         rw [hs2, hs3]; simp only [← Finset.sum_mul, W, c, s]; ring
       have hB_eq : ∑ a ∈ ns.B, T.x a * T.P e a * Real.sin (T.θ a - T.θ e) =
           ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (sgn * Real.sin ((r.val : ℝ) * (Real.pi / 2) + sgn * ns.t a - p)) := by
@@ -679,20 +755,26 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
                   rw [show ((r.val : ℝ) * (Real.pi / 2) - p) - ((r.val : ℝ) * (Real.pi / 2) + sgn * ns.t a - p) = -(sgn * ns.t a) by ring,
                       abs_neg, abs_mul, hsgn_abs, one_mul]
                 linarith
-              nlinarith [T.hx_nonneg a, T.hP_le_one e a, abs_nonneg (ns.t a)]
+              have hP1 : T.P e a * |Real.sin ((r.val : ℝ) * (Real.pi / 2) - p) - Real.sin ((r.val : ℝ) * (Real.pi / 2) + sgn * ns.t a - p)| ≤ 1 * |ns.t a| :=
+                mul_le_mul (T.hP_le_one e a) hlip (abs_nonneg _) zero_le_one
+              nlinarith only [hP1, T.hx_nonneg a]
           _ = ∑ a ∈ ns.B, T.x a * |ns.t a| := by
               rw [hsum_B]; exact (Equiv.ofBijective perm hperm_bij).sum_comp fun r => ∑ a ∈ Bg r, T.x a * |ns.t a|
       have hE_abs : |∑ e' ∈ ns.E, T.x e' * T.P e e' * Real.sin (T.θ e - T.θ e')| ≤ ns.b := by
         rw [ns.hb_def]
         refine le_trans (Finset.abs_sum_le_sum_abs _ _) (Finset.sum_le_sum fun e' _ => ?_)
         rw [abs_mul, abs_mul, abs_of_nonneg (T.hx_nonneg e'), abs_of_nonneg (T.hP_nonneg e e')]
-        nlinarith [T.hx_nonneg e', T.hP_le_one e e', Real.abs_sin_le_one (T.θ e - T.θ e')]
+        have hP1 : T.P e e' * |Real.sin (T.θ e - T.θ e')| ≤ 1 * 1 :=
+          mul_le_mul (T.hP_le_one e e') (Real.abs_sin_le_one _) (abs_nonneg _) zero_le_one
+        nlinarith only [hP1, T.hx_nonneg e']
       have h1 : |s * (W 2 - W 0) + c * (W 1 - W 3)| = |sgn * (s * (W 2 - W 0) + c * (W 1 - W 3))| := by
         rw [abs_mul, hsgn_abs, one_mul]
       rw [h1]
       have htri := abs_sub_abs_le_abs_sub (sgn * (s * (W 2 - W 0) + c * (W 1 - W 3))) (∑ a ∈ ns.B, T.x a * T.P e a * Real.sin (T.θ a - T.θ e))
+      have hdiff_E : |sgn * (s * (W 2 - W 0) + c * (W 1 - W 3)) - ∑ e' ∈ ns.E, T.x e' * T.P e e' * Real.sin (T.θ e - T.θ e')| ≤ Real.sqrt ns.V := by
+        rw [← hFe]; exact le_trans hdiff_sin hUt_le
       rw [hFe] at htri
-      linarith
+      linarith only [htri, hdiff_E, hE_abs]
     -- Verify op bounds: X (perm 0), X (perm 2) ≤ M_f; X (perm 1), X (perm 3) ≤ M_o; etc.!
     have hop_caps : ns.X (perm 0) ≤ (op.Mf : ℝ) ∧ ns.X (perm 2) ≤ (op.Mf : ℝ) ∧
         ns.X (perm 1) ≤ (op.Mo : ℝ) ∧ ns.X (perm 3) ≤ (op.Mo : ℝ) ∧
@@ -703,16 +785,22 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         le_min (by linarith [ns.hX_hi 0, ns.hX_hi 2]) (by linarith [ns.hX_sum, hcase_hi, hb_nn])
       have hsO : ns.X 1 + ns.X 3 ≤ min (2 * (np.M : ℝ)) ((1 - (cp.dLo : ℝ)) / 2) :=
         le_min (by linarith [ns.hX_hi 1, ns.hX_hi 3]) (by linarith [ns.hX_sum, hcase_lo, hb_nn])
+      have hme4 : me = 0 ∨ me = 1 ∨ me = 2 ∨ me = 3 := (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) me
+      have hb0 : ((0 : Fin 4) == 1 || (0 : Fin 4) == 3) = false := rfl
+      have hb1 : ((1 : Fin 4) == 1 || (1 : Fin 4) == 3) = true := rfl
+      have hb2 : ((2 : Fin 4) == 1 || (2 : Fin 4) == 3) = false := rfl
+      have hb3 : ((3 : Fin 4) == 1 || (3 : Fin 4) == 3) = true := rfl
       simp only [op, NearChecker.orientParams, isOrient1, perm]
-      fin_cases me <;> split_ifs <;>
-        simp only [Fin.reduceAdd, Fin.reduceSub, Bool.false_or, Bool.true_or, Bool.or_true,
-          Bool.not_true, Bool.not_false, ↓reduceIte, Rat.cast_min, Rat.cast_mul, Rat.cast_div,
+      rcases hme4 with rfl | rfl | rfl | rfl <;>
+        simp only [hb0, hb1, hb2, hb3, Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] <;>
+        split_ifs <;>
+        simp only [Fin.reduceAdd, Fin.reduceSub, Rat.cast_min, Rat.cast_mul, Rat.cast_div,
           Rat.cast_add, Rat.cast_sub, Rat.cast_ofNat, Rat.cast_one] <;>
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
         (first | exact hCaps.1 | exact hCaps.2.1 | exact hCaps.2.2.1 | exact hCaps.2.2.2.1 |
           exact hCaps.2.2.2.2.1 | exact hCaps.2.2.2.2.2.1 | exact hCaps.2.2.2.2.2.2.1 | exact hCaps.2.2.2.2.2.2.2 |
-          linarith [hCaps.2.2.2.2.1] | linarith [hCaps.2.2.2.2.2.1] | linarith [hCaps.2.2.2.2.2.2.1] | linarith [hCaps.2.2.2.2.2.2.2] |
-          linarith [hsE] | linarith [hsO])
+          linarith only [hCaps.2.2.2.2.1] | linarith only [hCaps.2.2.2.2.2.1] | linarith only [hCaps.2.2.2.2.2.2.1] | linarith only [hCaps.2.2.2.2.2.2.2] |
+          linarith only [hsE] | linarith only [hsO])
     -- Apply exact torque correction on (W 1, W 3) within [0, op.Mot]^2!
     let y : ℝ := (s / c) * (W 0 - W 2)
     have hdel_le : |y - (W 1 - W 3)| ≤ (Real.sqrt ns.V + ns.b) / c := by
@@ -724,10 +812,14 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       have h1 : (Real.sqrt ns.V + ns.b) / c ≤ (NearChecker.rt2UpQ : ℝ) * ((np.alpha : ℝ) + (np.beta : ℝ)) := by
         have hnum : Real.sqrt ns.V + ns.b ≤ (np.alpha : ℝ) + (np.beta : ℝ) := add_le_add hsqrtV_le_alpha ns.hb_le
         have hden : 1 / c ≤ (NearChecker.rt2UpQ : ℝ) := by
-          rw [div_le_iff₀ hc_pos]; have := mul_le_mul_of_nonneg_left hc_ge_rt2 (by norm_num [NearChecker.rt2UpQ] : (0 : ℝ) ≤ NearChecker.rt2UpQ)
-          field_simp at this; linarith
+          rw [div_le_iff₀ hc_pos]
+          have hrt_pos : (0 : ℝ) < (NearChecker.rt2UpQ : ℝ) := by norm_num [NearChecker.rt2UpQ]
+          have := mul_le_mul_of_nonneg_left hc_ge_rt2 (le_of_lt hrt_pos)
+          rw [mul_one_div, div_self (ne_of_gt hrt_pos)] at this
+          linarith only [this]
         have hnn : 0 ≤ Real.sqrt ns.V + ns.b := add_nonneg (Real.sqrt_nonneg _) (by rw [ns.hb_def]; exact Finset.sum_nonneg fun e' _ => T.hx_nonneg e')
-        rw [div_eq_mul_one_div]; nlinarith
+        rw [div_eq_mul_one_div, mul_comm (NearChecker.rt2UpQ : ℝ)]
+        exact mul_le_mul hnum hden (by positivity) (add_nonneg hSc.halpha_nn hSc.hbeta_nn)
       linarith [hSc.hetaTorq_bnd]
     have hMot_bounds : (op.Mo : ℝ) ≤ (op.Mot : ℝ) ∧ |y| ≤ (op.Mot : ℝ) := by
       have hMo_le_M : (op.Mo : ℝ) ≤ (np.M : ℝ) := by
@@ -744,7 +836,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         · have hy1 : |y| ≤ |W 0 - W 2| := by
             simp only [y, abs_mul, abs_of_pos (div_pos hs_pos hc_pos)]
             have hsc : s / c ≤ 1 := (div_le_one hc_pos).mpr hs_le_c
-            nlinarith [abs_nonneg (W 0 - W 2)]
+            nlinarith only [hsc, abs_nonneg (W 0 - W 2)]
           have hw02 : |W 0 - W 2| ≤ (op.Mf : ℝ) := by
             rw [abs_le]; constructor <;> linarith [hW_nn 0, hW_nn 2, hW_le_X 0, hW_le_X 2, hop_caps.1, hop_caps.2.1]
           linarith
@@ -764,7 +856,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     have hr_nn : 0 ≤ r := div_nonneg (abs_nonneg _) (le_of_lt hc_pos)
     have hrc_eq : r * c = |W 0 - W 2| := by simp only [r]; field_simp [ne_of_gt hc_pos]
     have hrs_eq : r * s = |W1' - W3'| := by
-      rw [hW13_y]; simp only [y, r, abs_mul, abs_of_pos (div_pos hs_pos hc_pos)]; field_simp [ne_of_gt hc_pos]; ring
+      rw [hW13_y]; simp only [y, r, abs_mul, abs_of_pos (div_pos hs_pos hc_pos)]; field_simp [ne_of_gt hc_pos]
     have hAB_q : (np.q : ℝ) ≤ A + B := by
       have hdiff : |(W1' + W3') - (W 1 + W 3)| ≤ |W1' - W 1| + |W3' - W 3| := by
         rw [show (W1' + W3') - (W 1 + W 3) = (W1' - W 1) + (W3' - W 3) by ring]; exact abs_add_le _ _
@@ -778,9 +870,9 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     have hr_top : r ≤ (op.rTop : ℝ) := by
       have hsq : r ^ 2 ≤ (op.rTop : ℝ) ^ 2 := by
         have hcs := Real.sin_sq_add_cos_sq p
-        have h1 : r ^ 2 = (r * c) ^ 2 + (r * s) ^ 2 := by nlinarith
+        have h1 : r ^ 2 = (r * c) ^ 2 + (r * s) ^ 2 := by dsimp only [c, s]; linear_combination -r ^ 2 * hcs
         have h2 : (r * c) ^ 2 + (r * s) ^ 2 ≤ (op.Mf : ℝ) ^ 2 + (op.Mot : ℝ) ^ 2 := by
-          nlinarith [mul_nonneg hr_nn (le_of_lt hc_pos), mul_nonneg hr_nn (le_of_lt hs_pos)]
+          nlinarith only [hrc_Mf, hrs_Mot, mul_nonneg hr_nn (le_of_lt hc_pos), mul_nonneg hr_nn (le_of_lt hs_pos)]
         have h3 : (op.Mf : ℝ) ^ 2 + (op.Mot : ℝ) ^ 2 ≤ (op.rTop : ℝ) ^ 2 := by
           simp only [op, NearChecker.orientParams]; split_ifs
           · simpa only [Rat.cast_min, Rat.cast_add] using hC.hrTop0
@@ -797,7 +889,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       have hsame_sign : r * (c + s) = |(W 0 - W 2) + (W1' - W3')| := by
         have h1 : (W 0 - W 2) + (W1' - W3') = (W 0 - W 2) * (1 + s / c) := by rw [hW13_y]; simp only [y]; ring
         rw [h1, abs_mul, abs_of_pos (by positivity : 0 < 1 + s / c)]
-        simp only [r]; field_simp [ne_of_gt hc_pos]; ring
+        simp only [r]; field_simp [ne_of_gt hc_pos]
       rw [hsame_sign]
       have hrew : (W 0 - W 2) + (W1' - W3') = ((W 0 + W 1) - (W 2 + W 3)) + (y - (W 1 - W 3)) := by rw [hW13_y]; ring
       rw [hrew]
@@ -816,11 +908,12 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       · rw [abs_of_nonneg (by linarith)]; linarith [hW_le_X 0, hW_nn 2]
       · rw [abs_of_neg (by linarith)]; linarith [hW_le_X 2, hW_nn 0]
     have hB_sum : B ≤ 1 - ns.X jmax - ns.X jopp + (np.etaTorq : ℝ) := by
+      have hme4 : me = 0 ∨ me = 1 ∨ me = 2 ∨ me = 3 := (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) me
       have hsum_j : ns.X jmax + ns.X jopp = ns.X (perm 0) + ns.X (perm 2) := by
-        simp only [jmax, jopp, perm]; fin_cases me <;> split_ifs <;> simp only [Fin.reduceAdd, Fin.reduceSub] <;> ring
+        simp only [jmax, jopp, perm]; rcases hme4 with rfl | rfl | rfl | rfl <;> split_ifs <;> simp only [Fin.reduceAdd, Fin.reduceSub] <;> ring
       have hsum4 : ns.X (perm 0) + ns.X (perm 2) + (ns.X (perm 1) + ns.X (perm 3)) ≤ 1 := by
         have hb_nn : 0 ≤ ns.b := by rw [ns.hb_def]; exact Finset.sum_nonneg fun e' _ => T.hx_nonneg e'
-        simp only [perm]; fin_cases me <;> split_ifs <;> simp only [Fin.reduceAdd, Fin.reduceSub] <;> linarith [ns.hX_sum]
+        simp only [perm]; rcases hme4 with rfl | rfl | rfl | rfl <;> split_ifs <;> simp only [Fin.reduceAdd, Fin.reduceSub] <;> linarith only [ns.hX_sum, hb_nn]
       have hB_W : B ≤ W 1 + W 3 + (np.etaTorq : ℝ) := by
         have : (W1' + W3') - (W 1 + W 3) ≤ |W1' - W 1| + |W3' - W 3| := by
           linarith [le_abs_self (W1' - W 1), le_abs_self (W3' - W 3)]
@@ -852,18 +945,18 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         (le_trans (add_le_add (hW_le_X 0) (hW_le_X 2)) hop_caps.2.2.2.2.1)
         (by rw [hrc_eq]; rcases le_total (W 2) (W 0) with h | h
             · rw [abs_of_nonneg (by linarith)]; linarith [hW_le_X 0, hop_caps.1]
-            · rw [abs_of_neg (by linarith)]; linarith [hW_le_X 2, hop_caps.2.1])
+            · rw [abs_of_nonpos (by linarith)]; linarith [hW_le_X 2, hop_caps.2.1])
         (by rw [hrs_eq, abs_le]; constructor <;> linarith)
         (by have : (W1' + W3') - (W 1 + W 3) ≤ (np.etaTorq : ℝ) := by
               linarith [le_abs_self (W1' - W 1), le_abs_self (W3' - W 3), hW13_l1, hdel_eta]
             linarith [hW_le_X 1, hW_le_X 3, hop_caps.2.2.2.2.2.1])
         (by rw [hrs_eq]; rcases le_total W3' W1' with h | h
             · rw [abs_of_nonneg (by linarith)]; linarith
-            · rw [abs_of_neg (by linarith)]; linarith)
+            · rw [abs_of_nonpos (by linarith)]; linarith)
         hAB_q (if !isOrient1 then strayTree0 else strayTree1)
         (np.h - np.alpha) NearChecker.pi4UpQ 0 op.rTop
         (by push_cast; rfl) (le_refl _) (by norm_num)
-        (by push_cast; exact hp_lo) (le_of_lt (lt_of_le_of_lt hp_hi TrigBounds.pi_div_four_lt))
+        (by push_cast; exact hp_lo) (le_of_lt (lt_of_le_of_lt hp_hi (by simpa [NearChecker.pi4UpQ] using TrigBounds.pi_div_four_lt)))
         (by push_cast; exact hr_nn) hr_top hst_chk
     -- Construct ideal folded vector ze = Re * Hr_vec / Hr (with ‖ze‖ = Re ≤ pMax)!
     let Re : ℝ := Real.sqrt (af ^ 2 * c ^ 2 + bf ^ 2 * s ^ 2)
@@ -874,8 +967,10 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       have hpMax_pos : 0 < pMax := lt_of_lt_of_le hC.ha_pos (le_max_left _ _)
       have h1 : af ≤ pMax := by simp only [af, pMax, op, NearChecker.orientParams]; split_ifs <;> [exact le_max_left _ _; exact le_max_right _ _]
       have h2 : bf ≤ pMax := by simp only [bf, pMax, op, NearChecker.orientParams]; split_ifs <;> [exact le_max_right _ _; exact le_max_left _ _]
-      have hcs := Real.sin_sq_add_cos_sq p
-      exact Real.sqrt_le_iff.mpr ⟨le_of_lt hpMax_pos, by nlinarith [sq_nonneg c, sq_nonneg s]⟩
+      have hcs : s ^ 2 + c ^ 2 = 1 := Real.sin_sq_add_cos_sq p
+      have haf2 : af ^ 2 ≤ pMax ^ 2 := by nlinarith only [h1, haf_pos]
+      have hbf2 : bf ^ 2 ≤ pMax ^ 2 := by nlinarith only [h2, hbf_pos]
+      exact Real.sqrt_le_iff.mpr ⟨le_of_lt hpMax_pos, by nlinarith only [haf2, hbf2, hcs, sq_nonneg c, sq_nonneg s]⟩
     let chi : ℝ := Re * (af * c * A) / Hr
     let psi : ℝ := Re * (bf * s * B) / Hr
     let ze : ℂ := (chi : ℂ) + (psi : ℂ) * Complex.I
@@ -891,29 +986,42 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     -- Unfold ze back to global frame fe:
     let rotFactor : ℂ := match me with | 0 => 1 | 1 => Complex.I | 2 => -1 | 3 => -Complex.I
     let fe : ℂ := rotFactor * (if 0 ≤ ve then ze else starRingEnd ℂ ze)
-    have hrot_norm : ‖rotFactor‖ = 1 := by fin_cases me <;> simp [rotFactor]
+    have hrot_norm : ‖rotFactor‖ = 1 := by
+      have hme4 : me = 0 ∨ me = 1 ∨ me = 2 ∨ me = 3 := (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) me
+      rcases hme4 with rfl | rfl | rfl | rfl <;> simp [rotFactor]
     have hfe_norm : ‖fe‖ ≤ pMax := by
       rw [show fe = rotFactor * _ from rfl, norm_mul, hrot_norm, one_mul]
       split_ifs <;> [rw [hze_norm]; rw [Complex.norm_conj, hze_norm]] <;> exact hRe_le_pMax
-    -- Verify ‖fe - fB p_a‖^2 = ‖ze - fMain af bf k ell0f ell1f r (sgn * t_a)‖^2 for a ∈ Bg (perm r)!
-    have hnorm_fold : ∀ (r : Fin 4), ∀ a ∈ Bg (perm r),
-        ‖fe - fB a‖ ^ 2 = ‖ze - NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t a)‖ ^ 2 := by
-      intro r a ha
-      have hja : ns.j a = perm r := (Finset.mem_filter.mp ha).2
-      have hfe_eq : fe - fB a = rotFactor * (if 0 ≤ ve then ze - NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t a)
-          else starRingEnd ℂ (ze - NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t a))) := by
+    -- Verify ‖fe - fB p_a‖^2 = ‖ze - fMain af bf k ell0f ell1f r (sgn * t_a)‖^2 for p_a ∈ Bg (perm r)!
+    have hnorm_fold : ∀ (r : Fin 4), ∀ pa ∈ Bg (perm r),
+        ‖fe - fB pa‖ ^ 2 = ‖ze - NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t pa)‖ ^ 2 := by
+      intro r pa ha
+      have hja : ns.j pa = perm r := (Finset.mem_filter.mp ha).2
+      have hfe_eq : fe - fB pa = rotFactor * (if 0 ≤ ve then ze - NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t pa)
+          else starRingEnd ℂ (ze - NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t pa))) := by
         simp only [fe, fB, hja]
-        have hf_match : NearMain.fMain a b k ell0 ell1 (perm r) (ns.t a) =
-            rotFactor * (if 0 ≤ ve then NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t a)
-              else starRingEnd ℂ (NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t a))) := by
+        have hf_match : NearMain.fMain a b k ell0 ell1 (perm r) (ns.t pa) =
+            rotFactor * (if 0 ≤ ve then NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t pa)
+              else starRingEnd ℂ (NearMain.fMain af bf k ell0f ell1f r (sgn * ns.t pa))) := by
+          have hme4 : me = 0 ∨ me = 1 ∨ me = 2 ∨ me = 3 := (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) me
+          have hr4 : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) r
+          have hb0 : ((0 : Fin 4) == 1 || (0 : Fin 4) == 3) = false := rfl
+          have hb1 : ((1 : Fin 4) == 1 || (1 : Fin 4) == 3) = true := rfl
+          have hb2 : ((2 : Fin 4) == 1 || (2 : Fin 4) == 3) = false := rfl
+          have hb3 : ((3 : Fin 4) == 1 || (3 : Fin 4) == 3) = true := rfl
           simp only [perm, sgn, af, bf, ell0f, ell1f, op, NearChecker.orientParams, isOrient1, rotFactor]
-          fin_cases me <;> fin_cases r <;> split_ifs <;>
-            simp only [Fin.reduceAdd, Fin.reduceSub, Bool.false_or, Bool.true_or, Bool.or_true,
-              Bool.not_true, Bool.not_false, ↓reduceIte, one_mul, neg_one_mul,
-              NearMain.fMain, NearMain.F0, NearMain.F1, map_neg, map_add, map_mul,
-              Complex.conj_ofReal, Complex.conj_I, neg_sq] <;> ring_nf <;>
-            simp only [Complex.I_sq] <;> ring
-        rw [hf_match]; split_ifs <;> rw [map_sub] <;> ring
+          rcases hme4 with rfl | rfl | rfl | rfl <;>
+            simp only [hb0, hb1, hb2, hb3, Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] <;>
+            rcases hr4 with rfl | rfl | rfl | rfl <;> split_ifs <;>
+            simp only [Fin.reduceAdd, Fin.reduceSub, one_mul, neg_one_mul,
+              NearMain.fMain, NearMain.F0, NearMain.F1] <;>
+            apply Complex.ext <;>
+            simp only [Complex.add_re, Complex.add_im,
+              Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
+              Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+              Complex.conj_re, Complex.conj_im] <;>
+            ring
+        rw [hf_match]; split_ifs <;> [ring; (rw [map_sub]; ring)]
       rw [hfe_eq, norm_mul, hrot_norm, one_mul]
       split_ifs <;> [rfl; rw [Complex.norm_conj]]
     -- Apply stray_edge_taylor_bound to EVERY a ∈ Bg (perm r), sum over B, and bound all 3 terms!
@@ -927,16 +1035,18 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
             ⟨by linarith [Real.pi_pos], by linarith⟩ (by linarith [hSc.halpha_nn])
         have h2 : Real.sin (2 * p) = 2 * s * c := Real.sin_two_mul p
         have hc_le1 : c ≤ 1 := Real.cos_le_one p
-        nlinarith [hs_pos]
+        nlinarith only [h1, h2, hc_le1, hs_pos]
       exact le_min (le_trans hsigL_le hsin_le1) (le_trans hsigL_le hsin_le2s)
     have hWe_ge_Cmin : Cmin ≤ We := by
       simp only [We]; rw [le_div_iff₀ hsigL_pos]
-      have : sigL ≤ 1 := le_trans hsigL_le_2s (min_le_left _ _)
-      nlinarith [hC.hCmin_pos]
+      have h1 : sigL ≤ 1 := le_trans hsigL_le_2s (min_le_left _ _)
+      nlinarith only [h1, hCmin_le_CL, hC.hCmin_pos]
     have hWese_ge : Cmin / 2 ≤ We * s := by
       simp only [We]; rw [div_mul_eq_mul_div, div_le_div_iff₀ (by norm_num) hsigL_pos]
-      have : sigL ≤ 2 * s := le_trans hsigL_le_2s (min_le_right _ _)
-      nlinarith [hC.hCmin_pos]
+      have h1 : sigL ≤ 2 * s := le_trans hsigL_le_2s (min_le_right _ _)
+      have h2 : Cmin * sigL ≤ CL * (2 * s) :=
+        mul_le_mul hCmin_le_CL h1 (le_of_lt hsigL_pos) (le_trans (le_of_lt hC.hCmin_pos) hCmin_le_CL)
+      linarith only [h2]
     have hsigL_le_abs : sigL ≤ |Real.sin (2 * ns.u e)| := by
       have h1 : 2 * (p - (np.alpha : ℝ)) ≤ 2 * |ns.u e| := by linarith [hdist_bnd.2]
       have h2 : 2 * |ns.u e| ≤ Real.pi / 2 := by
@@ -945,13 +1055,15 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       have h3 : Real.sin (2 * (p - (np.alpha : ℝ))) ≤ Real.sin (2 * |ns.u e|) :=
         Real.strictMonoOn_sin.monotoneOn
           ⟨by linarith [Real.pi_pos, hSc.h2a_lt_h, hSc.halpha_nn], by linarith [hSc.halpha_nn]⟩
-          ⟨by linarith [Real.pi_pos], h2⟩ h1
+          ⟨by linarith [Real.pi_pos, abs_nonneg (ns.u e)], h2⟩ h1
       have h4 : Real.sin (2 * |ns.u e|) = |Real.sin (2 * ns.u e)| := by
         rcases le_total 0 (ns.u e) with h | h
-        · rw [abs_of_nonneg h, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos]))]
-        · rw [abs_of_nonpos h, show 2 * -ns.u e = -(2 * ns.u e) by ring, Real.sin_neg]
+        · rw [abs_of_nonneg h] at h2 ⊢
+          rw [abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos, h2]))]
+        · rw [abs_of_nonpos h] at h2 ⊢
+          rw [show 2 * -ns.u e = -(2 * ns.u e) by ring, Real.sin_neg]
           have hnn : 0 ≤ -Real.sin (2 * ns.u e) := by
-            rw [← Real.sin_neg]; exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
+            rw [← Real.sin_neg]; exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos, h2])
           rw [abs_of_nonpos (by linarith)]
       linarith
     refine ⟨fe, We, s, hfe_norm, hWe_ge_Cmin, hs_pos, hWese_ge, ?_⟩
@@ -974,8 +1086,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       have hcos_sym : Real.cos (T.θ e - T.θ a) = Real.cos (T.θ a - T.θ e) := by
         rw [← Real.cos_neg]; congr 1; ring
       rw [hcos_sym, hct, hst, T.N_symm a e]; unfold Macrostate.N
-      have : sgn * sgn = 1 := hsgn_sq
-      nlinarith
+      ring
     rw [hsum_L]
     apply mul_le_mul_of_nonneg_left _ (T.hx_nonneg e)
     -- Apply stray_edge_taylor_bound term-by-term!
@@ -1000,7 +1111,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         simp only [af, bf, op, NearChecker.orientParams]; split_ifs <;> [rfl; exact max_comm _ _]
       dsimp only; rw [hpMax_f, heM, hkM]
       simp only [Kval, NearChecker.caseKval, pMax, Th, ell0, ell1, a, b, k]
-      simp only [Rat.cast_add, Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_neg, Rat.cast_max, Rat.cast_ofNat]
+      simp only [Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_neg, Rat.cast_max, Rat.cast_ofNat]
       ring
     -- Define L0 r and L'0 r:
     let L0 : Fin 4 → ℝ := fun r =>
@@ -1026,7 +1137,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         have htb : |sgn * ns.t a| ≤ Th := by
           rw [abs_mul, show |sgn| = 1 by simp only [sgn]; split_ifs <;> norm_num, one_mul]
           exact ns.ht_bound a (Finset.mem_filter.mp ha).1
-        have hst := stray_edge_taylor_bound haf_pos hbf_pos hSc.hk_pos (by linarith [hSc.hh_pos, hSc.halpha_nn])
+        have hst := stray_edge_taylor_bound (p := p) haf_pos hbf_pos hSc.hk_pos (by linarith [hSc.hh_pos, hSc.halpha_nn])
           hSc.h2Th2 hl0f_eq hl1f_eq hl0f_neg hl1f_neg hl0f_Th hl1f_Th (by rw [hze_norm, hpMax_f]; exact hRe_le_pMax) r (sgn * ns.t a) htb
         dsimp only at hst
         rw [hKval_f, hze_norm] at hst
@@ -1038,24 +1149,35 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         have hlin : L'0 r * (sgn * ns.t a) ≤ |L'0 r| * |ns.t a| := by
           calc L'0 r * (sgn * ns.t a) ≤ |L'0 r * (sgn * ns.t a)| := le_abs_self _
             _ = |L'0 r| * |ns.t a| := by rw [abs_mul, abs_mul, show |sgn| = 1 by simp only [sgn]; split_ifs <;> norm_num, one_mul]
-        have hL'0_eq : (match r with
-            | 0 => 2 * Real.sin p * (af ^ 2 + Re ^ 2 - 2) - 4 * af * ze.re * Real.sin p - 4 * (k / bf) * Real.cos p * ze.im
-            | 1 => -2 * Real.cos p * (bf ^ 2 + Re ^ 2 - 2) + 4 * bf * Real.cos p * ze.im + 4 * (k / af) * Real.sin p * ze.re
-            | 2 => -2 * Real.sin p * (af ^ 2 + Re ^ 2 - 2) - 4 * af * ze.re * Real.sin p - 4 * (k / bf) * Real.cos p * ze.im
-            | 3 => 2 * Real.cos p * (bf ^ 2 + Re ^ 2 - 2) + 4 * bf * Real.cos p * ze.im + 4 * (k / af) * Real.sin p * ze.re) = L'0 r := by
-          fin_cases r <;> simp only [L'0, ze, c, s, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
-            Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, add_zero, mul_one, zero_add]
-        rw [hL'0_eq, hsq] at hst; linarith
+        have hL'0_eq : ∀ r' : Fin 4, (match r' with
+            | 0 => 2 * Real.sin p * (af ^ 2 + Re ^ 2 - 2) - 4 * af * ze.re * Real.sin p - 4 * ((np.k : ℝ) / bf) * Real.cos p * ze.im
+            | 1 => -2 * Real.cos p * (bf ^ 2 + Re ^ 2 - 2) + 4 * bf * Real.cos p * ze.im + 4 * ((np.k : ℝ) / af) * Real.sin p * ze.re
+            | 2 => -2 * Real.sin p * (af ^ 2 + Re ^ 2 - 2) - 4 * af * ze.re * Real.sin p - 4 * ((np.k : ℝ) / bf) * Real.cos p * ze.im
+            | 3 => 2 * Real.cos p * (bf ^ 2 + Re ^ 2 - 2) + 4 * bf * Real.cos p * ze.im + 4 * ((np.k : ℝ) / af) * Real.sin p * ze.re) = L'0 r' := fun r' => by
+          rcases (by decide : ∀ x : Fin 4, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) r' with rfl | rfl | rfl | rfl <;>
+            simp only [L'0, ze, c, s, k, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+              Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, add_zero, mul_one, zero_add] <;>
+            ring
+        rw [hL'0_eq r, hsq] at hst
+        change _ ≤ _ at hst
+        linarith only [hst, hlin]
       have h2 := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin 4))) fun r _ =>
         Finset.sum_le_sum fun a ha => mul_le_mul_of_nonneg_left (h1 r a ha) (mul_nonneg (T.hx_nonneg a) (T.hP_nonneg e a))
-      simp_rw [mul_add, Finset.sum_add_distrib] at h2
+      have h2_rhs : ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (L0 r + |L'0 r| * |ns.t a| + Kval * (ns.t a) ^ 2) =
+          (∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * L0 r) +
+          (∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (|L'0 r| * |ns.t a|)) +
+          (∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (Kval * (ns.t a) ^ 2)) := by
+        simp_rw [mul_add, Finset.sum_add_distrib]
+      rw [h2_rhs] at h2
       have hp1 : ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * L0 r = ∑ r : Fin 4, W r * L0 r := by
         refine Finset.sum_congr rfl fun r _ => by rw [← Finset.sum_mul]
       have hp2 : ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (|L'0 r| * |ns.t a|) ≤
           ∑ r : Fin 4, |L'0 r| * ∑ a ∈ Bg (perm r), T.x a * |ns.t a| := by
         refine Finset.sum_le_sum fun r _ => ?_
         rw [Finset.mul_sum]; refine Finset.sum_le_sum fun a _ => ?_
-        nlinarith [T.hx_nonneg a, T.hP_le_one e a, abs_nonneg (L'0 r), abs_nonneg (ns.t a)]
+        have hP1 : T.x a * T.P e a ≤ T.x a := mul_le_of_le_one_right (T.hx_nonneg a) (T.hP_le_one e a)
+        have hmul := mul_le_mul_of_nonneg_right hP1 (mul_nonneg (abs_nonneg (L'0 r)) (abs_nonneg (ns.t a)))
+        linarith only [hmul]
       have hp3 : ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * T.P e a * (Kval * (ns.t a) ^ 2) ≤ Kval * ns.V := by
         have hK_nn : 0 ≤ Kval := by
           rw [← hKval_f]; have hpM : 0 < max af bf := lt_of_lt_of_le haf_pos (le_max_left _ _)
@@ -1066,8 +1188,10 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         rw [ns.hV_def, hsum_B, ← (Equiv.ofBijective perm hperm_bij).sum_comp fun r => ∑ a ∈ Bg r, T.x a * (ns.t a) ^ 2, Finset.mul_sum]
         refine Finset.sum_le_sum fun r _ => ?_
         rw [Finset.mul_sum]; refine Finset.sum_le_sum fun a _ => ?_
-        nlinarith [T.hx_nonneg a, T.hP_le_one e a, sq_nonneg (ns.t a)]
-      linarith
+        have hP1 : T.x a * T.P e a ≤ T.x a := mul_le_of_le_one_right (T.hx_nonneg a) (T.hP_le_one e a)
+        have hmul := mul_le_mul_of_nonneg_right hP1 (mul_nonneg hK_nn (sq_nonneg (ns.t a)))
+        linarith only [hmul]
+      linarith only [h2, hp1, hp2, hp3]
     -- Bound ∑ W r * L0 r = 2 G_ideal(W~, ze) + torque error!
     have hL0_vals : L0 0 = 2 * c * (Re ^ 2 + af ^ 2 - 2 * af * chi) ∧
         L0 1 = 2 * s * (Re ^ 2 + bf ^ 2 - 2 * bf * psi) ∧
@@ -1084,37 +1208,45 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       refine ⟨?_, ?_, ?_, ?_⟩
       · simp only [L0, Fin.val_zero, Nat.cast_zero, zero_mul, zero_sub, Real.cos_neg, NearMain.fMain, NearMain.F0,
           zero_pow (by norm_num : 2 ≠ 0), mul_zero, add_zero, c]
-        have := hnorm0 af 0; simp only [Complex.ofReal_zero, zero_mul, add_zero] at this; rw [this]; ring
+        rw [hnorm0 af 0]; ring
       · simp only [L0, Fin.val_one, Nat.cast_one, one_mul, Real.cos_pi_div_two_sub, NearMain.fMain, NearMain.F1,
           zero_pow (by norm_num : 2 ≠ 0), mul_zero, add_zero, s]
-        have := hnorm0 0 bf; simp only [Complex.ofReal_zero, zero_add] at this
-        rw [show Complex.I * (bf : ℂ) = (bf : ℂ) * Complex.I by ring, this]; ring
+        rw [show Complex.I * ((bf : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) = ((0 : ℝ) : ℂ) + (bf : ℂ) * Complex.I by push_cast; ring]
+        rw [hnorm0 0 bf]; ring
       · simp only [L0, Fin.val_two, Nat.cast_ofNat, NearMain.fMain, NearMain.F0,
           zero_pow (by norm_num : 2 ≠ 0), mul_zero, add_zero, c]
         rw [show (2 : ℝ) * (Real.pi / 2) - p = Real.pi - p by ring, Real.cos_pi_sub]
-        have := hnorm0 (-af) 0; simp only [Complex.ofReal_neg, Complex.ofReal_zero, zero_mul, add_zero] at this; rw [this]; ring
-      · simp only [L0, Fin.val_mk, Nat.cast_ofNat, NearMain.fMain, NearMain.F1,
+        rw [show -((af : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) = ((-af : ℝ) : ℂ) + ((0 : ℝ) : ℂ) * Complex.I by push_cast; ring]
+        rw [hnorm0 (-af) 0]; ring
+      · have h3v : ((3 : Fin 4).val : ℝ) = 3 := by norm_num
+        simp only [L0, h3v, NearMain.fMain, NearMain.F1,
           zero_pow (by norm_num : 2 ≠ 0), mul_zero, add_zero, s]
-        rw [show (3 : ℝ) * (Real.pi / 2) - p = Real.pi + (Real.pi / 2 - p) by ring, Real.cos_add_pi, Real.cos_pi_div_two_sub]
-        have := hnorm0 0 (-bf); simp only [Complex.ofReal_zero, Complex.ofReal_neg, zero_add] at this
-        rw [show -(Complex.I * (bf : ℂ)) = -(bf : ℂ) * Complex.I by ring, this]; ring
+        rw [show (3 : ℝ) * (Real.pi / 2) - p = (Real.pi / 2 - p) + Real.pi by ring, Real.cos_add_pi, Real.cos_pi_div_two_sub]
+        rw [show -(Complex.I * ((bf : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) = ((0 : ℝ) : ℂ) + ((-bf : ℝ) : ℂ) * Complex.I by push_cast; ring]
+        rw [hnorm0 0 (-bf)]; ring
     have hG_ideal : W 0 * L0 0 + W1' * L0 1 + W 2 * L0 2 + W3' * L0 3 ≤ -2 * (cp.gam : ℝ) * We ^ 2 * s ^ 2 := by
       have hRe2_eq : Re ^ 2 = af ^ 2 * c ^ 2 + bf ^ 2 * s ^ 2 := Real.sq_sqrt (by positivity)
       have hHr2_eq : Hr ^ 2 = af ^ 2 * c ^ 2 * A ^ 2 + bf ^ 2 * s ^ 2 * B ^ 2 := Real.sq_sqrt (by positivity)
-      have hcs := Real.sin_sq_add_cos_sq p
+      have hcs : s ^ 2 + c ^ 2 = 1 := Real.sin_sq_add_cos_sq p
       -- Exact algebraic miracle: c(W0 - W2)(Re^2 + af^2) + s(W1' - W3')(Re^2 + bf^2) = ((W0 - W2)/c) * 2 Re^2!
       have hid : W 0 * L0 0 + W1' * L0 1 + W 2 * L0 2 + W3' * L0 3 =
           4 * ((W 0 - W 2) / c) * Re ^ 2 - 4 * Re * Hr := by
         rw [hL0_vals.1, hL0_vals.2.1, hL0_vals.2.2.1, hL0_vals.2.2.2]
         have h1 : 2 * c * (W 0 - W 2) * (Re ^ 2 + af ^ 2) + 2 * s * (W1' - W3') * (Re ^ 2 + bf ^ 2) =
             4 * ((W 0 - W 2) / c) * Re ^ 2 := by
-          rw [hW13_y]; simp only [y]; field_simp [ne_of_gt hc_pos]; linear_combination 2 * (W 0 - W 2) * (Re ^ 2 * hcs + hRe2_eq)
+          rw [hW13_y]; simp only [y]; field_simp [ne_of_gt hc_pos]; linear_combination 2 * (W 0 - W 2) * (Re ^ 2 * hcs - hRe2_eq)
         have h2 : -4 * af * c * (W 0 + W 2) * chi - 4 * bf * s * (W1' + W3') * psi = -4 * Re * Hr := by
-          simp only [chi, psi, A, B]; field_simp [ne_of_gt hHr_pos]; linear_combination -4 * Re * hHr2_eq
+          have hnum : -4 * af * c * A * (Re * (af * c * A)) - 4 * bf * s * B * (Re * (bf * s * B)) = -4 * Re * Hr ^ 2 := by
+            linear_combination 4 * Re * hHr2_eq
+          change -4 * af * c * A * chi - 4 * bf * s * B * psi = -4 * Re * Hr
+          simp only [chi, psi]
+          rw [show -4 * af * c * A * (Re * (af * c * A) / Hr) - 4 * bf * s * B * (Re * (bf * s * B) / Hr) =
+              (-4 * af * c * A * (Re * (af * c * A)) - 4 * bf * s * B * (Re * (bf * s * B))) / Hr by ring, hnum]
+          field_simp [ne_of_gt hHr_pos]
         linarith
       rw [hid]
       have h1 : (W 0 - W 2) / c ≤ r := by simp only [r]; exact div_le_div_of_nonneg_right (le_abs_self _) (le_of_lt hc_pos)
-      have h2 : 4 * ((W 0 - W 2) / c) * Re ^ 2 - 4 * Re * Hr ≤ -4 * Re * (Hr - r * Re) := by nlinarith [sq_nonneg Re]
+      have h2 : 4 * ((W 0 - W 2) / c) * Re ^ 2 - 4 * Re * Hr ≤ -4 * Re * (Hr - r * Re) := by nlinarith only [h1, sq_nonneg Re]
       have h3 : -4 * Re * (Hr - r * Re) ≤ -2 * (cp.gam : ℝ) * We ^ 2 * s ^ 2 := by
         simp only [We]
         have h4 : (cp.gam : ℝ) / (2 * Re) * (CL / sigL) ^ 2 * s ^ 2 ≤ Hr - r * Re := by linarith [hHr_ge]
@@ -1149,12 +1281,15 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     have hcpsi_le : c * psi ≤ Re * (bf / af) * RL * s := by
       -- c * psi = (bf / af) * (B / A) * s * chi ≤ (bf / af) * RL * s * Re!
       have hrel : c * psi = (bf / af) * (B / A) * s * chi := by
-        simp only [chi, psi]; field_simp [ne_of_gt haf_pos, ne_of_gt hA_pos, ne_of_gt hHr_pos]; ring
+        simp only [chi, psi]; field_simp [ne_of_gt haf_pos, ne_of_gt hA_pos, ne_of_gt hHr_pos]
+        rw [mul_div_cancel_right₀ _ (ne_of_gt hA_pos)]
       rw [hrel]
       have h1 : B / A ≤ RL := hBA_le_RL
       have h2 : 0 ≤ (bf / af) * s := by positivity
       have h3 : 0 ≤ B / A := div_nonneg (add_nonneg hW1'_nn hW3'_nn) (le_of_lt hA_pos)
-      nlinarith
+      have h4 : (B / A) * chi ≤ RL * Re := mul_le_mul h1 hchi_le_Re hchi_nn (le_trans h3 h1)
+      have h5 := mul_le_mul_of_nonneg_left h4 h2
+      linarith only [h5]
     have hpsi_le_zL : psi ≤ zL := by
       have h1 : psi ≤ Re * (bf / af) * RL * s / c := (le_div_iff₀ hc_pos).mpr (by linarith)
       exact le_trans (le_min hpsi_le_Re h1) hzL_ge
@@ -1166,7 +1301,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         have h1 : |2 * s * (Re ^ 2 + bf ^ 2 - 2 * bf * psi)| ≤ 2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi) := by
           rw [abs_mul, abs_of_pos (by linarith : 0 < 2 * s)]
           apply mul_le_mul_of_nonneg_left _ (by linarith)
-          rw [abs_le]; constructor <;> nlinarith [sq_nonneg (Re - bf), hpsi_le_Re, hbf_pos]
+          rw [abs_le]; constructor <;> nlinarith only [sq_nonneg (Re - bf), hpsi_le_Re, hpsi_nn, hbf_pos]
         have h3 : |-2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)| = 2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi) := by
           rw [show -2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi) = -(2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) by ring,
               abs_neg, abs_of_nonneg (by positivity)]
@@ -1180,27 +1315,32 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
             _ = |W3' - W 3| * |L0 3| := by rw [abs_mul, abs_sub_comm]
         have hm1 : |L0 1| ≤ 2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi) := le_trans (le_max_left _ _) hmax_L
         have hm3 : |L0 3| ≤ 2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi) := le_trans (le_max_right _ _) hmax_L
-        nlinarith [abs_nonneg (W1' - W 1), abs_nonneg (W3' - W 3)]
+        nlinarith only [h1, h3, hm1, hm3, abs_nonneg (W1' - W 1), abs_nonneg (W3' - W 3)]
       rw [hW13_l1] at hlin
       have hV_term : (Real.sqrt ns.V / c) * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) ≤
           2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c * s * Real.sqrt ns.V := by
-        have hnum : Re ^ 2 + bf ^ 2 + 2 * bf * psi ≤ Re ^ 2 + bf ^ 2 + 2 * bf * zL := by nlinarith
+        have hnum : Re ^ 2 + bf ^ 2 + 2 * bf * psi ≤ Re ^ 2 + bf ^ 2 + 2 * bf * zL := by nlinarith only [hpsi_le_zL, hbf_pos]
         have h1 : 0 ≤ Real.sqrt ns.V / c * (2 * s) := by positivity
         have h2 : (Real.sqrt ns.V / c) * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * zL)) =
             2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c * s * Real.sqrt ns.V := by ring
-        nlinarith
+        nlinarith only [hnum, h1, h2]
       have hb_term : (ns.b / c) * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) ≤
           8 * (NearChecker.rt2UpQ : ℝ) * pMax ^ 2 * s * ns.b := by
         have hbf_le : bf ≤ pMax := by simp only [bf, pMax, op, NearChecker.orientParams]; split_ifs <;> [exact le_max_right _ _; exact le_max_left _ _]
-        have h1 : Re ^ 2 + bf ^ 2 + 2 * bf * psi ≤ 4 * pMax ^ 2 := by nlinarith [hRe_le_pMax, hpsi_le_Re]
+        have h1 : Re ^ 2 + bf ^ 2 + 2 * bf * psi ≤ 4 * pMax ^ 2 := by nlinarith only [hRe_le_pMax, hbf_le, hpsi_le_Re, hRe_pos, hbf_pos, hpsi_nn]
         have h2 : 1 / c ≤ (NearChecker.rt2UpQ : ℝ) := by
           rw [div_le_iff₀ hc_pos]
-          have := mul_le_mul_of_nonneg_left hc_ge_rt2 (by norm_num [NearChecker.rt2UpQ] : (0 : ℝ) ≤ NearChecker.rt2UpQ)
-          field_simp at this; linarith
+          have hrt_pos : (0 : ℝ) < (NearChecker.rt2UpQ : ℝ) := by norm_num [NearChecker.rt2UpQ]
+          have := mul_le_mul_of_nonneg_left hc_ge_rt2 (le_of_lt hrt_pos)
+          rw [mul_one_div, div_self (ne_of_gt hrt_pos)] at this
+          linarith only [this]
         have hb_nn : 0 ≤ ns.b := by rw [ns.hb_def]; exact Finset.sum_nonneg fun e' _ => T.hx_nonneg e'
         have h3 : (ns.b / c) * (2 * s * (4 * pMax ^ 2)) = (1 / c) * (8 * pMax ^ 2 * s * ns.b) := by ring
         have h4 : 0 ≤ 8 * pMax ^ 2 * s * ns.b := by positivity
-        nlinarith [div_nonneg hb_nn (le_of_lt hc_pos)]
+        have h5 : (ns.b / c) * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) ≤ (ns.b / c) * (2 * s * (4 * pMax ^ 2)) := by
+          have hbc : 0 ≤ (ns.b / c) * (2 * s) := mul_nonneg (div_nonneg hb_nn (le_of_lt hc_pos)) (by linarith only [hs_pos])
+          nlinarith only [h1, hbc]
+        nlinarith only [h2, h3, h4, h5]
       have hsplit : (Real.sqrt ns.V + ns.b) / c * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) =
           (Real.sqrt ns.V / c) * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) +
           (ns.b / c) * (2 * s * (Re ^ 2 + bf ^ 2 + 2 * bf * psi)) := by ring
@@ -1209,83 +1349,105 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     -- Bound |L'0 r| + Ctorq ≤ CL * s for ALL r : Fin 4!
     have hL'0_le : ∀ r : Fin 4, |L'0 r| + 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c * s ≤ CL * s := by
       have hRe2_eq : Re ^ 2 = af ^ 2 * c ^ 2 + bf ^ 2 * s ^ 2 := Real.sq_sqrt (by positivity)
-      have hcs := Real.sin_sq_add_cos_sq p
-      have heven_id : af ^ 2 + Re ^ 2 - 2 = (af ^ 2 - bf ^ 2) * c ^ 2 := by linear_combination hRe2_eq - hpyth_f + (af ^ 2 - bf ^ 2) * (-hcs) + bf ^ 2 * hcs
-      have hodd_id : bf ^ 2 + Re ^ 2 - 2 = (bf ^ 2 - af ^ 2) * s ^ 2 := by linear_combination hRe2_eq - hpyth_f + af ^ 2 * hcs
-      have hc2_le1 : c ^ 2 ≤ 1 := by nlinarith [Real.cos_le_one p, Real.neg_one_le_cos p]
+      have hcs : s ^ 2 + c ^ 2 = 1 := Real.sin_sq_add_cos_sq p
+      have heven_id : af ^ 2 + Re ^ 2 - 2 = (af ^ 2 - bf ^ 2) * c ^ 2 := by
+        linear_combination hRe2_eq + hpyth_f + bf ^ 2 * hcs
+      have hodd_id : bf ^ 2 + Re ^ 2 - 2 = (bf ^ 2 - af ^ 2) * s ^ 2 := by
+        linear_combination hRe2_eq + hpyth_f + af ^ 2 * hcs
+      have hk_pos : 0 < k := hSc.hk_pos
+      have hc2_le1 : c ^ 2 ≤ 1 := by nlinarith only [Real.cos_le_one p, Real.neg_one_le_cos p]
       have hc_le1 : c ≤ 1 := Real.cos_le_one p
+      have hr4 : ∀ r : Fin 4, r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by decide
       intro r
-      fin_cases r
+      rcases hr4 r with rfl | rfl | rfl | rfl
       · -- r = 0
         have habs : |L'0 0| ≤ (2 * (|af ^ 2 - bf ^ 2| + 2 * af * Re) + 4 * (k / bf) * (Re * (bf / af) * RL)) * s := by
           simp only [L'0, heven_id]
           have h1 : |2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2)| ≤ 2 * |af ^ 2 - bf ^ 2| * s := by
             rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hs_pos, abs_of_nonneg (sq_nonneg c)]
-            nlinarith [abs_nonneg (af ^ 2 - bf ^ 2)]
+            have ha := mul_le_mul_of_nonneg_left hc2_le1 (mul_nonneg (by linarith only [hs_pos] : 0 ≤ 2 * s) (abs_nonneg (af ^ 2 - bf ^ 2)))
+            linarith only [ha]
           have h2 : |4 * af * chi * s| ≤ 4 * af * Re * s := by
-            rw [abs_of_nonneg (by positivity)]; nlinarith [haf_pos, hs_pos]
+            rw [abs_of_nonneg (by positivity)]; nlinarith only [hchi_le_Re, mul_nonneg (by linarith only [haf_pos] : 0 ≤ 4 * af) (le_of_lt hs_pos)]
           have h3 : |4 * (k / bf) * c * psi| ≤ 4 * (k / bf) * (Re * (bf / af) * RL) * s := by
             rw [abs_of_nonneg (by positivity)]; have hk0 : 0 ≤ 4 * (k / bf) := by positivity
-            nlinarith [hcpsi_le]
-          calc |2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2) - 4 * af * chi * s - 4 * (k / bf) * c * psi|
-              ≤ |2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2) - 4 * af * chi * s| + |4 * (k / bf) * c * psi| := abs_sub _ _
-            _ ≤ |2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2)| + |4 * af * chi * s| + |4 * (k / bf) * c * psi| := by linarith [abs_sub _ _]
-            _ ≤ _ := by linarith
-        nlinarith [hCeven_le]
+            nlinarith only [hcpsi_le, hk0]
+          have htri1 := abs_sub (2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2) - 4 * af * chi * s) (4 * (k / bf) * c * psi)
+          have htri2 := abs_sub (2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2)) (4 * af * chi * s)
+          linarith only [htri1, htri2, h1, h2, h3]
+        have hct_le : 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c ≤ 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / cL :=
+          div_le_div_of_nonneg_left (by positivity) hcL_pos hcL_le_c
+        have hct_s := mul_le_mul_of_nonneg_right hct_le (le_of_lt hs_pos)
+        have hCe_s := mul_le_mul_of_nonneg_right hCeven_le (le_of_lt hs_pos)
+        linarith only [habs, hct_s, hCe_s]
       · -- r = 1
         have habs : |L'0 1| ≤ (2 * (|bf ^ 2 - af ^ 2| * s + 2 * bf * (Re * (bf / af) * RL)) + 4 * (k / af) * Re) * s := by
           simp only [L'0, hodd_id]
           have h1 : |-2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2)| ≤ 2 * |bf ^ 2 - af ^ 2| * s * s := by
             rw [abs_mul, abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hc_pos, abs_of_nonneg (sq_nonneg s)]
-            nlinarith [abs_nonneg (bf ^ 2 - af ^ 2), sq_nonneg s]
+            have ha := mul_le_mul_of_nonneg_right hc_le1 (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (mul_nonneg (abs_nonneg (bf ^ 2 - af ^ 2)) (sq_nonneg s)))
+            linarith only [ha]
           have h2 : |4 * bf * c * psi| ≤ 4 * bf * (Re * (bf / af) * RL) * s := by
-            rw [abs_of_nonneg (by positivity)]; nlinarith [hbf_pos, hcpsi_le]
+            rw [abs_of_nonneg (by positivity)]; nlinarith only [hbf_pos, hcpsi_le]
           have h3 : |4 * (k / af) * s * chi| ≤ 4 * (k / af) * Re * s := by
             rw [abs_of_nonneg (by positivity)]; have hk1 : 0 ≤ 4 * (k / af) * s := by positivity
-            nlinarith [hchi_le_Re]
-          calc |-2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2) + 4 * bf * c * psi + 4 * (k / af) * s * chi|
-              ≤ |-2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2) + 4 * bf * c * psi| + |4 * (k / af) * s * chi| := abs_add_le _ _
-            _ ≤ |-2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2)| + |4 * bf * c * psi| + |4 * (k / af) * s * chi| := by linarith [abs_add_le _ _]
-            _ ≤ _ := by linarith
-        nlinarith [hCodd_le]
+            nlinarith only [hchi_le_Re, hk1]
+          have htri1 := abs_add_le (-2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2) + 4 * bf * c * psi) (4 * (k / af) * s * chi)
+          have htri2 := abs_add_le (-2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2)) (4 * bf * c * psi)
+          linarith only [htri1, htri2, h1, h2, h3]
+        have hct_le : 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c ≤ 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / cL :=
+          div_le_div_of_nonneg_left (by positivity) hcL_pos hcL_le_c
+        have hct_s := mul_le_mul_of_nonneg_right hct_le (le_of_lt hs_pos)
+        have hCo_s := mul_le_mul_of_nonneg_right hCodd_le (le_of_lt hs_pos)
+        linarith only [habs, hct_s, hCo_s]
       · -- r = 2
         have habs : |L'0 2| ≤ (2 * (|af ^ 2 - bf ^ 2| + 2 * af * Re) + 4 * (k / bf) * (Re * (bf / af) * RL)) * s := by
           simp only [L'0, heven_id]
           have h1 : |-2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2)| ≤ 2 * |af ^ 2 - bf ^ 2| * s := by
             rw [abs_mul, abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hs_pos, abs_of_nonneg (sq_nonneg c)]
-            nlinarith [abs_nonneg (af ^ 2 - bf ^ 2)]
-          have h2 : |4 * af * chi * s| ≤ 4 * af * Re * s := by rw [abs_of_nonneg (by positivity)]; nlinarith [haf_pos, hs_pos]
+            have ha := mul_le_mul_of_nonneg_left hc2_le1 (mul_nonneg (by linarith only [hs_pos] : 0 ≤ 2 * s) (abs_nonneg (af ^ 2 - bf ^ 2)))
+            linarith only [ha]
+          have h2 : |4 * af * chi * s| ≤ 4 * af * Re * s := by
+            rw [abs_of_nonneg (by positivity)]; nlinarith only [hchi_le_Re, mul_nonneg (by linarith only [haf_pos] : 0 ≤ 4 * af) (le_of_lt hs_pos)]
           have h3 : |4 * (k / bf) * c * psi| ≤ 4 * (k / bf) * (Re * (bf / af) * RL) * s := by
             rw [abs_of_nonneg (by positivity)]; have hk0 : 0 ≤ 4 * (k / bf) := by positivity
-            nlinarith [hcpsi_le]
-          calc |-2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2) - 4 * af * chi * s - 4 * (k / bf) * c * psi|
-              ≤ |-2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2) - 4 * af * chi * s| + |4 * (k / bf) * c * psi| := abs_sub _ _
-            _ ≤ |-2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2)| + |4 * af * chi * s| + |4 * (k / bf) * c * psi| := by linarith [abs_sub _ _]
-            _ ≤ _ := by linarith
-        nlinarith [hCeven_le]
+            nlinarith only [hcpsi_le, hk0]
+          have htri1 := abs_sub (-2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2) - 4 * af * chi * s) (4 * (k / bf) * c * psi)
+          have htri2 := abs_sub (-2 * s * ((af ^ 2 - bf ^ 2) * c ^ 2)) (4 * af * chi * s)
+          linarith only [htri1, htri2, h1, h2, h3]
+        have hct_le : 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c ≤ 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / cL :=
+          div_le_div_of_nonneg_left (by positivity) hcL_pos hcL_le_c
+        have hct_s := mul_le_mul_of_nonneg_right hct_le (le_of_lt hs_pos)
+        have hCe_s := mul_le_mul_of_nonneg_right hCeven_le (le_of_lt hs_pos)
+        linarith only [habs, hct_s, hCe_s]
       · -- r = 3
         have habs : |L'0 3| ≤ (2 * (|bf ^ 2 - af ^ 2| * s + 2 * bf * (Re * (bf / af) * RL)) + 4 * (k / af) * Re) * s := by
           simp only [L'0, hodd_id]
           have h1 : |2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2)| ≤ 2 * |bf ^ 2 - af ^ 2| * s * s := by
             rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hc_pos, abs_of_nonneg (sq_nonneg s)]
-            nlinarith [abs_nonneg (bf ^ 2 - af ^ 2), sq_nonneg s]
+            have ha := mul_le_mul_of_nonneg_right hc_le1 (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (mul_nonneg (abs_nonneg (bf ^ 2 - af ^ 2)) (sq_nonneg s)))
+            linarith only [ha]
           have h2 : |4 * bf * c * psi| ≤ 4 * bf * (Re * (bf / af) * RL) * s := by
-            rw [abs_of_nonneg (by positivity)]; nlinarith [hbf_pos, hcpsi_le]
+            rw [abs_of_nonneg (by positivity)]; nlinarith only [hbf_pos, hcpsi_le]
           have h3 : |4 * (k / af) * s * chi| ≤ 4 * (k / af) * Re * s := by
             rw [abs_of_nonneg (by positivity)]; have hk1 : 0 ≤ 4 * (k / af) * s := by positivity
-            nlinarith [hchi_le_Re]
-          calc |2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2) + 4 * bf * c * psi + 4 * (k / af) * s * chi|
-              ≤ |2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2) + 4 * bf * c * psi| + |4 * (k / af) * s * chi| := abs_add_le _ _
-            _ ≤ |2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2)| + |4 * bf * c * psi| + |4 * (k / af) * s * chi| := by linarith [abs_add_le _ _]
-            _ ≤ _ := by linarith
-        nlinarith [hCodd_le]
+            nlinarith only [hchi_le_Re, hk1]
+          have htri1 := abs_add_le (2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2) + 4 * bf * c * psi) (4 * (k / af) * s * chi)
+          have htri2 := abs_add_le (2 * c * ((bf ^ 2 - af ^ 2) * s ^ 2)) (4 * bf * c * psi)
+          linarith only [htri1, htri2, h1, h2, h3]
+        have hct_le : 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c ≤ 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / cL :=
+          div_le_div_of_nonneg_left (by positivity) hcL_pos hcL_le_c
+        have hct_s := mul_le_mul_of_nonneg_right hct_le (le_of_lt hs_pos)
+        have hCo_s := mul_le_mul_of_nonneg_right hCodd_le (le_of_lt hs_pos)
+        linarith only [habs, hct_s, hCo_s]
     -- Combine htay_sum, hG_ideal, htorq_L0, hL'0_le!
     have hL0_split : ∑ r : Fin 4, W r * L0 r =
         (W 0 * L0 0 + W1' * L0 1 + W 2 * L0 2 + W3' * L0 3) + ((W 1 - W1') * L0 1 + (W 3 - W3') * L0 3) := by
       rw [Fin.sum_univ_four]; ring
     have hUt_sum : ∑ r : Fin 4, ∑ a ∈ Bg (perm r), T.x a * |ns.t a| ≤ Real.sqrt ns.V := by
-      rw [← hsum_B (fun a => T.x a * |ns.t a|)] at hUt_le
-      rwa [(Equiv.ofBijective perm hperm_bij).sum_comp fun r => ∑ a ∈ Bg r, T.x a * |ns.t a|]
+      rw [hsum_B (fun a => T.x a * |ns.t a|),
+          ← (Equiv.ofBijective perm hperm_bij).sum_comp fun r => ∑ a ∈ Bg r, T.x a * |ns.t a|] at hUt_le
+      exact hUt_le
     have hderiv_comb : (∑ r : Fin 4, |L'0 r| * ∑ a ∈ Bg (perm r), T.x a * |ns.t a|) +
         2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c * s * Real.sqrt ns.V ≤ CL * s * Real.sqrt ns.V := by
       have h1 : ∑ r : Fin 4, |L'0 r| * ∑ a ∈ Bg (perm r), T.x a * |ns.t a| ≤
@@ -1295,13 +1457,13 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
         exact mul_le_mul_of_nonneg_right (by linarith [hL'0_le r]) hnn
       have h2 : 0 ≤ CL * s - 2 * (Re ^ 2 + bf ^ 2 + 2 * bf * zL) / c * s := by
         linarith [hL'0_le 0, abs_nonneg (L'0 0)]
-      nlinarith
+      nlinarith only [h1, h2, hUt_sum]
     have hCL_We : CL * s * Real.sqrt ns.V ≤ We * s * |Real.sin (2 * ns.u e)| * Real.sqrt ns.V := by
       have h1 : CL ≤ We * |Real.sin (2 * ns.u e)| := by
         simp only [We]; rw [div_mul_eq_mul_div, le_div_iff₀ hsigL_pos]
-        nlinarith [hC.hCmin_pos, hCmin_le_CL, hsigL_le_abs]
+        nlinarith only [hC.hCmin_pos, hCmin_le_CL, hsigL_le_abs]
       have h2 : 0 ≤ s * Real.sqrt ns.V := mul_nonneg (le_of_lt hs_pos) (Real.sqrt_nonneg _)
-      nlinarith
+      nlinarith only [h1, h2]
     linarith
   -- Step 3: Assemble global trial vector f : Fin m → ℂ and apply AM-GM Absorption!
   let f : Fin m → ℂ := fun p => if hp : p ∈ ns.E then (hstray_exists p hp).choose else fB p
@@ -1329,7 +1491,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
       (∑ e ∈ ns.E, ∑ e' ∈ ns.E, T.N e e' * Real.cos (T.θ e - T.θ e') * ‖f e - f e'‖ ^ 2) := by
     unfold Macrostate.hessQ
     have huniv : (Finset.univ : Finset (Fin m)) = ns.B ∪ ns.E := by rw [ns.hE_def]; simp
-    have hd : Disjoint ns.B ns.E := by rw [ns.hE_def]; exact Finset.disjoint_compl_right
+    have hd : Disjoint ns.B ns.E := by rw [ns.hE_def]; exact disjoint_compl_right
     have hfB_eq : ∀ p ∈ ns.B, f p = fB p := fun p hp => by
       have hne : p ∉ ns.E := by rw [ns.hE_def, Finset.mem_compl]; exact not_not.mpr hp
       simp [f, hne]
@@ -1356,11 +1518,12 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
           refine Finset.sum_le_sum fun e he => Finset.sum_le_sum fun e' he' => ?_
           have hnorm : ‖f e - f e'‖ ^ 2 ≤ 4 * pMax ^ 2 := by
             have h1 : ‖f e - f e'‖ ≤ 2 * pMax := le_trans (norm_sub_le _ _) (by linarith [hfE_norm e he, hfE_norm e' he'])
-            nlinarith [norm_nonneg (f e - f e')]
+            nlinarith only [h1, norm_nonneg (f e - f e'), hpMax_nn]
           have hcos := Real.cos_le_one (T.θ e - T.θ e')
           have hN1 := T.N_nonneg e e'; have hN2 := T.N_le_mul e e'
-          nlinarith [sq_nonneg ‖f e - f e'‖]
-      _ = 4 * pMax ^ 2 * ns.b ^ 2 := by rw [ns.hb_def]; simp_rw [← Finset.sum_mul, ← Finset.mul_sum]; ring
+          have h3 : T.N e e' * Real.cos (T.θ e - T.θ e') ≤ T.x e * T.x e' := by nlinarith only [hcos, hN1, hN2]
+          nlinarith only [h3, hnorm, sq_nonneg ‖f e - f e'‖, mul_nonneg (T.hx_nonneg e) (T.hx_nonneg e')]
+      _ = 4 * pMax ^ 2 * ns.b ^ 2 := by rw [ns.hb_def]; simp_rw [← Finset.sum_mul, ← Finset.mul_sum, ← Finset.sum_mul]; ring
   -- Define J = ∑_{e ∈ E} x_e W_e^2 s_e^2 and bound b, ∑ x_e s_e, and Cauchy-Schwarz cross term!
   let J : ℝ := ∑ e ∈ ns.E, T.x e * (We e) ^ 2 * (se e) ^ 2
   have hJ_nn : 0 ≤ J := Finset.sum_nonneg fun e _ => by positivity [T.hx_nonneg e]
@@ -1371,17 +1534,21 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     rw [Finset.mul_sum, Finset.sum_div]
     refine Finset.sum_le_sum fun e he => ?_
     have h1 := hWese_ge e he
-    have h2 : Cmin ^ 2 / 4 ≤ (We e) ^ 2 * (se e) ^ 2 := by nlinarith [hC.hCmin_pos]
+    have h2 : Cmin ^ 2 / 4 ≤ (We e) ^ 2 * (se e) ^ 2 := by nlinarith only [h1, hC.hCmin_pos]
     have hx := T.hx_nonneg e
-    nlinarith
+    nlinarith only [h2, hx]
   have hse_J : ∑ e ∈ ns.E, T.x e * se e ≤ 2 * J / Cmin ^ 2 := by
     rw [le_div_iff₀ (sq_pos_of_pos hC.hCmin_pos)]
     simp only [J, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_le_sum fun e he => ?_
     have h1 := hWe_ge e he; have h2 := hWese_ge e he; have h3 := hse_pos e he
-    have h4 : Cmin ^ 2 * se e ≤ 2 * (We e) ^ 2 * (se e) ^ 2 := by nlinarith [hC.hCmin_pos]
+    have h4 : Cmin ^ 2 * se e ≤ 2 * (We e) ^ 2 * (se e) ^ 2 := by
+      have ha : Cmin * (Cmin / 2) ≤ We e * (We e * se e) :=
+        mul_le_mul h1 h2 (by linarith only [hC.hCmin_pos]) (le_trans (le_of_lt hC.hCmin_pos) h1)
+      have hb := mul_le_mul_of_nonneg_right ha (le_of_lt h3)
+      linarith only [hb]
     have hx := T.hx_nonneg e
-    nlinarith
+    nlinarith only [h4, hx]
   have hcross : ∑ e ∈ ns.E, T.x e * (We e * se e * |Real.sin (2 * ns.u e)|) ≤ Real.sqrt ((np.Sstar : ℝ) * J) := by
     have hcs := Finset.sum_mul_sq_le_sq_mul_sq ns.E
       (fun e => Real.sqrt (T.x e) * (We e * se e)) (fun e => Real.sqrt (T.x e) * |Real.sin (2 * ns.u e)|)
@@ -1401,7 +1568,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
             Finset.sum_le_univ_sum_of_nonneg fun p => mul_nonneg (T.hx_nonneg p) (sq_nonneg _)
         _ ≤ (np.Sstar : ℝ) := ns.hsin2_sum
     rw [h1, h2] at hcs
-    have hsq : (∑ e ∈ ns.E, T.x e * (We e * se e * |Real.sin (2 * ns.u e)|)) ^ 2 ≤ (np.Sstar : ℝ) * J := by nlinarith
+    have hsq : (∑ e ∈ ns.E, T.x e * (We e * se e * |Real.sin (2 * ns.u e)|)) ^ 2 ≤ (np.Sstar : ℝ) * J := by nlinarith only [hcs, h3, hJ_nn]
     exact (Real.le_sqrt (Finset.sum_nonneg fun e he => mul_nonneg (T.hx_nonneg e)
       (mul_nonneg (mul_nonneg (le_trans (le_of_lt hC.hCmin_pos) (hWe_ge e he)) (le_of_lt (hse_pos e he))) (abs_nonneg _)))
       (mul_nonneg (le_of_lt hSc.hSstar_pos) hJ_nn)).mpr hsq
@@ -1438,17 +1605,18 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
     have hb_sq_J : 4 * pMax ^ 2 * ns.b ^ 2 ≤ 16 * pMax ^ 2 * (np.beta : ℝ) / Cmin ^ 2 * J := by
       have h1 : ns.b ≤ 4 * J / Cmin ^ 2 := by
         rw [le_div_iff₀ (sq_pos_of_pos hC.hCmin_pos)]; linarith
-      have h2 : ns.b ^ 2 ≤ (np.beta : ℝ) * (4 * J / Cmin ^ 2) := by nlinarith [ns.hb_le]
+      have h2 : ns.b ^ 2 ≤ (np.beta : ℝ) * (4 * J / Cmin ^ 2) := by nlinarith only [h1, ns.hb_le, hb_nn]
       have : 4 * pMax ^ 2 * ((np.beta : ℝ) * (4 * J / Cmin ^ 2)) = 16 * pMax ^ 2 * (np.beta : ℝ) / Cmin ^ 2 * J := by ring
-      nlinarith [sq_nonneg pMax]
+      nlinarith only [h2, this, sq_nonneg pMax]
     have hse_b_J : 8 * (NearChecker.rt2UpQ : ℝ) * pMax ^ 2 * ns.b * (∑ e ∈ ns.E, T.x e * se e) ≤
         16 * pMax ^ 2 * (NearChecker.rt2UpQ : ℝ) * (np.beta : ℝ) / Cmin ^ 2 * J := by
       have h1 : 8 * (NearChecker.rt2UpQ : ℝ) * pMax ^ 2 * ns.b * (∑ e ∈ ns.E, T.x e * se e) ≤
           8 * (NearChecker.rt2UpQ : ℝ) * pMax ^ 2 * (np.beta : ℝ) * (2 * J / Cmin ^ 2) := by
+        have hrt_nn : (0 : ℝ) ≤ (NearChecker.rt2UpQ : ℝ) := by norm_num [NearChecker.rt2UpQ]
         have hpos : 0 ≤ 8 * (NearChecker.rt2UpQ : ℝ) * pMax ^ 2 := by positivity
         have hse_nn : 0 ≤ ∑ e ∈ ns.E, T.x e * se e := Finset.sum_nonneg fun e he => mul_nonneg (T.hx_nonneg e) (le_of_lt (hse_pos e he))
         have hnb := mul_le_mul ns.hb_le hse_J hse_nn hSc.hbeta_nn
-        nlinarith
+        nlinarith only [hpos, hnb]
       have h2 : 8 * (NearChecker.rt2UpQ : ℝ) * pMax ^ 2 * (np.beta : ℝ) * (2 * J / Cmin ^ 2) =
           16 * pMax ^ 2 * (NearChecker.rt2UpQ : ℝ) * (np.beta : ℝ) / Cmin ^ 2 * J := by ring
       linarith
@@ -1462,7 +1630,7 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
           have hTh_nn : 0 ≤ Th := by linarith [hSc.hh_pos, hSc.halpha_nn]
           positivity
         exact this
-      nlinarith [ns.hb_le]
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ns.hb_le hK_nn) hV_nn
     have hcomb : 16 * pMax ^ 2 * (NearChecker.rt2UpQ : ℝ) * (np.beta : ℝ) / Cmin ^ 2 * J +
         16 * pMax ^ 2 * (np.beta : ℝ) / Cmin ^ 2 * J =
         16 * pMax ^ 2 * ((NearChecker.rt2UpQ : ℝ) + 1) * (np.beta : ℝ) / Cmin ^ 2 * J := by ring
@@ -1471,20 +1639,25 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
   let Bp : ℝ := cB - Kval * (np.beta : ℝ) - 16 * (cp.dCoeff : ℝ)
   let Ep : ℝ := 2 * (cp.gam : ℝ) - 16 * pMax ^ 2 * ((NearChecker.rt2UpQ : ℝ) + 1) * (np.beta : ℝ) / Cmin ^ 2 -
       16 * (cp.dCoeff : ℝ) / Cmin ^ 2
+  have hBp_pos : 0 < Bp := by dsimp only [Bp, cB, Kval]; exact hC.hBp_pos
+  have hEp_pos : 0 < Ep := by dsimp only [Ep, pMax, Cmin, a, b]; exact hC.hEp_pos
+  have hAbsorb : (np.Sstar : ℝ) ≤ 4 * Bp * Ep := by
+    dsimp only [Bp, Ep, cB, Kval, pMax, Cmin, a, b]; exact hC.hAbsorb
   have hAMGM : Real.sqrt ((np.Sstar : ℝ) * ns.V * J) ≤ Bp * ns.V + Ep * J := by
     have h1 : 0 ≤ (Real.sqrt (Bp * ns.V) - Real.sqrt (Ep * J)) ^ 2 := sq_nonneg _
     have h2 : 2 * Real.sqrt (Bp * ns.V * (Ep * J)) ≤ Bp * ns.V + Ep * J := by
-      rw [Real.sqrt_mul (mul_nonneg (le_of_lt hC.hBp_pos) hV_nn)]
-      have s1 := Real.sq_sqrt (mul_nonneg (le_of_lt hC.hBp_pos) hV_nn)
-      have s2 := Real.sq_sqrt (mul_nonneg (le_of_lt hC.hEp_pos) hJ_nn)
-      nlinarith
+      rw [Real.sqrt_mul (mul_nonneg (le_of_lt hBp_pos) hV_nn)]
+      have s1 := Real.sq_sqrt (mul_nonneg (le_of_lt hBp_pos) hV_nn)
+      have s2 := Real.sq_sqrt (mul_nonneg (le_of_lt hEp_pos) hJ_nn)
+      nlinarith only [h1, s1, s2]
     have h3 : (np.Sstar : ℝ) * ns.V * J ≤ 4 * (Bp * ns.V * (Ep * J)) := by
       have : 4 * (Bp * ns.V * (Ep * J)) = (4 * Bp * Ep) * (ns.V * J) := by ring
-      rw [this]; have := mul_le_mul_of_nonneg_right hC.hAbsorb (mul_nonneg hV_nn hJ_nn)
+      rw [this]; have := mul_le_mul_of_nonneg_right hAbsorb (mul_nonneg hV_nn hJ_nn)
       linarith
     have h4 : Real.sqrt ((np.Sstar : ℝ) * ns.V * J) ≤ 2 * Real.sqrt (Bp * ns.V * (Ep * J)) := by
+      have hsqrt4 : Real.sqrt 4 = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       rw [show 2 * Real.sqrt (Bp * ns.V * (Ep * J)) = Real.sqrt (4 * (Bp * ns.V * (Ep * J))) by
-        rw [Real.sqrt_mul (by norm_num), show Real.sqrt 4 = 2 by norm_num]]
+        rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), hsqrt4]]
       exact Real.sqrt_le_sqrt h3
     linarith
   have h4b_le : 4 * ns.b ≤ 16 * J / Cmin ^ 2 := by
@@ -1496,12 +1669,12 @@ theorem near_case_impossible {m : ℕ} {np : NearChecker.NearParams} {cp : NearC
           (Bp * ns.V + Ep * J) = -(cp.dCoeff : ℝ) * (16 * ns.V + 16 * J / Cmin ^ 2) := by
         simp only [Bp, Ep]; ring
       linarith
-    nlinarith [hC.hdCoeff_pos]
+    nlinarith only [h1, h4b_le, hC.hdCoeff_pos]
   have hQ_strict : T.hessQ f < 0 := by
     have h1 : -(cp.dCoeff : ℝ) * (16 * ns.V + 4 * ns.b) ≤ -(cp.dCoeff : ℝ) * T.D4 := by
-      nlinarith [hC.hdCoeff_pos, ns.hD4_le_16V_4b]
-    have h2 : -(cp.dCoeff : ℝ) * T.D4 < 0 := by nlinarith [hC.hdCoeff_pos, ns.hD4_pos]
-    linarith
+      nlinarith only [hC.hdCoeff_pos, ns.hD4_le_16V_4b]
+    have h2 : -(cp.dCoeff : ℝ) * T.D4 < 0 := by nlinarith only [hC.hdCoeff_pos, ns.hD4_pos]
+    linarith only [hQ_neg, h1, h2]
   linarith [ns.hLS.hhess f]
 
 /-- Top-level 2-Case Near-Region Contradiction Theorem:

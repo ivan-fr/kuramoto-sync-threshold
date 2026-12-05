@@ -3,7 +3,7 @@ import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic
 
 /-!
@@ -222,21 +222,21 @@ private lemma deriv_kuramotoSlice {n : ℕ} (G : SimpleGraph (Fin n)) [Decidable
         (fun s => ∑ b : Fin n, if G.Adj a b then 1 - Real.cos (θ a + s * v a - (θ b + s * v b)) else 0)
         (∑ b : Fin n, if G.Adj a b then Real.sin (θ a - θ b + t * (v a - v b)) * (v a - v b) else 0) t := by
     intro a _
-    refine HasDerivAt.sum fun b _ => ?_
+    refine HasDerivAt.fun_sum fun b _ => ?_
     by_cases hab : G.Adj a b
     · simp only [hab, ↓reduceIte]
       have harg : HasDerivAt (fun s => θ a + s * v a - (θ b + s * v b)) (v a - v b) t := by
-        have h1 := (hasDerivAt_const t (θ a)).add ((hasDerivAt_id t).mul_const (v a))
-        have h2 := (hasDerivAt_const t (θ b)).add ((hasDerivAt_id t).mul_const (v b))
-        convert h1.sub h2 using 1; simp
-      have hcos := (Real.hasDerivAt_cos (θ a + t * v a - (θ b + t * v b))).comp t harg
+        have h1 := (hasDerivAt_const t (θ a)).add ((hasDerivAt_id' t).mul_const (v a))
+        have h2 := (hasDerivAt_const t (θ b)).add ((hasDerivAt_id' t).mul_const (v b))
+        convert h1.sub h2 using 1; ring
+      have hcos := harg.cos
       have hsub := (hasDerivAt_const t (1 : ℝ)).sub hcos
       convert hsub using 1
       have heq : θ a + t * v a - (θ b + t * v b) = θ a - θ b + t * (v a - v b) := by ring
       rw [heq]; ring
     · simp only [hab, ↓reduceIte]
       exact hasDerivAt_const t (0 : ℝ)
-  simpa using HasDerivAt.sum houter
+  exact HasDerivAt.fun_sum houter
 
 private lemma deriv2_kuramotoSlice {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (θ v : Fin n → ℝ) (t : ℝ) :
@@ -251,16 +251,16 @@ private lemma deriv2_kuramotoSlice {n : ℕ} (G : SimpleGraph (Fin n)) [Decidabl
         (fun s => ∑ b : Fin n, if G.Adj a b then Real.sin (θ a - θ b + s * (v a - v b)) * (v a - v b) else 0)
         (∑ b : Fin n, if G.Adj a b then Real.cos (θ a - θ b + t * (v a - v b)) * (v a - v b) ^ 2 else 0) t := by
     intro a _
-    refine HasDerivAt.sum fun b _ => ?_
+    refine HasDerivAt.fun_sum fun b _ => ?_
     by_cases hab : G.Adj a b
     · simp only [hab, ↓reduceIte]
       have harg : HasDerivAt (fun s => θ a - θ b + s * (v a - v b)) (v a - v b) t := by
-        simpa using (hasDerivAt_const t (θ a - θ b)).add ((hasDerivAt_id t).mul_const (v a - v b))
-      have hsin := (Real.hasDerivAt_sin (θ a - θ b + t * (v a - v b))).comp t harg
+        convert (hasDerivAt_const t (θ a - θ b)).add ((hasDerivAt_id' t).mul_const (v a - v b)) using 1; ring
+      have hsin := harg.sin
       convert hsin.mul_const (v a - v b) using 1; ring
     · simp only [hab, ↓reduceIte]
       exact hasDerivAt_const t (0 : ℝ)
-  simpa using HasDerivAt.sum houter
+  exact HasDerivAt.fun_sum houter
 
 private lemma second_deriv_nonneg_of_local_min {f f' f'' : ℝ → ℝ}
     (hf : ∀ t, HasDerivAt f (f' t) t)
@@ -270,45 +270,56 @@ private lemma second_deriv_nonneg_of_local_min {f f' f'' : ℝ → ℝ}
     f' 0 = 0 ∧ 0 ≤ f'' 0 := by
   obtain ⟨δ, hδpos, hmin⟩ := hmin
   have hloc : IsLocalMin f 0 := by
-    rw [IsLocalMin, Filter.eventually_iff_exists_mem]
+    rw [IsLocalMin, IsMinFilter, Filter.eventually_iff_exists_mem]
     refine ⟨Metric.ball 0 δ, Metric.ball_mem_nhds 0 hδpos, fun t ht => ?_⟩
     rw [Metric.mem_ball, Real.dist_eq, sub_zero] at ht
     exact hmin t ht
   have hf'0 : f' 0 = 0 := hloc.hasDerivAt_eq_zero (hf 0)
   refine ⟨hf'0, ?_⟩
   by_contra hneg
-  push_neg at hneg
-  -- Since f'' is continuous and f'' 0 < 0, there exists η ∈ (0, δ) with f'' t < 0 on [0, η]
-  have hev : ∀ᶠ t in nhds (0 : ℝ), f'' t < 0 := hcont.continuousAt.eventually (gt_mem_nhds hneg)
+  push Not at hneg
+  -- Since f'' is continuous and f'' 0 < 0, set c = -f'' 0 / 2 > 0 so f'' t ≤ -c on [0, η]!
+  let c : ℝ := -f'' 0 / 2
+  have hc_eq : c = -f'' 0 / 2 := rfl
+  have hc_pos : 0 < c := by linarith
+  have hev : ∀ᶠ t in nhds (0 : ℝ), f'' t < -c := hcont.continuousAt.eventually (gt_mem_nhds (by linarith))
   rw [Metric.eventually_nhds_iff] at hev
   obtain ⟨r, hrpos, hr⟩ := hev
   let η : ℝ := min (δ / 2) (r / 2)
   have hηpos : 0 < η := lt_min (half_pos hδpos) (half_pos hrpos)
   have hη_lt_δ : η < δ := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδpos)
   have hη_lt_r : η < r := lt_of_le_of_lt (min_le_right _ _) (half_lt_self hrpos)
-  have hf''_neg : ∀ t ∈ Set.Icc (0 : ℝ) η, f'' t < 0 := by
+  have hf''_le : ∀ t ∈ Set.Icc (0 : ℝ) η, f'' t ≤ -c := by
     intro t ht
-    apply hr
+    apply le_of_lt; apply hr
     rw [Real.dist_eq, sub_zero, abs_of_nonneg ht.1]
     exact lt_of_le_of_lt ht.2 hη_lt_r
-  -- f' is strictly antitone on [0, η]
-  have hf'_anti : StrictAntiOn f' (Set.Icc 0 η) := by
-    apply strictAntiOn_of_deriv_neg (convex_Icc 0 η)
-    · exact fun t _ => (hf' t).continuousAt.continuousWithinAt
+  -- g(t) = f'(t) + c*t has derivative f''(t) + c ≤ 0 on [0, η], so g is antitone!
+  have hg_anti : AntitoneOn (fun t => f' t + c * t) (Set.Icc 0 η) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc 0 η)
+    · exact fun t _ => ((hf' t).continuousAt.add (continuousAt_const.mul continuousAt_id)).continuousWithinAt
+    · exact fun t _ => ((hf' t).add ((hasDerivAt_id' t).const_mul c)).differentiableAt.differentiableWithinAt
     · intro t ht
-      rw [(hf' t).deriv]
-      exact hf''_neg t ⟨le_of_lt ht.1, le_of_lt ht.2⟩
-  -- Hence f' t < 0 for all t ∈ (0, η], so f is strictly antitone on [0, η]
-  have hf_anti : StrictAntiOn f (Set.Icc 0 η) := by
-    apply strictAntiOn_of_deriv_neg (convex_Icc 0 η)
-    · exact fun t _ => (hf t).continuousAt.continuousWithinAt
+      have hd : HasDerivAt (fun s => f' s + c * s) (f'' t + c) t := by
+        convert (hf' t).add ((hasDerivAt_id' t).const_mul c) using 1; ring
+      rw [hd.deriv]
+      linarith [hf''_le t (interior_subset ht)]
+  -- h(t) = f(t) + (c/2)*t^2 has derivative f'(t) + c*t ≤ g(0) = 0 on [0, η], so h is antitone!
+  have hh_anti : AntitoneOn (fun t => f t + (c / 2) * t ^ 2) (Set.Icc 0 η) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc 0 η)
+    · exact fun t _ => ((hf t).continuousAt.add (continuousAt_const.mul (continuousAt_id.pow 2))).continuousWithinAt
+    · exact fun t _ => ((hf t).add (((hasDerivAt_pow 2 t).const_mul (c / 2)))).differentiableAt.differentiableWithinAt
     · intro t ht
-      rw [(hf t).deriv]
-      have := hf'_anti ⟨le_refl 0, le_of_lt hηpos⟩ ⟨le_of_lt ht.1, le_of_lt ht.2⟩ ht.1
+      have hd : HasDerivAt (fun s => f s + (c / 2) * s ^ 2) (f' t + c * t) t := by
+        convert (hf t).add ((hasDerivAt_pow 2 t).const_mul (c / 2)) using 1; ring
+      rw [hd.deriv]
+      have ht' := interior_subset ht
+      have := hg_anti ⟨le_refl 0, le_of_lt hηpos⟩ ht' ht'.1
       linarith
-  have hlt : f η < f 0 := hf_anti ⟨le_refl 0, le_of_lt hηpos⟩ ⟨le_of_lt hηpos, le_refl η⟩ hηpos
+  have hle : f η + (c / 2) * η ^ 2 ≤ f 0 + (c / 2) * 0 ^ 2 :=
+    hh_anti ⟨le_refl 0, le_of_lt hηpos⟩ ⟨le_of_lt hηpos, le_refl η⟩ (le_of_lt hηpos)
   have hge : f 0 ≤ f η := hmin η (by rw [abs_of_pos hηpos]; exact hη_lt_δ)
-  linarith
+  nlinarith [sq_pos_of_pos hηpos]
 
 /-- Exact reduction: every local minimum `θ` of `kuramotoEnergy G` on a graph `G` with
 `(G.degree v + 1) ≥ u * n` induces a `LinearlyStable u` macrostate `graphMacrostate hn G θ`. -/
@@ -340,9 +351,21 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
       (deriv_kuramotoSlice G θ v)
       (deriv2_kuramotoSlice G θ v)
       (by
+        have hsum_cont : ∀ {ι : Type} (s : Finset ι) (g : ι → ℝ → ℝ),
+            (∀ i ∈ s, Continuous (g i)) → Continuous (fun t => ∑ i ∈ s, g i t) := by
+          intro ι s
+          classical
+          induction s using Finset.induction_on with
+          | empty => intro g _; simp [continuous_const]
+          | insert a s ha ih =>
+            intro g hg
+            have hrew : (fun t => ∑ i ∈ insert a s, g i t) = fun t => g a t + ∑ i ∈ s, g i t := by
+              ext t; exact Finset.sum_insert ha
+            rw [hrew]
+            exact (hg a (Finset.mem_insert_self a s)).add (ih g fun i hi => hg i (Finset.mem_insert_of_mem hi))
         apply continuous_const.mul
-        apply continuous_finset_sum; intro a _
-        apply continuous_finset_sum; intro b _
+        refine hsum_cont Finset.univ (fun a t => ∑ b ∈ Finset.univ, if G.Adj a b then Real.cos (θ a - θ b + t * (v a - v b)) * (v a - v b) ^ 2 else 0) fun a _ =>
+          hsum_cont Finset.univ (fun b t => if G.Adj a b then Real.cos (θ a - θ b + t * (v a - v b)) * (v a - v b) ^ 2 else 0) fun b _ => ?_
         by_cases hab : G.Adj a b
         · simp only [hab, ↓reduceIte]; fun_prop
         · simp only [hab, ↓reduceIte]; exact continuous_const)
@@ -354,7 +377,7 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
         rw [abs_mul]
         have hva : |v a| < Mv := by
           have hle : |v a| ≤ ∑ b : Fin n, |v b| :=
-            Finset.single_le_sum (fun b _ => abs_nonneg _) (Finset.mem_univ a)
+            Finset.single_le_sum (f := fun b => |v b|) (fun b _ => abs_nonneg _) (Finset.mem_univ a)
           linarith
         have h1 : |t| * |v a| ≤ |t| * Mv :=
           mul_le_mul_of_nonneg_left (le_of_lt hva) (abs_nonneg t)
@@ -409,7 +432,7 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
             (if a = b then (1 : ℝ) else 0) + (if G.Adj a b then (1 : ℝ) else 0) := by
           intro b
           by_cases heq : a = b
-          · subst heq; simp [G.loopless a]
+          · subst heq; simp
           · simp [heq]
         simp_rw [hpart, Finset.sum_add_distrib]
         have h1 : (∑ b : Fin n, if a = b then (1 : ℝ) else 0) = 1 := by simp
@@ -422,9 +445,9 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
     exact hdeg a
   · -- Equilibrium: torque a = 0
     intro a
-    have h1 := (hslice (Pi.single a 1)).1
+    have h1 := (hslice (Pi.single (M := fun _ => ℝ) a 1)).1
     rw [hsym_sin] at h1
-    have hsingle : (∑ c : Fin n, (Pi.single a (1 : ℝ) c) *
+    have hsingle : (∑ c : Fin n, (Pi.single (M := fun _ => ℝ) a (1 : ℝ) c) *
         ∑ b : Fin n, if G.Adj c b then Real.sin (θ c - θ b) else 0) =
         ∑ b : Fin n, if G.Adj a b then Real.sin (θ a - θ b) else 0 := by
       rw [Finset.sum_eq_single a]
@@ -440,25 +463,25 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun b _ => ?_
       by_cases heq : a = b
-      · subst heq; simp [G.loopless a]
+      · subst heq; simp
       · by_cases hab : G.Adj a b <;> simp [heq, hab]
     rw [heq_sum, hsin0, mul_zero]
   · -- Microscopic stability: 0 ≤ diagC a
     intro a
-    have h2 := (hslice (Pi.single a 1)).2
+    have h2 := (hslice (Pi.single (M := fun _ => ℝ) a 1)).2
     have hquad : (∑ c : Fin n, ∑ b : Fin n,
-        if G.Adj c b then Real.cos (θ c - θ b) * (Pi.single a (1 : ℝ) c - Pi.single a (1 : ℝ) b) ^ 2 else 0) =
+        if G.Adj c b then Real.cos (θ c - θ b) * (Pi.single (M := fun _ => ℝ) a (1 : ℝ) c - Pi.single (M := fun _ => ℝ) a (1 : ℝ) b) ^ 2 else 0) =
         2 * ∑ b : Fin n, if G.Adj a b then Real.cos (θ a - θ b) else 0 := by
       have hterm : ∀ c b : Fin n,
-          (if G.Adj c b then Real.cos (θ c - θ b) * (Pi.single a (1 : ℝ) c - Pi.single a (1 : ℝ) b) ^ 2 else 0) =
+          (if G.Adj c b then Real.cos (θ c - θ b) * (Pi.single (M := fun _ => ℝ) a (1 : ℝ) c - Pi.single (M := fun _ => ℝ) a (1 : ℝ) b) ^ 2 else 0) =
           (if c = a ∧ G.Adj a b then Real.cos (θ a - θ b) else 0) +
           (if b = a ∧ G.Adj c a then Real.cos (θ c - θ a) else 0) := by
         intro c b
         by_cases hca : c = a <;> by_cases hba : b = a
-        · subst hca; subst hba; simp [G.loopless a]
+        · subst hca; subst hba; simp
         · subst hca; simp [Pi.single_eq_of_ne hba]
         · subst hba; simp [Pi.single_eq_of_ne hca]
-        · simp [Pi.single_eq_of_ne hca, Pi.single_eq_of_ne hba]
+        · simp [hca, hba, Pi.single_eq_of_ne hca, Pi.single_eq_of_ne hba]
       simp_rw [hterm, Finset.sum_add_distrib]
       have s1 : (∑ c : Fin n, ∑ b : Fin n, if c = a ∧ G.Adj a b then Real.cos (θ a - θ b) else 0) =
           ∑ b : Fin n, if G.Adj a b then Real.cos (θ a - θ b) else 0 := by
@@ -489,7 +512,7 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
           (1 / n : ℝ) * ((if a = b then (1 : ℝ) else 0) + if G.Adj a b then Real.cos (θ a - θ b) else 0) := by
         intro b
         by_cases heq : a = b
-        · subst heq; simp [G.loopless a]
+        · subst heq; simp
         · by_cases hab : G.Adj a b <;> simp [heq, hab]
       simp_rw [hpart, ← Finset.mul_sum, Finset.sum_add_distrib]
       have h1 : (∑ b : Fin n, if a = b then (1 : ℝ) else 0) = 1 := by simp
@@ -515,7 +538,7 @@ theorem graph_local_min_to_macrostate {n : ℕ} (hn : 1 ≤ n)
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun b _ => ?_
       by_cases heq : a = b
-      · subst heq; simp [G.loopless a]
+      · subst heq; simp
       · by_cases hab : G.Adj a b <;> simp [heq, hab] <;> ring
     rw [heq_q]
     exact mul_nonneg (sq_nonneg _) (by linarith)

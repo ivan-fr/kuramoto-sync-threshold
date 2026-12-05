@@ -25,20 +25,18 @@ lemma exists_rotate_rho1_nonneg (T : Macrostate m) :
   by_cases h0 : T.rho 1 = 0
   · refine ⟨0, ?_⟩
     rw [Macrostate.rotate_rho, h0, mul_zero, norm_zero, Complex.ofReal_zero]
-  · refine ⟨-(Complex.arg (T.rho 1)), ?_⟩
+  · set α0 : ℝ := Complex.arg (T.rho 1)
+    refine ⟨-α0, ?_⟩
     rw [Macrostate.rotate_rho]
-    have hpol := Complex.norm_mul_exp_arg_mul_I (T.rho 1)
-    rw [← hpol]
-    have hexp : Complex.exp (Complex.I * ((1 : ℤ) : ℝ) * (-(Complex.arg (T.rho 1)) : ℝ)) *
-        Complex.exp ((Complex.arg (T.rho 1) : ℂ) * Complex.I) = 1 := by
+    have hpol : (‖T.rho 1‖ : ℂ) * Complex.exp ((α0 : ℂ) * Complex.I) = T.rho 1 :=
+      Complex.norm_mul_exp_arg_mul_I (T.rho 1)
+    have hexp : Complex.exp (Complex.I * (((1 : ℤ) : ℝ) * (-α0 : ℝ))) *
+        Complex.exp ((α0 : ℂ) * Complex.I) = 1 := by
       rw [← Complex.exp_add]
       convert Complex.exp_zero using 2
       push_cast; ring
-    calc Complex.exp (Complex.I * (((1 : ℤ) : ℝ) * (-(Complex.arg (T.rho 1)) : ℝ))) *
-          ((‖T.rho 1‖ : ℂ) * Complex.exp ((Complex.arg (T.rho 1) : ℂ) * Complex.I))
-        = (‖T.rho 1‖ : ℂ) * (Complex.exp (Complex.I * ((1 : ℤ) : ℝ) * (-(Complex.arg (T.rho 1)) : ℝ)) *
-          Complex.exp ((Complex.arg (T.rho 1) : ℂ) * Complex.I)) := by push_cast; ring
-      _ = (‖T.rho 1‖ : ℂ) := by rw [hexp, mul_one]
+    conv_lhs => rw [← hpol]
+    rw [mul_left_comm, hexp, mul_one]
 
 /-- Identity `ρ_1 - c_a e^{i θ_a} = ∑_b x_b (1 - P_{ab}) e^{i θ_b}` at equilibrium (`F_a = 0`). -/
 lemma rho1_sub_diagC_mul_exp (T : Macrostate m) {a : Fin m} (hFa : T.torque a = 0) :
@@ -50,16 +48,19 @@ lemma rho1_sub_diagC_mul_exp (T : Macrostate m) {a : Fin m} (hFa : T.torque a = 
         ∑ b : Fin m, ((T.x b * T.P a b : ℝ) : ℂ) * Complex.exp (Complex.I * ((T.θ b - T.θ a : ℝ) : ℂ)) := by
       unfold Macrostate.diagC Macrostate.torque
       push_cast
-      rw [← Finset.sum_sub_distrib]
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun b _ => ?_
-      have hexp : Complex.exp (Complex.I * ((T.θ b - T.θ a : ℝ) : ℂ)) =
-          (Real.cos (T.θ a - T.θ b) : ℂ) - Complex.I * (Real.sin (T.θ a - T.θ b) : ℂ) := by
-        rw [mul_comm, Complex.exp_mul_I]
+      have hexp : Complex.exp (Complex.I * ((T.θ b : ℂ) - (T.θ a : ℂ))) =
+          Complex.cos ((T.θ a : ℂ) - (T.θ b : ℂ)) - Complex.I * Complex.sin ((T.θ a : ℂ) - (T.θ b : ℂ)) := by
+        have hba : Complex.I * ((T.θ b : ℂ) - (T.θ a : ℂ)) = ((T.θ b - T.θ a : ℝ) : ℂ) * Complex.I := by
+          push_cast; ring
+        rw [hba, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
         have hc : Real.cos (T.θ b - T.θ a) = Real.cos (T.θ a - T.θ b) := by
           rw [← Real.cos_neg]; congr 1; ring
         have hs : Real.sin (T.θ b - T.θ a) = -Real.sin (T.θ a - T.θ b) := by
           rw [← Real.sin_neg]; congr 1; ring
-        simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re, hc, hs]; ring
+        rw [hc, hs, Complex.ofReal_cos, Complex.ofReal_neg, Complex.ofReal_sin]
+        push_cast; ring
       rw [hexp]; ring
     rw [hFa, Complex.ofReal_zero, mul_zero, sub_zero] at hcf
     rw [hcf, Finset.sum_mul]
@@ -70,7 +71,6 @@ lemma rho1_sub_diagC_mul_exp (T : Macrostate m) {a : Fin m} (hFa : T.torque a = 
   unfold Macrostate.rho
   rw [← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun b _ => ?_
-  have hcast : ((1 : ℤ) : ℝ) * T.θ b = T.θ b := by simp
   simp only [Int.cast_one, one_mul]
   push_cast; ring
 
@@ -109,12 +109,13 @@ theorem norm_rho1_le {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m)
     have hre_eq : (T'.rho 1 - (T'.diagC a : ℂ) * Complex.exp (Complex.I * (T'.θ a : ℂ))).re =
         ‖T'.rho 1‖ - T'.diagC a * Real.cos (T'.θ a) := by
       have hr : (T'.rho 1).re = ‖T'.rho 1‖ := by
-        rw [show T'.rho 1 = (‖T.rho 1‖ : ℂ) from hα, Complex.ofReal_re, hnorm_eq]
+        have h1 : T'.rho 1 = (‖T.rho 1‖ : ℂ) := hα
+        rw [hnorm_eq, h1, Complex.ofReal_re]
       have hc : ((T'.diagC a : ℂ) * Complex.exp (Complex.I * (T'.θ a : ℂ))).re =
           T'.diagC a * Real.cos (T'.θ a) := by
-        rw [mul_comm Complex.I, Complex.exp_mul_I]
-        simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
-      simp [Complex.sub_re, hr, hc]
+        rw [mul_comm Complex.I, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+          Complex.exp_ofReal_mul_I_re]
+      rw [Complex.sub_re, hr, hc]
     rw [hre_eq] at hre_le
     have hprod_pos : 0 < T'.diagC a * Real.cos (T'.θ a) := by linarith
     have hc_nonneg : 0 ≤ T'.diagC a := hS'.hdiag a
@@ -136,8 +137,10 @@ theorem norm_rho1_le {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m)
     have h1 := (abs_lt.mp hsin_lt).1
     have h2 := (abs_lt.mp hsin_lt).2
     constructor
-    · rw [← Real.arcsin_neg_one]; exact Real.arcsin_lt_arcsin.mpr ⟨by norm_num, h1, by linarith⟩
-    · rw [← Real.arcsin_one]; exact Real.arcsin_lt_arcsin.mpr ⟨by linarith, h2, by norm_num⟩
+    · rw [← Real.arcsin_neg_one]
+      exact Real.strictMonoOn_arcsin ⟨by norm_num, by norm_num⟩ ⟨le_of_lt h1, le_of_lt h2⟩ h1
+    · rw [← Real.arcsin_one]
+      exact Real.strictMonoOn_arcsin ⟨le_of_lt h1, le_of_lt h2⟩ ⟨by norm_num, by norm_num⟩ h2
   have hsin_diff : ∀ a b, Real.sin (T'.θ a - T'.θ b) = Real.sin (φ a - φ b) := fun a b => by
     rw [Real.sin_sub, Real.sin_sub, hφ_sin, hφ_cos, hφ_sin, hφ_cos]
   -- Nonempty Fin m since ∑ x_a = 1
@@ -186,7 +189,7 @@ theorem norm_rho1_le {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m)
         _ = ∑ c ∈ S, T'.x c * T'.P aM c := by
             symm; refine Finset.sum_subset (Finset.subset_univ S) fun c _ hc => ?_
             simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hc
-            rw [hzero_out aM c haM (lt_of_le_of_ne (hle_M c) hc), mul_zero]
+            rw [hzero_out aM c haM.symm (lt_of_le_of_ne (hle_M c) hc), mul_zero]
         _ ≤ ∑ c ∈ S, T'.x c := Finset.sum_le_sum fun c _ => by
             nlinarith [T'.hx_nonneg c, T'.hP_le_one aM c]
     have hmass_Sc : u ≤ ∑ c ∈ Sᶜ, T'.x c := by
@@ -210,7 +213,7 @@ theorem norm_rho1_le {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m)
       rw [mul_comm Complex.I, mul_comm Complex.I, Complex.exp_mul_I, Complex.exp_mul_I]
       have hc : Real.cos (T'.θ b) = Real.cos M := by rw [← hφ_cos b, hall_eq b]
       have hs : Real.sin (T'.θ b) = Real.sin M := by rw [← hφ_sin b, hall_eq b]
-      simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re, hc, hs]
+      rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hc, hs]
     have h4 : Complex.exp (Complex.I * ((4 : ℝ) * T'.θ b)) =
         (Complex.exp (Complex.I * (T'.θ b : ℂ))) ^ 4 := by
       rw [← Complex.exp_nat_mul]; congr 1; push_cast; ring
@@ -240,7 +243,7 @@ theorem norm_rho1_le {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m)
 lemma sum_cos_eq_norm_rho_sq (T : Macrostate m) (k : ℤ) :
     ∑ a : Fin m, ∑ b : Fin m, T.x a * T.x b * Real.cos ((k : ℝ) * (T.θ a - T.θ b)) = ‖T.rho k‖ ^ 2 := by
   have hns : (‖T.rho k‖ ^ 2 : ℝ) = (T.rho k * starRingEnd ℂ (T.rho k)).re := by
-    rw [Complex.mul_conj', Complex.ofReal_re]
+    rw [Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
   rw [hns]
   unfold Macrostate.rho
   rw [map_sum, Finset.sum_mul]
@@ -267,8 +270,7 @@ lemma sum_cos_eq_norm_rho_sq (T : Macrostate m) (k : ℤ) :
           (Complex.exp (Complex.I * ((k : ℝ) * T.θ a)) *
            Complex.exp (-(Complex.I * ((k : ℝ) * T.θ b)))) := by push_cast; ring
       _ = _ := by rw [hmul]
-  rw [hprod, Complex.exp_mul_I]
-  simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
+  rw [hprod, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.exp_ofReal_mul_I_re]
 
 /-- Quartic order bound (O'Keeffe Appendix C, Eq. (C3)):
 `(1 - 2 p + q)^2 + 8 p (1 - y) ≤ 16 (1 - u)^2` where `p = ‖ρ_1‖^2`, `y = ‖ρ_2‖`, `q = y^2`. -/
@@ -321,8 +323,7 @@ theorem quartic_order_bound {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m
           rw [hc, ← Complex.exp_add]
           have harg : Complex.I * (T'.θ a : ℂ) + -(Complex.I * (T'.θ b : ℂ)) =
               ((T'.θ a - T'.θ b : ℝ) : ℂ) * Complex.I := by push_cast; ring
-          rw [harg, Complex.exp_mul_I]
-          simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
+          rw [harg, Complex.exp_ofReal_mul_I_re]
         rw [ha1, hb1, hre] at hns
         linarith
       rw [hnorm]; ring
@@ -388,17 +389,17 @@ theorem quartic_order_bound {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m
         rw [Complex.im_sum] at him
         convert him using 1
         refine Finset.sum_congr rfl fun b _ => ?_
-        simp only [Int.cast_one, one_mul, mul_comm Complex.I, Complex.exp_mul_I]
-        simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
+        simp only [Int.cast_one, one_mul, Complex.ofReal_one, mul_comm Complex.I]
+        rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, Complex.exp_ofReal_mul_I_im]
       have hsum_cos : ∑ b : Fin m, T'.x b * Real.cos (T'.θ b) = r := by
         have hre : (T'.rho 1).re = r := by
-          rw [show T'.rho 1 = (‖T.rho 1‖ : ℂ) from hα, Complex.ofReal_re, hr1]
+          rw [show T'.rho 1 = (‖T.rho 1‖ : ℂ) from hα, Complex.ofReal_re, ← hr1]
         unfold Macrostate.rho at hre
         rw [Complex.re_sum] at hre
         convert hre using 1
         refine Finset.sum_congr rfl fun b _ => ?_
-        simp only [Int.cast_one, one_mul, mul_comm Complex.I, Complex.exp_mul_I]
-        simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
+        simp only [Int.cast_one, one_mul, Complex.ofReal_one, mul_comm Complex.I]
+        rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.exp_ofReal_mul_I_re]
       have hfull : ∑ b : Fin m, T'.x b * Real.sin (T'.θ a - T'.θ b) = r * Real.sin (T'.θ a) := by
         have hexp : ∀ b : Fin m, T'.x b * Real.sin (T'.θ a - T'.θ b) =
             Real.sin (T'.θ a) * (T'.x b * Real.cos (T'.θ b)) -
@@ -471,12 +472,14 @@ theorem quartic_order_bound {u : ℝ} (hu : (1 / 2 : ℝ) < u) (T : Macrostate m
         simp only [Int.cast_ofNat]
         have h1 : Complex.I * ((2 : ℝ) * (T'.θ a : ℂ)) = ((2 * T'.θ a : ℝ) : ℂ) * Complex.I := by
           push_cast; ring
-        rw [h1, Complex.exp_mul_I]; simp [Complex.cos_ofReal_re, Complex.sin_ofReal_re]
+        rw [h1, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.exp_ofReal_mul_I_re]
       rw [hre2]
       have hident : ∀ a : Fin m, T'.x a * Real.sin (T'.θ a) ^ 2 =
           (T'.x a - T'.x a * Real.cos (2 * T'.θ a)) / 2 := fun a => by
-        have := Real.cos_two_mul' (T'.θ a)
-        linarith [Real.sin_sq_add_cos_sq (T'.θ a)]
+        have := Real.cos_two_mul (T'.θ a)
+        have hsc := Real.sin_sq_add_cos_sq (T'.θ a)
+        have h1 : Real.sin (T'.θ a) ^ 2 = (1 - Real.cos (2 * T'.θ a)) / 2 := by linarith
+        rw [h1]; ring
       simp_rw [hident, ← Finset.sum_div, Finset.sum_sub_distrib, T'.hx_sum]
     have hre_le_y : (T'.rho 2).re ≤ y := Complex.re_le_norm (T'.rho 2)
     have hsum_le : ∑ a : Fin m, T'.x a * S a ^ 2 ≤ ∑ a : Fin m, T'.x a * (a0 ^ 2 - p * Real.sin (T'.θ a) ^ 2) :=

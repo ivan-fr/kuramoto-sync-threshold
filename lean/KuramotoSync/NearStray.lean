@@ -1712,5 +1712,49 @@ theorem near_region_impossible {m : ℕ} {np : NearChecker.NearParams}
   · exact near_case_impossible hSc hC0 ns (by rw [hd0_lo]; simpa using hdiff_nn) hle hM0 hS00 hS01
   · exact near_case_impossible hSc hC1 ns (by rw [← hd01]; exact hge) (by rw [hd1_hi]; simpa using hdiff_le1) hM1 hS10 hS11
 
+/-- Top-level 3-Case Near-Region Contradiction Theorem:
+If `checkNearScalars np = true`, Case 0 (`dLo = 0`), Case 1 (`cp0.dHi = cp1.dLo`), and
+Case 2 (`cp1.dHi = cp2.dLo`, `cp2.dHi = 1`) all pass all scalar, Main-3D, and Stray-2D checks,
+then NO linearly stable macrostate `T` with `μ(T) ≥ np.mu` and `0 < D4 T ≤ np.Delta` can exist. -/
+theorem near_region_impossible_3case {m : ℕ} {np : NearChecker.NearParams}
+    {cp0 cp1 cp2 : NearChecker.CaseParams}
+    (hSc_chk : NearChecker.checkNearScalars np = true)
+    (hC0_chk : NearChecker.checkCaseScalars np cp0 = true)
+    (hC1_chk : NearChecker.checkCaseScalars np cp1 = true)
+    (hC2_chk : NearChecker.checkCaseScalars np cp2 = true)
+    (hd0_lo : cp0.dLo = 0) (hd01 : cp0.dHi = cp1.dLo)
+    (hd12 : cp1.dHi = cp2.dLo) (hd2_hi : cp2.dHi = 1)
+    (main0 : NearChecker.MainTree) (stray00 stray01 : NearChecker.StrayTree)
+    (main1 : NearChecker.MainTree) (stray10 stray11 : NearChecker.StrayTree)
+    (main2 : NearChecker.MainTree) (stray20 stray21 : NearChecker.StrayTree)
+    (hM0 : NearChecker.checkMainTree np cp0 main0 np.m3 np.M np.m3 np.M np.m3 np.M = true)
+    (hS00 : NearChecker.checkStrayTree np cp0 (NearChecker.orientParams np cp0 false) stray00 (np.h - np.alpha) NearChecker.pi4UpQ 0 cp0.rTop0 = true)
+    (hS01 : NearChecker.checkStrayTree np cp0 (NearChecker.orientParams np cp0 true) stray01 (np.h - np.alpha) NearChecker.pi4UpQ 0 cp0.rTop1 = true)
+    (hM1 : NearChecker.checkMainTree np cp1 main1 np.m3 np.M np.m3 np.M np.m3 np.M = true)
+    (hS10 : NearChecker.checkStrayTree np cp1 (NearChecker.orientParams np cp1 false) stray10 (np.h - np.alpha) NearChecker.pi4UpQ 0 cp1.rTop0 = true)
+    (hS11 : NearChecker.checkStrayTree np cp1 (NearChecker.orientParams np cp1 true) stray11 (np.h - np.alpha) NearChecker.pi4UpQ 0 cp1.rTop1 = true)
+    (hM2 : NearChecker.checkMainTree np cp2 main2 np.m3 np.M np.m3 np.M np.m3 np.M = true)
+    (hS20 : NearChecker.checkStrayTree np cp2 (NearChecker.orientParams np cp2 false) stray20 (np.h - np.alpha) NearChecker.pi4UpQ 0 cp2.rTop0 = true)
+    (hS21 : NearChecker.checkStrayTree np cp2 (NearChecker.orientParams np cp2 true) stray21 (np.h - np.alpha) NearChecker.pi4UpQ 0 cp2.rTop1 = true)
+    (T0 : Macrostate m) (hLS : Macrostate.LinearlyStable (np.mu : ℝ) T0)
+    (hD4_pos : 0 < T0.D4) (hD4_le : T0.D4 ≤ (np.Delta : ℝ)) :
+    False := by
+  have hSc := NearBase.validNearScalars_of_check hSc_chk
+  have hC0 := NearMain.validCaseScalars_of_check hC0_chk
+  have hC1 := NearMain.validCaseScalars_of_check hC1_chk
+  have hC2 := NearMain.validCaseScalars_of_check hC2_chk
+  obtain ⟨T, ⟨ns⟩⟩ := NearBase.exists_nearState hSc T0 hLS hD4_pos hD4_le
+  have hdiff_nn : 0 ≤ (ns.X 0 + ns.X 2) - (ns.X 1 + ns.X 3) := by linarith [ns.hWLOG]
+  have hdiff_le1 : (ns.X 0 + ns.X 2) - (ns.X 1 + ns.X 3) ≤ 1 := by
+    have hX1 : 0 ≤ ns.X 1 := le_trans (le_of_lt hSc.hm3_pos) (ns.hX_lo 1)
+    have hX3 : 0 ≤ ns.X 3 := le_trans (le_of_lt hSc.hm3_pos) (ns.hX_lo 3)
+    have hb_nn : 0 ≤ ns.b := by rw [ns.hb_def]; exact Finset.sum_nonneg fun e _ => T.hx_nonneg e
+    linarith [ns.hX_sum]
+  rcases le_total ((ns.X 0 + ns.X 2) - (ns.X 1 + ns.X 3)) (cp0.dHi : ℝ) with hle0 | hge0
+  · exact near_case_impossible hSc hC0 ns (by rw [hd0_lo]; simpa using hdiff_nn) hle0 hM0 hS00 hS01
+  · rcases le_total ((ns.X 0 + ns.X 2) - (ns.X 1 + ns.X 3)) (cp1.dHi : ℝ) with hle1 | hge1
+    · exact near_case_impossible hSc hC1 ns (by rw [← hd01]; exact hge0) hle1 hM1 hS10 hS11
+    · exact near_case_impossible hSc hC2 ns (by rw [← hd12]; exact hge1) (by rw [hd2_hi]; simpa using hdiff_le1) hM2 hS20 hS21
+
 end KuramotoSync.NearStray
 

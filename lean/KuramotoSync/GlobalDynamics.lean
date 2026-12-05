@@ -13,22 +13,22 @@ import Mathlib.Tactic
 
 Formalizes the complete structural, spectral, algebraic, blow-up, and measure-theoretic
 machinery bridging static exclusion of flat non-square equilibria (`D_4 = 0`) to dynamical
-almost-global synchronization (`μ_g ≤ 713 / 1000`):
+almost-global synchronization (`μ_g ≤ 707 / 1000`):
 
 1. **Flat Equilibria and Strict Saddles (`IsFlatEquilibrium`, `graph_flat_eq_to_macrostate`):**
    Every equilibrium with positive semidefinite Hessian (`kuramotoHessianQuad G θ v ≥ 0`)
    induces a `Macrostate.LinearlyStable` macrostate without requiring local minimality.
-   Combined with `macrostate_sync_713`, every non-square equilibrium at `μ̂ ≥ 713/1000` is
+   Combined with `macrostate_sync_707`, every non-square equilibrium at `μ̂ ≥ 707/1000` is
    a strict (ordinary) saddle with a negative Hessian direction.
 2. **Flat Square States for `μ̂ > 7/10` (`flat_square_state_structure_and_gap`):**
    Every unsynchronized flat equilibrium with `D_4 = 0` at `μ̂ > 7/10` partitions the
    vertices into four nonempty groups `B_0, B_1, B_2, B_3` with:
    - zero opposite edges (`e(B_0, B_2) = e(B_1, B_3) = 0`),
    - equal positive adjacent edge counts `m_adj > 0`,
-   - group sizes in `[(μ̂ - 1/2) n, (1 - μ̂) n]` (at `713/1000`: `[0.213 n, 0.287 n]`),
+   - group sizes in `[(μ̂ - 1/2) n, (1 - μ̂) n]` (at `707/1000`: `[0.207 n, 0.293 n]`),
    - internal diameter at most `2` (every `G[B_r]` connected),
    - exact 4-dimensional Hessian kernel (`3`-dimensional modulo global rotation) and
-     uniform spectral gap `≥ 5 n (μ̂ - 7/10)` (`0.065 n` at `713/1000`).
+     uniform spectral gap `≥ 5 n (μ̂ - 7/10)` (`0.035 n` at `707/1000`).
 3. **Exact Product-of-Sines Rigid Energy & Mass Matrix (`square_state_exact_product_energy`,
    `square_state_mass_matrix_pos_def`):**
    Along the 3D zero-mean rigid group motions `J x`, the Kuramoto energy satisfies the exact
@@ -254,7 +254,7 @@ lemma four_sin_sum_eq_prod (x0 x1 x2 : ℝ) :
 
 set_option maxHeartbeats 1200000 in
 /-- Complete Structural, Spectral-Gap, Product-Energy, and Mass-Matrix Theorem for
-unsynchronized flat square states at any augmented degree `u > 7 / 10` (in particular `713 / 1000`). -/
+unsynchronized flat square states at any augmented degree `u > 7 / 10` (in particular `707 / 1000`). -/
 theorem flat_square_state_structure_and_gap {n : ℕ} (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     {u : ℝ} (hu : (7 / 10 : ℝ) < u)
@@ -1983,8 +1983,8 @@ Assuming:
    unconditionally Lean-verified uniform spectral gap `5n(u - 7/10) > 0`, exact rigid energy
    `4 m sin x_0 sin x_1 sin x_2`, and positive-definite mass matrix `M`) attracts a Lebesgue-null set
    (this is the conclusion of O'Keeffe, arXiv:2612.02130, Sections III–V, Proposition 2, and Appendixes C–E);
-together with our unconditionally Lean-verified flat-equilibrium exclusion `hflat_D4` (proved at `u = 713/1000`
-by `flat_eq_D4_zero_713`) and finiteness of square-state signatures (`square_state_signatures_finite`),
+together with our unconditionally Lean-verified flat-equilibrium exclusion `hflat_D4` (proved at `u = 707/1000`
+by `flat_eq_D4_zero_707`) and finiteness of square-state signatures (`square_state_signatures_finite`),
 the set of initial conditions not converging to synchronization has Lebesgue measure zero.
 
 Note on scope: `φ` is left as an abstract flow parameter (the Kuramoto ODE is not constructed in Lean),

@@ -1,4 +1,4 @@
-name: Kuramoto Global Synchronization (mu_c, mu_g <= 0.713) Formal & Exact Verification CI
+name: Kuramoto Global Synchronization (mu_c, mu_g <= 0.707) Formal & Exact Verification CI
 
 on:
   push:
@@ -55,9 +55,15 @@ jobs:
           - shard: far-3
             targets: KuramotoSync.CertFar.Far09 KuramotoSync.CertFar.Far10 KuramotoSync.CertFar.Far11 KuramotoSync.CertFar.Far12
           - shard: far-4
-            targets: KuramotoSync.CertFar.Far13 KuramotoSync.CertFar.Far14 KuramotoSync.CertFar.Far15
-          - shard: near-certs
-            targets: KuramotoSync.CertNear.Case0 KuramotoSync.CertNear.Case1
+            targets: KuramotoSync.CertFar.Far13 KuramotoSync.CertFar.Far14 KuramotoSync.CertFar.Far15 KuramotoSync.CertFar.Far16
+          - shard: far-5
+            targets: KuramotoSync.CertFar.Far17 KuramotoSync.CertFar.Far18 KuramotoSync.CertFar.Far19 KuramotoSync.CertFar.Far20
+          - shard: near-case0
+            targets: KuramotoSync.CertNear.Case0
+          - shard: near-case1
+            targets: KuramotoSync.CertNear.Case1
+          - shard: near-case2
+            targets: KuramotoSync.CertNear.Case2
           - shard: near-theory
             targets: KuramotoSync.NearStray
     steps:
@@ -170,7 +176,7 @@ jobs:
       - name: Verify SHA-256 checksums and exact certificates
         run: |
           sha256sum -c verifier/SHA256SUMS
-          python3 verifier/verify_713.py
+          python3 verifier/verify_707.py
 
   latex-paper:
     name: Pure 7-bit ASCII Check & Tectonic PDF Build

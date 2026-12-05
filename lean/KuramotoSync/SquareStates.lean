@@ -6,7 +6,7 @@ import Mathlib.Tactic
 # Exact Square States Cubic Descent Theorem
 
 Proves that at a local minimum `θ` of `kuramotoEnergy G` on any finite simple graph `G`
-with minimum degree `(G.degree v + 1) > n / 2` (in particular, `≥ (713/1000) * n`),
+with minimum degree `(G.degree v + 1) > n / 2` (in particular, `≥ (707/1000) * n`),
 if `D4 (graphMacrostate hn G θ) = 0`, then `θ` is globally synchronized:
 `∀ u v, Real.cos (θ u - θ v) = 1`.
 -/

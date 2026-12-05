@@ -10,7 +10,7 @@ Purely computable verifiers for:
 3. Main-cluster 3D monotone binary-tree cover (`MainTree`, `checkMainTree`, `checkMainTree_sound`),
 4. Stray-cluster 2D binary-tree cover (`StrayTree`, `checkStrayTree`, `checkStrayTree_sound`).
 
-To guarantee fast, zero-GCD kernel verification (`decide +kernel`) across all 16,567 leaves,
+To guarantee fast, zero-GCD kernel verification (`decide +kernel`) across all 29,102 leaves,
 `checkMainTree` and `checkStrayTree` convert the root rational parameters once into outward-rounded
 fixed-point `Int` intervals at scale `10^12` and execute all leaf checks in pure GMP `Int`
 arithmetic. All functions are total and structurally terminating.

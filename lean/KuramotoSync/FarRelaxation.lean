@@ -1223,6 +1223,17 @@ def unpackWord48 : Nat → Nat → List Int → List Int
 def unpackInts48 (chunks : List (Nat × Nat)) : List Int :=
   chunks.foldr (fun (k, w) acc => unpackWord48 k w acc) []
 
+/-- Unpack `k` 64-bit zigzagged signed integers from a `Nat` word (MSB-first in `w`). -/
+def unpackWord64 : Nat → Nat → List Int → List Int
+  | 0, _, acc => acc
+  | k + 1, w, acc =>
+    forceNat (w / 18446744073709551616) fun q =>
+      forceInt (unzigzag (w % 18446744073709551616)) fun v =>
+        unpackWord64 k q (v :: acc)
+
+def unpackInts64 (chunks : List (Nat × Nat)) : List Int :=
+  chunks.foldr (fun (k, w) acc => unpackWord64 k w acc) []
+
 def locOfInt (x : Int) : LocKind :=
   if x == 0 then .dLo
   else if x == 1 then .dHi
@@ -1350,6 +1361,12 @@ def decodeBlocksLoop (suSq : Nat) : Nat → List Int → List FarBlock → List 
 Note: not in the trusted computing base — `far_leaf_sound` verifies the decoded blocks directly! -/
 def decodeFarBlocks (su : Nat) (chunks : List (Nat × Nat)) : List FarBlock :=
   let xs := unpackInts48 chunks
+  decodeBlocksLoop (su * su) (xs.length + 1) xs []
+
+/-- Decode a 64-bit-packed `List (Nat × Nat)` Far certificate into `List FarBlock`.
+Note: not in the trusted computing base — `far_leaf_sound` verifies the decoded blocks directly! -/
+def decodeFarBlocks64 (su : Nat) (chunks : List (Nat × Nat)) : List FarBlock :=
+  let xs := unpackInts64 chunks
   decodeBlocksLoop (su * su) (xs.length + 1) xs []
 
 /-! ### 5. Soundness Proofs for Every Block Family -/
